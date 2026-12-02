@@ -301,6 +301,7 @@ mode = st.segmented_control(
     "Mode",
     [EXAM_MODE, PHOTO_MODE],
     default=EXAM_MODE,
+    required=True,
     key="challenge_mode",
     label_visibility="collapsed",
 )
