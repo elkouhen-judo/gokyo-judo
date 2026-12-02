@@ -1,6 +1,4 @@
 from html import escape
-import base64
-from functools import lru_cache
 import json
 from pathlib import Path
 
@@ -14,13 +12,13 @@ from judo_utils import (
     tab_bar_html,
     new_photo_deck,
     reveal_photo,
+    technique_image_uri,
 )
 
 
 ROOT = Path(__file__).resolve().parent.parent
 TECHNIQUES = json.loads((ROOT / "techniques.json").read_text(encoding="utf-8"))
 TECHNIQUES_BY_NAME = {item["name"]: item for item in TECHNIQUES}
-IMAGES_PATH = ROOT / "assets" / "techniques"
 GROUND_CATEGORIES = {"Osaekomi", "Shime waza", "Kansetsu waza"}
 ALL_CATEGORIES = list(dict.fromkeys(item["category"] for item in TECHNIQUES))
 STANDING_CATEGORIES = [
@@ -29,14 +27,6 @@ STANDING_CATEGORIES = [
 GROUND_CATEGORY_ORDER = [
     category for category in ALL_CATEGORIES if category in GROUND_CATEGORIES
 ]
-
-
-@lru_cache(maxsize=None)
-def technique_image_uri(name: str) -> str | None:
-    path = IMAGES_PATH / f"{name.lower()}.jpg"
-    if not path.exists():
-        return None
-    return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
 def draw_item_html(index: int, technique: dict) -> str:

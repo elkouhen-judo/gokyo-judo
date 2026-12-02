@@ -5,7 +5,15 @@ from urllib.parse import quote
 
 import streamlit as st
 
-from judo_utils import extract_youtube_id, get_theme_styles, tab_bar_html
+from judo_utils import (
+    extract_youtube_id,
+    get_theme_styles,
+    next_action,
+    progress_segments_html,
+    tab_bar_html,
+    technique_image_uri,
+    video_poster_srcdoc,
+)
 
 ASSETS_PATH = Path(__file__).with_name("assets")
 JUDO_MARK_ICON_PATH = ASSETS_PATH / "judo_mark.svg"
@@ -435,12 +443,91 @@ st.markdown(
             padding-right: 6.2rem;
         }
 
+        .sr-only {
+            position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); white-space: nowrap;
+        }
+
+        .tatami-top { margin: 0.2rem 0 0.8rem; }
+
+        .tatami-segments { display: flex; gap: 4px; margin-bottom: 0.7rem; }
+
+        .tatami-segments .seg {
+            flex: 1 1 0; height: 4px; border-radius: 4px; background: var(--line);
+        }
+
+        .tatami-segments .seg.done { background: var(--ink); }
+
+        .tatami-segments .seg.on {
+            background: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%);
+        }
+
+        .tatami-line {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+        }
+
+        .tatami-family {
+            color: var(--accent); font-size: 0.82rem; font-weight: 900;
+            letter-spacing: 0.1em; text-transform: uppercase;
+        }
+
+        .tatami-meta { display: flex; align-items: center; gap: 0.55rem; }
+
+        .tatami-position { color: var(--muted); font-size: 0.85rem; font-weight: 800; }
+
+        .tatami-meta .app-theme-link { min-height: 2.4rem; padding: 0.2rem 0.65rem; }
+
+        .tatami-meta .theme-label { display: none; }
+
+        .tech-card { margin: 0; }
+
+        .tech-card .video-wrapper {
+            aspect-ratio: auto;
+            height: min(62vh, 34rem);
+            min-height: 20rem;
+            border-radius: 26px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .st-key-tatami_controls { margin-top: 0.9rem; }
+
+        .st-key-tatami_controls [data-testid="stHorizontalBlock"] {
+            flex-wrap: nowrap !important; gap: 0.75rem;
+        }
+
+        .st-key-tatami_controls [data-testid="stColumn"] {
+            min-width: 0 !important; width: auto !important;
+        }
+
+        .tatami-round, .st-key-tatami_controls [data-testid="stPopover"] button {
+            display: grid !important; place-items: center;
+            width: 3.6rem !important; height: 3.6rem !important; min-height: 3.6rem !important;
+            margin: 0 auto; padding: 0 !important;
+            border: 1px solid var(--line) !important; border-radius: 50% !important;
+            background: var(--panel) !important; color: var(--ink) !important;
+            font-size: 1.35rem; font-weight: 800; text-decoration: none !important;
+        }
+
+        .st-key-tatami_controls [data-testid="stPopover"] button svg,
+        .st-key-tatami_controls [data-testid="stPopover"] button [data-testid="stIconMaterial"] { display: none; }
+
+        .tatami-next {
+            display: grid; place-items: center; height: 3.6rem; padding: 0 1rem;
+            border-radius: 999px; background: var(--accent); color: #fff !important;
+            font-size: 1rem; font-weight: 850; text-decoration: none !important;
+            white-space: nowrap; box-shadow: 0 10px 24px rgba(224, 72, 62, 0.28);
+        }
+
+        .tatami-next:active, .tatami-round:active { transform: scale(0.97); }
+
         @media (orientation: landscape) and (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
             .block-container {
                 max-width: 100% !important;
                 padding: 0 !important;
             }
 
+            .tatami-top,
+            .st-key-tatami_controls,
             [data-testid="stElementContainer"]:has(.app-title),
             [data-testid="stElementContainer"]:has(.field-label),
             [data-testid="stElementContainer"]:has(.stSelectbox) {
@@ -459,6 +546,11 @@ st.markdown(
             .tech-panel .technique-name,
             .tech-panel .tech-description {
                 display: none;
+            }
+
+            .tech-card .video-wrapper {
+                min-height: 0 !important;
+                box-shadow: none !important;
             }
 
             .video-wrapper {
@@ -910,78 +1002,77 @@ else:
     )
     theme_toggle_class = " is-system"
 
+selected_category = st.session_state.selected_category
+category_techniques = get_category_techniques(selected_category)
+technique_names = [technique["name"] for technique in category_techniques]
+selected_name = st.session_state.selected_name
+selected_technique = category_techniques[current_index]
+display_name = format_technique_name(selected_technique["name"])
+video_id = extract_youtube_id(selected_technique["youtube"])
+poster = video_poster_srcdoc(
+    video_id,
+    technique_image_uri(selected_technique["name"]),
+    display_name,
+    selected_technique.get("kanji", ""),
+    selected_technique["description"],
+)
+defi_query = f"?theme={theme_mode}" if theme_mode != "system" else ""
+
 st.markdown(
     f"""
-    <header class="app-header">
-        <h1 class="app-title">
-            <span class="app-title-mark" aria-hidden="true">
-                {JUDO_MARK_SVG}
+    <header class="tatami-top">
+        <div class="tatami-segments" aria-hidden="true">{progress_segments_html(len(technique_names), current_index)}</div>
+        <div class="tatami-line">
+            <span class="tatami-family">{escape(selected_category)}</span>
+            <span class="tatami-meta">
+                <span class="tatami-position">{current_index + 1} / {len(technique_names)}</span>
+                <nav class="app-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
             </span>
-            <span class="app-title-text">Gokyo - Judo</span>
-        </h1>
-        <div class="app-header-actions">
-            <nav class="app-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
         </div>
     </header>
+    <h1 class="sr-only">{escape(display_name)}, technique {current_index + 1} sur {len(technique_names)} dans {escape(selected_category)}</h1>
+    <div class="tech-card">
+        <div class="video-wrapper">
+            <iframe id="video-{escape(video_id)}" class="video-frame" title="Vidéo : {escape(display_name)}" srcdoc="{escape(poster, quote=True)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
     """,
     unsafe_allow_html=True,
 )
 
 st.markdown(tab_bar_html("home", theme_mode), unsafe_allow_html=True)
 
-selected_category = st.selectbox(
-    "Catégorie",
-    categories,
-    key="selected_category",
-    on_change=reset_selected_name,
-)
+if next_action(current_index, len(technique_names)) == "defi":
+    next_href, next_label = f"/Defi_UV2{defi_query}", "🎯 Passer au défi"
+else:
+    next_href = get_selection_url(selected_category, technique_names[next_index])
+    next_label = "Suivante →"
 
-category_techniques = get_category_techniques(selected_category)
-technique_names = [technique["name"] for technique in category_techniques]
-
-selected_name = st.selectbox(
-    "Technique",
-    technique_names,
-    format_func=format_technique_name,
-    key="selected_name",
-    on_change=sync_selected_name,
-)
-
-selected_technique = category_techniques[technique_names.index(selected_name)]
-
-video_id = extract_youtube_id(selected_technique["youtube"])
-embed_url = f"https://www.youtube.com/embed/{video_id}?rel=0&modestbranding=1"
-escaped_video_id = escape(video_id)
-
-st.markdown(
-    f"""
-    <div class="tech-panel">
-        <h2 class="technique-name" aria-label="{escape(format_technique_name(selected_technique["name"]))}, technique {current_index + 1} sur {len(technique_names)} dans {escape(selected_category)}">
-            {escape(format_technique_name(selected_technique["name"]))}
-            <span class="technique-position" aria-hidden="true">· {current_index + 1}/{len(technique_names)}</span>
-        </h2>
-        <p class="tech-description">{escape(selected_technique["description"])}</p>
-        <div class="video-wrapper">
-            <iframe id="video-{escaped_video_id}" key="{escaped_video_id}" class="video-frame" src="{escape(embed_url)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <nav class="standard-navigation" aria-label="Navigation entre les techniques">
-            <a
-                class="standard-nav-button standard-nav-previous"
-                href="{escape(get_selection_url(selected_category, technique_names[previous_index]))}"
-                target="_self"
-                aria-label="Technique précédente"
-            >←</a>
-            <a
-                class="standard-nav-button standard-nav-next"
-                href="{escape(get_selection_url(selected_category, technique_names[next_index]))}"
-                target="_self"
-                aria-label="Technique suivante"
-            >→</a>
-        </nav>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+with st.container(key="tatami_controls"):
+    previous_col, next_col, menu_col = st.columns([1, 3.2, 1], vertical_alignment="center")
+    previous_col.markdown(
+        f'<a class="tatami-round" href="{escape(get_selection_url(selected_category, technique_names[previous_index]))}" '
+        'target="_self" aria-label="Technique précédente">←</a>',
+        unsafe_allow_html=True,
+    )
+    next_col.markdown(
+        f'<a class="tatami-next" href="{escape(next_href)}" target="_self">{next_label}</a>',
+        unsafe_allow_html=True,
+    )
+    with menu_col.popover("☰", help="Choisir une famille ou une technique"):
+        st.selectbox(
+            "Famille",
+            categories,
+            key="selected_category",
+            on_change=reset_selected_name,
+        )
+        st.selectbox(
+            "Technique",
+            technique_names,
+            format_func=format_technique_name,
+            key="selected_name",
+            on_change=sync_selected_name,
+        )
 
 render_landscape_navigation_overlay(
     selected_category,

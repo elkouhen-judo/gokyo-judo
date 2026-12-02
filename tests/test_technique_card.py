@@ -33,6 +33,18 @@ class TechniqueCardTest(TestCase):
         self.assertNotIn("<b>", doc)
         self.assertIn("&lt;b&gt;", doc)
 
+    def test_poster_shows_kanji_and_escaped_description(self) -> None:
+        doc = video_poster_srcdoc("x", None, "Harai goshi", "払腰", "Balaie <la> jambe")
+        self.assertIn("払腰", doc)
+        self.assertIn("Harai goshi", doc)
+        self.assertIn("Balaie &lt;la&gt; jambe", doc)
+
+    def test_poster_starts_player_on_tap(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertIn("createElement('iframe')", doc)
+        self.assertIn("autoplay", doc)
+        self.assertIn("allowFullscreen=true", doc)
+
 
 if __name__ == "__main__":
     main()
