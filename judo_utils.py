@@ -120,6 +120,47 @@ def draw_techniques_by_category(
     return draw
 
 
+def new_photo_deck(
+    techniques: list[dict[str, str]],
+    rng: Random | None = None,
+) -> dict:
+    if not techniques:
+        raise ValueError("The photo deck needs at least one technique.")
+
+    names = [technique["name"] for technique in techniques]
+    return {
+        "order": (rng or Random()).sample(names, len(names)),
+        "position": 0,
+        "revealed": False,
+        "known": [],
+        "review": [],
+    }
+
+
+def current_photo(deck: dict) -> str | None:
+    if deck["position"] >= len(deck["order"]):
+        return None
+    return deck["order"][deck["position"]]
+
+
+def reveal_photo(deck: dict) -> dict:
+    return {**deck, "revealed": True}
+
+
+def answer_photo(deck: dict, known: bool) -> dict:
+    name = current_photo(deck)
+    if name is None:
+        return deck
+
+    pile = "known" if known else "review"
+    return {
+        **deck,
+        pile: [*deck[pile], name],
+        "position": deck["position"] + 1,
+        "revealed": False,
+    }
+
+
 def extract_youtube_id(url: str) -> str:
     parsed_url = urlparse(url)
 
