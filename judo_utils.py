@@ -286,6 +286,8 @@ def video_poster_srcdoc(
         "small{display:block;color:#e0483e;font-size:15px;font-weight:800;letter-spacing:.15em}"
         "b{display:block;margin:4px 0 8px;font-size:32px;line-height:1;letter-spacing:-.03em}"
         ".t p{color:#d8d0c2;font-size:14px;line-height:1.4}"
+        "@media (orientation:landscape) and (max-height:500px) and (pointer:coarse)"
+        "{.t,a::after{display:none}}"
         "</style>"
         f'<a href="{escape(embed, quote=True)}" aria-label="{label}" onclick="{PLAY_IN_PLACE_JS}" '
         f"style=\"background-image:url('{escape(image, quote=True)}')\"><span></span>{text}</a>"
