@@ -2,30 +2,35 @@
   {
     "category": "Koshi waza",
     "name": "Uki-goshi",
+    "kanji": "浮腰",
     "youtube": "https://www.youtube.com/watch?v=bPKwtB4lyOQ",
     "description": "Projection de hanche légère qui fait pivoter l'adversaire autour de la hanche."
   },
   {
     "category": "Koshi waza",
     "name": "Koshi-guruma",
+    "kanji": "腰車",
     "youtube": "https://www.youtube.com/watch?v=SU7Id6uVJ44",
     "description": "Variation de hanche avec prise du cou pour faire basculer l'adversaire en cercle."
   },
   {
     "category": "Koshi waza",
     "name": "O-goshi",
+    "kanji": "大腰",
     "youtube": "https://www.youtube.com/watch?v=yhu1mfy2vJ4",
     "description": "Projection classique de hanche où l'on soulève l'adversaire sur la hanche."
   },
   {
     "category": "Koshi waza",
     "name": "Tsurikomi-goshi",
+    "kanji": "釣込腰",
     "youtube": "https://www.youtube.com/watch?v=McfzA0yRVt4",
     "description": "Projection de hanche par levage du col et traction de la manche pour amener l'adversaire au sol."
   },
   {
     "category": "Koshi waza",
     "name": "Kubi-nage",
+    "kanji": "首投",
     "youtube": "https://www.youtube.com/watch?v=F-4fyNwx52w",
     "description": "Projection de hanche avec contrôle haut du buste, proche d'une action autour du cou.",
     "safety_note": "À travailler avec prudence : le contrôle du cou ne doit jamais provoquer de torsion dangereuse."
@@ -33,30 +38,35 @@
   {
     "category": "Koshi waza",
     "name": "Harai-goshi",
+    "kanji": "払腰",
     "youtube": "https://www.youtube.com/watch?v=qTo8HlAAkOo",
     "description": "Projection de hanche où la jambe balaie la jambe d'appui d'uke pendant la rotation."
   },
   {
     "category": "Te waza",
     "name": "Uki-otoshi",
+    "kanji": "浮落",
     "youtube": "https://www.youtube.com/watch?v=6H5tmncOY4Q",
     "description": "Projection de main qui fait tomber l'adversaire en utilisant son élan vers l'avant."
   },
   {
     "category": "Te waza",
     "name": "Ippon-seoi-nage",
+    "kanji": "一本背負投",
     "youtube": "https://www.youtube.com/watch?v=FQnOlCxo4oI",
     "description": "Projection d'épaule à un bras, rapide et très technique."
   },
   {
     "category": "Te waza",
     "name": "Tai-otoshi",
+    "kanji": "体落",
     "youtube": "https://www.youtube.com/watch?v=4x6S3Q-Ktv8",
     "description": "Projection de main où l'on crée un barrage avec la jambe sans charger uke sur la hanche."
   },
   {
     "category": "Te waza",
     "name": "Kata-guruma",
+    "kanji": "肩車",
     "youtube": "https://www.youtube.com/watch?v=cnHRhSy8yi4",
     "description": "Projection d'épaule où uke est chargé en travers des épaules avant d'être projeté.",
     "competition_note": "Les formes avec saisie directe de jambe sont restreintes en compétition IJF moderne."
@@ -64,48 +74,56 @@
   {
     "category": "Te waza",
     "name": "Morote-seoi-nage",
+    "kanji": "諸手背負投",
     "youtube": "https://www.youtube.com/watch?v=zIq0xI0ogxk",
     "description": "Projection d'épaule renforcée par une prise des deux mains."
   },
   {
     "category": "Ashi waza",
     "name": "O-soto-gari",
+    "kanji": "大外刈",
     "youtube": "https://www.youtube.com/watch?v=c-A_nP7mKAc",
     "description": "Grand fauchage extérieur de la jambe d'uke pendant un déséquilibre vers l'arrière."
   },
   {
     "category": "Ashi waza",
     "name": "Ko-soto-gari",
+    "kanji": "小外刈",
     "youtube": "https://www.youtube.com/watch?v=jeQ541ScLB4",
     "description": "Petit fauchage extérieur du pied ou de la jambe d'uke vers l'arrière."
   },
   {
     "category": "Ashi waza",
     "name": "Ko-uchi-gari",
+    "kanji": "小内刈",
     "youtube": "https://www.youtube.com/watch?v=3Jb3tZvr9Ng",
     "description": "Petit fauchage intérieur de la jambe d'uke, souvent utilisé pour ouvrir ou conclure une attaque."
   },
   {
     "category": "Ashi waza",
     "name": "Sasae-tsurikomi-ashi",
+    "kanji": "支釣込足",
     "youtube": "https://www.youtube.com/watch?v=699i--pvYmE",
     "description": "Blocage du pied ou de la cheville d'uke combiné à une action de traction et de levée."
   },
   {
     "category": "Ashi waza",
     "name": "O-uchi-gari",
+    "kanji": "大内刈",
     "youtube": "https://www.youtube.com/watch?v=0itJFhV9pDQ",
     "description": "Grand fauchage intérieur de la jambe d'uke pendant un déséquilibre vers l'arrière."
   },
   {
     "category": "Ashi waza",
     "name": "Uchi-mata",
+    "kanji": "内股",
     "youtube": "https://www.youtube.com/watch?v=iUpSu5J-bgw",
     "description": "Projection par l'intérieur de la cuisse, avec rotation du corps et élévation de la jambe."
   },
   {
     "category": "Ashi waza",
     "name": "Okuri-ashi-barai",
+    "kanji": "送足払",
     "youtube": "https://www.youtube.com/watch?v=nw1ZdRjrdRI",
     "description": "Balayage des deux pieds d'uke lorsqu'ils se rapprochent pendant un déplacement latéral.",
     "technical_note": "Romanisation courante aussi rencontrée : Okuri-ashi-harai."
@@ -113,12 +131,14 @@
   {
     "category": "Ashi waza",
     "name": "Hiza-guruma",
+    "kanji": "膝車",
     "youtube": "https://www.youtube.com/watch?v=JPJx9-oAVns",
     "description": "Blocage près du genou combiné à une rotation pour faire pivoter uke autour du point d'appui."
   },
   {
     "category": "Ashi waza",
     "name": "De-ashi-harai",
+    "kanji": "出足払",
     "youtube": "https://www.youtube.com/watch?v=4BUUvqxi_Kk",
     "description": "Balayage du pied qui avance au moment précis où uke transfère son poids.",
     "technical_note": "Romanisation courante aussi rencontrée : De-ashi-barai."
@@ -126,90 +146,105 @@
   {
     "category": "Sutemi waza",
     "name": "Tomoe-nage",
+    "kanji": "巴投",
     "youtube": "https://www.youtube.com/watch?v=880WbHvHv6A",
     "description": "Sacrifice arrière où tori tombe sur le dos et projette uke en cercle avec le pied placé au corps."
   },
   {
     "category": "Sutemi waza",
     "name": "Sumi-gaeshi",
+    "kanji": "隅返",
     "youtube": "https://www.youtube.com/watch?v=5VhduA5xkbA",
     "description": "Sacrifice arrière en coin où tori place le pied à l'intérieur de la cuisse pour faire tourner uke."
   },
   {
     "category": "Osaekomi",
     "name": "Hon-gesa-gatame",
+    "kanji": "本袈裟固",
     "youtube": "https://www.youtube.com/watch?v=NDaQuJOFBYk",
     "description": "Immobilisation de base en position latérale avec contrôle du buste."
   },
   {
     "category": "Osaekomi",
     "name": "Yoko-shiho-gatame",
+    "kanji": "横四方固",
     "youtube": "https://www.youtube.com/watch?v=TT7XJVSEQxA",
     "description": "Immobilisation latérale couvrante qui contrôle la tête et les épaules."
   },
   {
     "category": "Osaekomi",
     "name": "Kami-shiho-gatame",
+    "kanji": "上四方固",
     "youtube": "https://www.youtube.com/watch?v=HFuMjOv0WN8",
     "description": "Immobilisation en haut du corps avec contrôle des épaules adverses."
   },
   {
     "category": "Osaekomi",
     "name": "Tate-shiho-gatame",
+    "kanji": "縦四方固",
     "youtube": "https://www.youtube.com/watch?v=55-rFmBx53g",
     "description": "Immobilisation à cheval, dans l'axe d'uke, avec contrôle du haut du corps."
   },
   {
     "category": "Osaekomi",
     "name": "Ushiro-gesa-gatame",
+    "kanji": "後袈裟固",
     "youtube": "https://www.youtube.com/watch?v=SBapox2M2dE",
     "description": "Immobilisation arrière du gésa-gatame avec un contrôle depuis l'arrière."
   },
   {
     "category": "Shime waza",
     "name": "Gyaku-juji-jime",
+    "kanji": "逆十字絞",
     "youtube": "https://www.youtube.com/watch?v=t3tQriIPdlI",
     "description": "Étranglement croisé avec les mains inversées, paumes orientées vers le haut sur les revers."
   },
   {
     "category": "Shime waza",
     "name": "Nami-juji-jime",
+    "kanji": "並十字絞",
     "youtube": "https://www.youtube.com/watch?v=k2cHry9HByQ",
     "description": "Étranglement croisé avec les deux mains en prise normale sur les revers."
   },
   {
     "category": "Shime waza",
     "name": "Kata-juji-jime",
+    "kanji": "片十字絞",
     "youtube": "https://www.youtube.com/watch?v=3VZVUAmiMD8",
     "description": "Étranglement croisé avec une main en prise normale et l'autre en prise inversée."
   },
   {
     "category": "Shime waza",
     "name": "Hadaka-jime",
+    "kanji": "裸絞",
     "youtube": "https://www.youtube.com/watch?v=9f0n8jez7iA",
     "description": "Étranglement sans prise du col, appliqué avec les bras autour du cou."
   },
   {
     "category": "Shime waza",
     "name": "Okuri-eri-jime",
+    "kanji": "送襟絞",
     "youtube": "https://www.youtube.com/watch?v=EiqyoVcIAi8",
     "description": "Étranglement par glissement du revers, souvent appliqué depuis le dos avec contrôle du col."
   },
   {
     "category": "Kansetsu waza",
     "name": "Ude-garami",
+    "kanji": "腕緘",
     "youtube": "https://www.youtube.com/watch?v=AIlTvZb4RlE",
     "description": "Clef de bras en torsion pour contrôler le coude et l'épaule."
   },
   {
     "category": "Kansetsu waza",
     "name": "Ude-hishigi-juji-gatame",
+    "kanji": "腕挫十字固",
     "youtube": "https://www.youtube.com/watch?v=OWgSOlCuMXw",
     "description": "Clef de bras en croix classique appliquée sur l'articulation du coude."
   },
   {
     "category": "Kansetsu waza",
     "name": "Ude-hishigi-ude-gatame",
+    "kanji": "腕挫腕固",
     "youtube": "https://www.youtube.com/watch?v=SBf0aTma1VI",
     "description": "Clef de bras droite avec pression directe sur l'articulation du coude."
   }
