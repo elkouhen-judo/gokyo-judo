@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from judo_utils import filter_techniques, get_theme_styles, nav_links_html
+from judo_utils import filter_techniques, get_theme_styles, tab_bar_html
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,7 +71,7 @@ st.markdown(
         [data-testid="stTextInput"] label { color:var(--ink)!important; font-weight:750; }
         [data-testid="stTextInput"] input { border-color:var(--line); background:var(--panel); color:var(--ink); }
         .ref-empty { margin:1rem 0; padding:1rem; border:1px solid var(--line); border-radius:14px; background:var(--panel); color:var(--muted); }
-        .ref-exam { margin:1rem 0 1.15rem; padding:1rem; border:1px solid rgba(40,100,220,.18); border-radius:18px; background:linear-gradient(145deg,rgba(40,100,220,.07),var(--exam-bg) 72%); }
+        .ref-exam { margin:1rem 0 1.15rem; padding:1rem; border:1px solid rgba(224,72,62,.18); border-radius:18px; background:linear-gradient(145deg,rgba(224,72,62,.07),var(--exam-bg) 72%); }
         .ref-exam h2 { margin:0 0 .65rem; color:var(--ink); font-size:1.08rem; font-weight:850; letter-spacing:-.025em; }
         .ref-exam ul { margin:0; padding-left:1.15rem; color:var(--ink); font-size:.88rem; line-height:1.5; }
         .ref-exam li + li { margin-top:.25rem; }
@@ -84,7 +84,7 @@ st.markdown(
         .ref-group-head span { color:var(--muted); font-size:.8rem; font-weight:700; }
         .ref-grid { display:grid; gap:.6rem; }
         .ref-category { overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:0 5px 16px rgba(31,52,83,.06); }
-        .ref-category[open] { border-color:rgba(40,100,220,.35); box-shadow:0 8px 22px rgba(40,100,220,.08); }
+        .ref-category[open] { border-color:rgba(224,72,62,.35); box-shadow:0 8px 22px rgba(224,72,62,.08); }
         .ref-category summary { display:flex; align-items:center; gap:.75rem; min-height:4.25rem; padding:.7rem .9rem; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
         .ref-category summary::-webkit-details-marker { display:none; }
         .ref-category summary:focus-visible, .ref-tech:focus-visible { outline:3px solid var(--accent); outline-offset:-2px; }
@@ -231,7 +231,6 @@ st.markdown(
         <span class="ref-brand"><span class="ref-brand-icon" aria-hidden="true">{JUDO_MARK_SVG}</span>Gokyo</span>
         <div class="ref-topbar-actions">
             <nav class="ref-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
-            {nav_links_html("ref", theme_mode)}
         </div>
     </div>
     <section class="ref-hero">
@@ -245,6 +244,7 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+st.markdown(tab_bar_html("ref", theme_mode), unsafe_allow_html=True)
 
 
 search_query = st.text_input(
