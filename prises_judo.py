@@ -5,7 +5,7 @@ from urllib.parse import quote
 
 import streamlit as st
 
-from judo_utils import extract_youtube_id, get_theme_styles, nav_links_html
+from judo_utils import extract_youtube_id, get_theme_styles, tab_bar_html
 
 ASSETS_PATH = Path(__file__).with_name("assets")
 JUDO_MARK_ICON_PATH = ASSETS_PATH / "judo_mark.svg"
@@ -206,7 +206,7 @@ st.markdown(
         }
 
         .app-title-mark svg circle {
-            fill: #2864dc !important;
+            fill: var(--accent) !important;
         }
 
         .tech-description {
@@ -227,7 +227,7 @@ st.markdown(
         }
 
         .stSelectbox div[data-baseweb="select"] > div:hover {
-            border-color: rgba(40, 100, 220, 0.42);
+            border-color: rgba(224, 72, 62, 0.42);
             box-shadow: 0 7px 18px rgba(31, 52, 83, 0.1);
         }
 
@@ -394,7 +394,7 @@ st.markdown(
         .standard-nav-button:hover,
         .standard-nav-button:focus,
         .standard-nav-button:active {
-            border-color: rgba(40, 100, 220, 0.35);
+            border-color: rgba(224, 72, 62, 0.35);
             background: var(--accent-soft);
             color: var(--accent) !important;
             box-shadow: 0 7px 16px rgba(42, 35, 24, 0.08);
@@ -636,7 +636,7 @@ st.markdown(
             }
 
             .landscape-nav-category.is-active {
-                border-color: rgba(40, 100, 220, 0.35);
+                border-color: rgba(224, 72, 62, 0.35);
                 background: var(--accent-soft);
                 color: var(--accent) !important;
             }
@@ -656,7 +656,7 @@ st.markdown(
             }
 
             .landscape-nav-technique.is-active {
-                border-color: rgba(40, 100, 220, 0.35);
+                border-color: rgba(224, 72, 62, 0.35);
                 background: var(--accent-soft);
                 color: var(--accent) !important;
             }
@@ -921,12 +921,13 @@ st.markdown(
         </h1>
         <div class="app-header-actions">
             <nav class="app-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
-            {nav_links_html("home", theme_mode)}
         </div>
     </header>
     """,
     unsafe_allow_html=True,
 )
+
+st.markdown(tab_bar_html("home", theme_mode), unsafe_allow_html=True)
 
 selected_category = st.selectbox(
     "Catégorie",

@@ -11,7 +11,7 @@ from judo_utils import (
     current_photo,
     draw_techniques_by_category,
     get_theme_styles,
-    nav_links_html,
+    tab_bar_html,
     new_photo_deck,
     reveal_photo,
 )
@@ -226,6 +226,14 @@ st.markdown(
             background:var(--accent-soft); color:var(--accent);
             font-size:.78rem; font-weight:900;
         }}
+        [data-testid="stBaseButton-segmented_control"] {{
+            background:var(--panel) !important; color:var(--ink) !important;
+            border-color:var(--line) !important;
+        }}
+        [data-testid="stBaseButton-segmented_controlActive"] {{
+            background:var(--accent-soft) !important; color:var(--accent) !important;
+            border-color:var(--accent) !important;
+        }}
         .photo-quiz {{ max-height:26rem; border-radius:12px; }}
         .photo-counter {{
             margin:.75rem 0 0; color:var(--muted);
@@ -283,7 +291,6 @@ st.markdown(
         <span class="challenge-brand">Gokyo</span>
         <div class="challenge-actions">
             <nav class="challenge-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
-            {nav_links_html("uv2", theme_mode)}
         </div>
     </header>
     <section class="challenge-hero">
@@ -294,6 +301,8 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+st.markdown(tab_bar_html("uv2", theme_mode), unsafe_allow_html=True)
 
 EXAM_MODE = "Tirage examen"
 PHOTO_MODE = "Reconnaître la photo"

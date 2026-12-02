@@ -6,28 +6,28 @@ from urllib.parse import parse_qs, urlparse
 
 
 LIGHT_THEME = (
-    "--ink:#172033;--muted:#5f6b7d;--line:rgba(31,52,83,.14);"
-    "--panel:rgba(255,255,255,.97);--surface:#f3f6fa;--page-top:#fbfcfe;"
-    "--accent:#2864dc;--accent-soft:rgba(40,100,220,.08);"
-    "--shadow-soft:0 12px 30px rgba(31,52,83,.09);"
-    "--field-bg:#fff;--field-bg-end:#f9fbff;--menu-bg:#fff;"
-    "--navigation-bg:rgba(255,255,251,.82);"
-    "--navigation-button-bg:rgba(255,255,251,.98);--icon-bg:#e8efff;"
-    "--icon-outline:#172033;--landscape-nav-bg:rgba(255,255,251,.94);"
-    "--divider:#edf0f5;--exam-bg:rgba(255,255,255,.97);"
-    "--quote-bg:rgba(255,255,255,.75);"
+    "--ink:#111111;--muted:#6b6358;--line:rgba(17,17,17,.12);"
+    "--panel:rgba(255,252,246,.97);--surface:#f4efe6;--page-top:#faf7f1;"
+    "--accent:#e0483e;--accent-soft:rgba(224,72,62,.12);"
+    "--shadow-soft:0 12px 30px rgba(17,17,17,.08);"
+    "--field-bg:#fffcf6;--field-bg-end:#f9f4ea;--menu-bg:#fffcf6;"
+    "--navigation-bg:rgba(255,252,246,.86);"
+    "--navigation-button-bg:rgba(255,252,246,.98);--icon-bg:#f6dcd8;"
+    "--icon-outline:#111111;--landscape-nav-bg:rgba(255,252,246,.94);"
+    "--divider:#ebe4d7;--exam-bg:rgba(255,252,246,.97);"
+    "--quote-bg:rgba(255,252,246,.75);--tab-bg:rgba(255,252,246,.94);"
 )
 DARK_THEME = (
-    "--ink:#e6edf8;--muted:#a7b3c6;--line:rgba(190,208,235,.18);"
-    "--panel:rgba(23,31,45,.97);--surface:#0d1421;--page-top:#111a28;"
-    "--accent:#82aaff;--accent-soft:rgba(104,153,255,.17);"
-    "--shadow-soft:0 12px 30px rgba(0,0,0,.28);"
-    "--field-bg:#1a2433;--field-bg-end:#151e2c;--menu-bg:#172130;"
-    "--navigation-bg:rgba(23,31,45,.9);"
-    "--navigation-button-bg:rgba(31,42,58,.98);--icon-bg:#1a2b49;"
-    "--icon-outline:#e6edf8;--landscape-nav-bg:rgba(23,31,45,.96);"
-    "--divider:rgba(190,208,235,.14);--exam-bg:rgba(23,31,45,.97);"
-    "--quote-bg:rgba(31,42,58,.82);"
+    "--ink:#f4efe6;--muted:#a8a091;--line:rgba(244,239,230,.14);"
+    "--panel:rgba(28,27,26,.97);--surface:#111111;--page-top:#181614;"
+    "--accent:#e0483e;--accent-soft:rgba(224,72,62,.16);"
+    "--shadow-soft:0 12px 30px rgba(0,0,0,.35);"
+    "--field-bg:#1c1b1a;--field-bg-end:#181716;--menu-bg:#1c1b1a;"
+    "--navigation-bg:rgba(28,27,26,.9);"
+    "--navigation-button-bg:rgba(36,35,33,.98);--icon-bg:#2a1a18;"
+    "--icon-outline:#f4efe6;--landscape-nav-bg:rgba(17,17,17,.94);"
+    "--divider:rgba(244,239,230,.1);--exam-bg:rgba(28,27,26,.97);"
+    "--quote-bg:rgba(36,35,33,.82);--tab-bg:rgba(40,39,37,.94);"
 )
 
 
@@ -40,7 +40,7 @@ def get_theme_styles(theme_mode: str) -> str:
 
     return f"""
         <style>
-            {NAV_CSS}
+            {TAB_BAR_CSS}
             :root {{{LIGHT_THEME}color-scheme:light;}}
             [data-theme="dark"] {{{DARK_THEME}color-scheme:dark;}}
             @media (prefers-color-scheme:dark) {{
@@ -49,7 +49,7 @@ def get_theme_styles(theme_mode: str) -> str:
             .stApp {{
                 color:var(--ink);
                 background:
-                    radial-gradient(ellipse at 90% 0%,rgba(40,100,220,.07),transparent 42%),
+                    radial-gradient(ellipse at 90% 0%,rgba(224,72,62,.08),transparent 42%),
                     linear-gradient(180deg,var(--page-top) 0%,var(--surface) 100%);
             }}
             {forced_theme}
@@ -177,34 +177,47 @@ def extract_youtube_id(url: str) -> str:
     return url
 
 
-NAV_PAGES = (
-    ("home", "/", "Techniques", "🥋", "Ouvrir les techniques"),
-    ("ref", "/Referentiel", "Référentiel", "📖", "Ouvrir le Référentiel"),
-    ("uv2", "/Defi_UV2", "Défi UV2", "🎯", "Ouvrir le Défi UV2"),
+TAB_PAGES = (
+    ("home", "/", "Techniques", "🥋"),
+    ("ref", "/Referentiel", "Référentiel", "📖"),
+    ("uv2", "/Defi_UV2", "Défi", "🎯"),
 )
 
 
-def nav_links_html(current: str, theme_mode: str) -> str:
-    query = f"?theme={theme_mode}" if theme_mode != "system" else ""
-    return "".join(
-        f'<a class="nav-link" href="{path}{query}" target="_self" aria-label="{aria}">'
-        f'<span aria-hidden="true">{icon}</span><span class="nav-link-label">{label}</span></a>'
-        for key, path, label, icon, aria in NAV_PAGES
-        if key != current
+def tab_bar_html(current: str, theme_mode: str) -> str:
+    query = f"?theme={theme_mode}" if theme_mode in {"dark", "light"} else ""
+    links = "".join(
+        f'<a class="tab-link{" is-current" if key == current else ""}" '
+        f'href="{path}{query}" target="_self"'
+        f'{' aria-current="page"' if key == current else ""}>'
+        f'<span class="tab-icon" aria-hidden="true">{icon}</span>{label}</a>'
+        for key, path, label, icon in TAB_PAGES
     )
+    return f'<nav class="tab-bar" aria-label="Navigation">{links}</nav>'
 
 
-NAV_CSS = """
-        .nav-link {
-            display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
-            min-height:2.75rem; min-width:2.75rem; padding:.2rem .75rem; flex:0 0 auto;
+TAB_BAR_CSS = """
+        .block-container { padding-bottom:6.5rem !important; }
+        .tab-bar {
+            position:fixed; z-index:8000; left:50%; transform:translateX(-50%);
+            bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);
+            display:flex; justify-content:space-around; gap:.25rem;
+            width:min(19rem, calc(100vw - 4rem)); padding:.45rem .5rem;
             border:1px solid var(--line); border-radius:999px;
-            background:var(--panel); color:var(--ink) !important;
-            font-size:.82rem; font-weight:800; text-decoration:none !important; white-space:nowrap;
+            background:var(--tab-bg); box-shadow:var(--shadow-soft);
+            backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
         }
-        .nav-link:hover, .nav-link:focus-visible { border-color:var(--accent); background:var(--accent-soft); }
-        @media (max-width:480px) {
-            .nav-link { width:2.75rem; padding:.2rem; font-size:1rem; }
-            .nav-link-label { display:none; }
+        .tab-link {
+            display:flex; flex:1 1 0; flex-direction:column; align-items:center; gap:.1rem;
+            min-height:2.9rem; justify-content:center; border-radius:999px;
+            color:var(--muted) !important; font-size:.68rem; font-weight:800;
+            text-decoration:none !important; -webkit-tap-highlight-color:transparent;
+        }
+        .tab-link .tab-icon { font-size:1.2rem; line-height:1; filter:grayscale(1); opacity:.7; }
+        .tab-link.is-current { color:var(--ink) !important; }
+        .tab-link.is-current .tab-icon { filter:none; opacity:1; }
+        .tab-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+        @media (orientation: landscape) and (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
+            .tab-bar { display:none !important; }
         }
 """
