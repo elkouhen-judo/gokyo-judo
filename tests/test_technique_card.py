@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest import TestCase, main
 
 from judo_utils import next_action, progress_segments_html, video_poster_srcdoc
@@ -44,6 +45,17 @@ class TechniqueCardTest(TestCase):
         self.assertIn("createElement('iframe')", doc)
         self.assertIn("autoplay", doc)
         self.assertIn("allowFullscreen=true", doc)
+
+    def test_poster_text_hidden_in_landscape(self) -> None:
+        doc = video_poster_srcdoc("x", None, "Harai goshi", "払腰", "desc")
+        landscape = doc.split("@media (orientation:landscape)", 1)
+        self.assertEqual(len(landscape), 2)
+        self.assertRegex(landscape[1], r"\.t[^{]*\{display:none")
+
+    def test_menu_popover_hidden_in_landscape(self) -> None:
+        page = (Path(__file__).resolve().parent.parent / "prises_judo.py").read_text(encoding="utf-8")
+        landscape = page.split("(pointer: coarse) {", 1)[1]
+        self.assertIn('div[data-baseweb="popover"]', landscape.split("@media", 1)[0])
 
 
 if __name__ == "__main__":

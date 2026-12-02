@@ -528,6 +528,7 @@ st.markdown(
 
             .tatami-top,
             .st-key-tatami_controls,
+            div[data-baseweb="popover"],
             [data-testid="stElementContainer"]:has(.app-title),
             [data-testid="stElementContainer"]:has(.field-label),
             [data-testid="stElementContainer"]:has(.stSelectbox) {
