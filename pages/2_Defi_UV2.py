@@ -6,11 +6,20 @@ from pathlib import Path
 
 import streamlit as st
 
-from judo_utils import draw_techniques_by_category, get_theme_styles, nav_links_html
+from judo_utils import (
+    answer_photo,
+    current_photo,
+    draw_techniques_by_category,
+    get_theme_styles,
+    nav_links_html,
+    new_photo_deck,
+    reveal_photo,
+)
 
 
 ROOT = Path(__file__).resolve().parent.parent
 TECHNIQUES = json.loads((ROOT / "techniques.json").read_text(encoding="utf-8"))
+TECHNIQUES_BY_NAME = {item["name"]: item for item in TECHNIQUES}
 IMAGES_PATH = ROOT / "assets" / "techniques"
 GROUND_CATEGORIES = {"Osaekomi", "Shime waza", "Kansetsu waza"}
 ALL_CATEGORIES = list(dict.fromkeys(item["category"] for item in TECHNIQUES))
@@ -43,6 +52,75 @@ def draw_item_html(index: int, technique: dict) -> str:
         f'<img class="draw-photo" src="{image}" alt="Photo de {label}" loading="lazy">'
         f'</details></li>'
     )
+
+def render_photo_mode() -> None:
+    deck = st.session_state.setdefault("photo_deck", new_photo_deck(TECHNIQUES))
+    st.markdown(
+        '<p class="draw-instructions"><strong>Le jeu :</strong> regarde la photo, '
+        "retrouve le nom de tête, puis révèle-le. Sois honnête avec toi-même !</p>",
+        unsafe_allow_html=True,
+    )
+
+    name = current_photo(deck)
+    total = len(deck["order"])
+    if name is None:
+        review_items = "".join(
+            f'<li class="draw-item"><div class="draw-row">{escape(item.replace("-", " "))}</div></li>'
+            for item in deck["review"]
+        ) or '<li class="draw-item"><div class="draw-row">Rien à revoir 🎉</div></li>'
+        st.markdown(
+            f"""
+            <section class="draw-section" aria-label="Bilan">
+                <h2>Bravo, paquet terminé : {len(deck["known"])} / {total} reconnues.</h2>
+                <p class="photo-subtitle">À revoir</p>
+                <ol class="draw-list">{review_items}</ol>
+            </section>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button("🔄  Recommencer", type="primary", use_container_width=True, key="photo_restart"):
+            st.session_state.photo_deck = new_photo_deck(TECHNIQUES)
+            st.rerun()
+        return
+
+    technique = TECHNIQUES_BY_NAME[name]
+    image = technique_image_uri(name)
+    photo = (
+        f'<img class="draw-photo photo-quiz" src="{image}" alt="Photo de la technique à deviner">'
+        if image
+        else '<p class="draw-empty">Photo indisponible.</p>'
+    )
+    answer = ""
+    if deck["revealed"]:
+        answer = (
+            f'<div class="photo-answer">{escape(name.replace("-", " "))}'
+            f'<span>{escape(technique["category"])}</span></div>'
+        )
+    st.markdown(
+        f"""
+        <section class="draw-section" aria-label="Photo à reconnaître">
+            {photo}
+            <p class="photo-counter">Photo {deck["position"] + 1} / {total} · {len(deck["known"])} reconnues</p>
+            {answer}
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if not deck["revealed"]:
+        if st.button("👁  Révéler le nom", type="primary", use_container_width=True, key="photo_reveal"):
+            st.session_state.photo_deck = reveal_photo(deck)
+            st.rerun()
+        return
+
+    known_col, review_col = st.columns(2)
+    if known_col.button("✅  Je savais", use_container_width=True, key="photo_known"):
+        st.session_state.photo_deck = answer_photo(deck, True)
+        st.rerun()
+    if review_col.button("❌  À revoir", use_container_width=True, key="photo_review"):
+        st.session_state.photo_deck = answer_photo(deck, False)
+        st.rerun()
+
 
 st.set_page_config(
     page_title="Défi UV2 - Gokyo",
@@ -148,6 +226,20 @@ st.markdown(
             background:var(--accent-soft); color:var(--accent);
             font-size:.78rem; font-weight:900;
         }}
+        .photo-quiz {{ max-height:26rem; border-radius:12px; }}
+        .photo-counter {{
+            margin:.75rem 0 0; color:var(--muted);
+            font-size:.85rem; font-weight:700; text-align:center;
+        }}
+        .photo-answer {{
+            margin:.6rem 0 0; color:var(--ink); text-align:center;
+            font-size:1.5rem; font-weight:900; letter-spacing:-.02em;
+        }}
+        .photo-answer span {{
+            display:block; margin-top:.15rem; color:var(--accent);
+            font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+        }}
+        .photo-subtitle {{ margin:0 0 .5rem; color:var(--muted); font-weight:800; }}
         .draw-empty {{
             margin:0; padding:1rem; border:1px dashed var(--line);
             border-radius:14px; color:var(--muted); line-height:1.5;
@@ -199,6 +291,25 @@ st.markdown(
         <h1 class="challenge-title">Défi UV2</h1>
         <p class="challenge-intro">Tire les techniques comme le jour de l’examen, puis essaie de les réaliser dans ton dojo.</p>
     </section>
+    """,
+    unsafe_allow_html=True,
+)
+
+EXAM_MODE = "Tirage examen"
+PHOTO_MODE = "Reconnaître la photo"
+mode = st.segmented_control(
+    "Mode",
+    [EXAM_MODE, PHOTO_MODE],
+    default=EXAM_MODE,
+    key="challenge_mode",
+    label_visibility="collapsed",
+)
+if mode == PHOTO_MODE:
+    render_photo_mode()
+    st.stop()
+
+st.markdown(
+    """
     <p class="draw-instructions">
         <strong>Le tirage :</strong> 6 techniques debout et 4 au sol.
         Chaque famille est représentée. Pas de chrono ni de score : à toi de jouer.
