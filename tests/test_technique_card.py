@@ -1,0 +1,38 @@
+from unittest import TestCase, main
+
+from judo_utils import next_action, progress_segments_html, video_poster_srcdoc
+
+
+class TechniqueCardTest(TestCase):
+    def test_segments_mark_done_and_current(self) -> None:
+        html = progress_segments_html(6, 2)
+        self.assertEqual(html.count('class="seg'), 6)
+        self.assertEqual(html.count("seg done"), 2)
+        self.assertEqual(html.count("seg on"), 1)
+
+    def test_single_technique_family(self) -> None:
+        self.assertEqual(progress_segments_html(1, 0).count("seg on"), 1)
+        self.assertEqual(next_action(0, 1), "defi")
+
+    def test_next_action(self) -> None:
+        self.assertEqual(next_action(0, 6), "next")
+        self.assertEqual(next_action(5, 6), "defi")
+
+    def test_poster_links_to_autoplay_embed(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertIn("youtube.com/embed/abc123?autoplay=1", doc)
+        self.assertIn("i.ytimg.com/vi/abc123/hqdefault.jpg", doc)
+
+    def test_poster_uses_given_image(self) -> None:
+        doc = video_poster_srcdoc("abc123", "data:image/jpeg;base64,AAA", "X")
+        self.assertIn("data:image/jpeg;base64,AAA", doc)
+        self.assertNotIn("i.ytimg.com", doc)
+
+    def test_poster_escapes_title(self) -> None:
+        doc = video_poster_srcdoc("x", None, "<b>O'goshi</b>")
+        self.assertNotIn("<b>", doc)
+        self.assertIn("&lt;b&gt;", doc)
+
+
+if __name__ == "__main__":
+    main()

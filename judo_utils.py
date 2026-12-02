@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from html import escape
 from random import Random
 import unicodedata
 from urllib.parse import parse_qs, urlparse
@@ -221,3 +222,37 @@ TAB_BAR_CSS = """
             .tab-bar { display:none !important; }
         }
 """
+
+
+def progress_segments_html(total: int, current_index: int) -> str:
+    segments = []
+    for index in range(total):
+        state = "done" if index < current_index else "on" if index == current_index else "todo"
+        segments.append(f'<i class="seg {state}"></i>')
+    return "".join(segments)
+
+
+def next_action(current_index: int, total: int) -> str:
+    return "defi" if current_index == total - 1 else "next"
+
+
+def video_poster_srcdoc(video_id: str, image_uri: str | None, title: str) -> str:
+    image = image_uri or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+    embed = (
+        f"https://www.youtube.com/embed/{video_id}"
+        "?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+    )
+    label = escape(f"Lire la vidéo : {title}", quote=True)
+    return (
+        "<style>"
+        "*{margin:0;box-sizing:border-box}html,body{height:100%;background:#000}"
+        "a{position:absolute;inset:0;display:block;background:#000 center/cover no-repeat;"
+        "-webkit-tap-highlight-color:transparent}"
+        "span{position:absolute;left:50%;top:42%;width:74px;height:74px;margin:-37px 0 0 -37px;"
+        "border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}"
+        "span::before{content:'';position:absolute;left:29px;top:22px;"
+        "border-left:24px solid #111;border-top:15px solid transparent;border-bottom:15px solid transparent}"
+        "</style>"
+        f'<a href="{escape(embed, quote=True)}" aria-label="{label}" '
+        f"style=\"background-image:url('{escape(image, quote=True)}')\"><span></span></a>"
+    )
