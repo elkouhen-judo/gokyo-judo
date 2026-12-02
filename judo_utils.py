@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import base64
+from functools import lru_cache
 from html import escape
+from pathlib import Path
 from random import Random
 import unicodedata
 from urllib.parse import parse_qs, urlparse
@@ -236,23 +239,65 @@ def next_action(current_index: int, total: int) -> str:
     return "defi" if current_index == total - 1 else "next"
 
 
-def video_poster_srcdoc(video_id: str, image_uri: str | None, title: str) -> str:
+PLAY_IN_PLACE_JS = (
+    "event.preventDefault();"
+    "var f=document.createElement('iframe');"
+    "f.src=this.href;"
+    "f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';"
+    "f.allowFullscreen=true;"
+    "f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';"
+    "document.body.replaceChildren(f);"
+)
+
+
+def video_poster_srcdoc(
+    video_id: str,
+    image_uri: str | None,
+    title: str,
+    kanji: str = "",
+    description: str = "",
+) -> str:
     image = image_uri or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
     embed = (
         f"https://www.youtube.com/embed/{video_id}"
         "?autoplay=1&rel=0&modestbranding=1&playsinline=1"
     )
     label = escape(f"Lire la vidéo : {title}", quote=True)
+    text = ""
+    if kanji or description:
+        text = (
+            "<div class='t'>"
+            f"<small>{escape(kanji)}</small><b>{escape(title)}</b>"
+            f"<p>{escape(description)}</p></div>"
+        )
     return (
         "<style>"
-        "*{margin:0;box-sizing:border-box}html,body{height:100%;background:#000}"
+        "*{margin:0;box-sizing:border-box}html,body{height:100%;background:#000;"
+        "font-family:-apple-system,'Source Sans Pro',system-ui,sans-serif}"
         "a{position:absolute;inset:0;display:block;background:#000 center/cover no-repeat;"
-        "-webkit-tap-highlight-color:transparent}"
-        "span{position:absolute;left:50%;top:42%;width:74px;height:74px;margin:-37px 0 0 -37px;"
+        "color:#f4efe6;text-decoration:none;-webkit-tap-highlight-color:transparent}"
+        "a::after{content:'';position:absolute;inset:0;"
+        "background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.85))}"
+        "span{position:absolute;z-index:1;left:50%;top:42%;width:74px;height:74px;margin:-37px 0 0 -37px;"
         "border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}"
         "span::before{content:'';position:absolute;left:29px;top:22px;"
         "border-left:24px solid #111;border-top:15px solid transparent;border-bottom:15px solid transparent}"
+        ".t{position:absolute;z-index:1;left:20px;right:20px;bottom:20px}"
+        "small{display:block;color:#e0483e;font-size:15px;font-weight:800;letter-spacing:.15em}"
+        "b{display:block;margin:4px 0 8px;font-size:32px;line-height:1;letter-spacing:-.03em}"
+        ".t p{color:#d8d0c2;font-size:14px;line-height:1.4}"
         "</style>"
-        f'<a href="{escape(embed, quote=True)}" aria-label="{label}" '
-        f"style=\"background-image:url('{escape(image, quote=True)}')\"><span></span></a>"
+        f'<a href="{escape(embed, quote=True)}" aria-label="{label}" onclick="{PLAY_IN_PLACE_JS}" '
+        f"style=\"background-image:url('{escape(image, quote=True)}')\"><span></span>{text}</a>"
     )
+
+
+TECHNIQUE_IMAGES_PATH = Path(__file__).resolve().parent / "assets" / "techniques"
+
+
+@lru_cache(maxsize=None)
+def technique_image_uri(name: str) -> str | None:
+    path = TECHNIQUE_IMAGES_PATH / f"{name.lower()}.jpg"
+    if not path.exists():
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
