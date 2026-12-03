@@ -100,9 +100,7 @@ def render_photo_mode() -> None:
             f'<div class="photo-answer">{escape(display_name)}</div>'
             f'<span class="photo-family">{escape(technique["category"])}</span>'
             f'<p class="photo-description">{escape(technique["description"])}</p>'
-            '<p class="photo-video-hint">▶ Touche la photo pour voir la vidéo · '
-            f'<a href="https://www.youtube.com/watch?v={escape(video_id, quote=True)}" '
-            'target="_blank" rel="noopener noreferrer">YouTube ↗</a></p>'
+            '<p class="photo-video-hint">▶ Touche la photo pour voir la vidéo ici</p>'
             "</div>"
         )
     st.markdown(
@@ -275,7 +273,6 @@ st.markdown(
         .photo-video-hint {{
             margin:.6rem 0 0; color:var(--muted); font-size:.8rem; font-weight:700;
         }}
-        .photo-video-hint a {{ color:var(--accent)!important; text-decoration:none!important; }}
         .photo-subtitle {{ margin:0 0 .5rem; color:var(--muted); font-weight:800; }}
         .draw-empty {{
             margin:0; padding:1rem; border:1px dashed var(--line);
