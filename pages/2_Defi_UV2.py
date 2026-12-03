@@ -7,12 +7,14 @@ import streamlit as st
 from judo_utils import (
     answer_photo,
     current_photo,
+    extract_youtube_id,
     draw_techniques_by_category,
     get_theme_styles,
     tab_bar_html,
     new_photo_deck,
     reveal_photo,
     technique_image_uri,
+    video_poster_srcdoc,
 )
 
 
@@ -75,6 +77,7 @@ def render_photo_mode() -> None:
 
     technique = TECHNIQUES_BY_NAME[name]
     image = technique_image_uri(name)
+    display_name = name.replace("-", " ")
     photo = (
         f'<img class="draw-photo photo-quiz" src="{image}" alt="Photo de la technique à deviner">'
         if image
@@ -82,9 +85,25 @@ def render_photo_mode() -> None:
     )
     answer = ""
     if deck["revealed"]:
+        video_id = extract_youtube_id(technique["youtube"])
+        poster = video_poster_srcdoc(video_id, image, display_name)
+        photo = (
+            '<div class="photo-player">'
+            f'<iframe class="photo-player-frame" title="Vidéo : {escape(display_name)}" '
+            f'srcdoc="{escape(poster, quote=True)}" '
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture" '
+            "allowfullscreen></iframe></div>"
+        )
         answer = (
-            f'<div class="photo-answer">{escape(name.replace("-", " "))}'
-            f'<span>{escape(technique["category"])}</span></div>'
+            '<div class="photo-reveal">'
+            f'<span class="photo-kanji">{escape(technique.get("kanji", ""))}</span>'
+            f'<div class="photo-answer">{escape(display_name)}</div>'
+            f'<span class="photo-family">{escape(technique["category"])}</span>'
+            f'<p class="photo-description">{escape(technique["description"])}</p>'
+            '<p class="photo-video-hint">▶ Touche la photo pour voir la vidéo · '
+            f'<a href="https://www.youtube.com/watch?v={escape(video_id, quote=True)}" '
+            'target="_blank" rel="noopener noreferrer">YouTube ↗</a></p>'
+            "</div>"
         )
     st.markdown(
         f"""
@@ -229,14 +248,34 @@ st.markdown(
             margin:.75rem 0 0; color:var(--muted);
             font-size:.85rem; font-weight:700; text-align:center;
         }}
+        .photo-player {{
+            position:relative; width:100%; max-width:24rem; margin:0 auto;
+            aspect-ratio:4/5; max-height:30rem; overflow:hidden;
+            border-radius:16px; background:#000; box-shadow:var(--shadow-soft);
+        }}
+        .photo-player-frame {{ position:absolute; inset:0; width:100%; height:100%; border:0; }}
+        .photo-reveal {{ margin:.9rem 0 0; text-align:center; }}
+        .photo-kanji {{
+            display:block; color:var(--accent); font-size:1rem;
+            font-weight:800; letter-spacing:.18em;
+        }}
         .photo-answer {{
-            margin:.6rem 0 0; color:var(--ink); text-align:center;
-            font-size:1.5rem; font-weight:900; letter-spacing:-.02em;
+            margin:.15rem 0 .35rem; color:var(--ink);
+            font-size:1.75rem; font-weight:900; letter-spacing:-.03em; line-height:1.05;
         }}
-        .photo-answer span {{
-            display:block; margin-top:.15rem; color:var(--accent);
-            font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+        .photo-family {{
+            display:inline-block; padding:.2rem .65rem; border-radius:999px;
+            background:var(--accent-soft); color:var(--accent);
+            font-size:.72rem; font-weight:850; letter-spacing:.08em; text-transform:uppercase;
         }}
+        .photo-description {{
+            max-width:30rem; margin:.75rem auto 0; color:var(--muted);
+            font-size:.95rem; line-height:1.5;
+        }}
+        .photo-video-hint {{
+            margin:.6rem 0 0; color:var(--muted); font-size:.8rem; font-weight:700;
+        }}
+        .photo-video-hint a {{ color:var(--accent)!important; text-decoration:none!important; }}
         .photo-subtitle {{ margin:0 0 .5rem; color:var(--muted); font-weight:800; }}
         .draw-empty {{
             margin:0; padding:1rem; border:1px dashed var(--line);
