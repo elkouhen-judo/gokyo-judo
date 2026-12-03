@@ -239,15 +239,61 @@ def next_action(current_index: int, total: int) -> str:
     return "defi" if current_index == total - 1 else "next"
 
 
-PLAY_IN_PLACE_JS = (
-    "event.preventDefault();"
-    "var f=document.createElement('iframe');"
-    "f.src=this.href;"
-    "f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';"
-    "f.allowFullscreen=true;"
-    "f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';"
-    "document.body.replaceChildren(f);"
-)
+PLAYER_SCRIPT = """
+var original = document.body.innerHTML;
+function fsElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+function restorePoster() {
+  try { screen.orientation.unlock(); } catch (x) {}
+  document.body.innerHTML = original;
+}
+function back() {
+  if (fsElement()) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else {
+    restorePoster();
+  }
+}
+function play(e, a) {
+  e.preventDefault();
+  var root = document.documentElement;
+  var request = root.requestFullscreen || root.webkitRequestFullscreen;
+  var f = document.createElement('iframe');
+  f.src = a.href;
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.allowFullscreen=true;
+  f.className = 'player';
+  f.onload = function () {
+    try { f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch (x) {}
+  };
+  var parts = [f];
+  if (request) {
+    var b = document.createElement('button');
+    b.className = 'back';
+    b.textContent = '\u2190 Retour';
+    b.onclick = back;
+    parts.push(b);
+  }
+  document.body.replaceChildren.apply(document.body, parts);
+  if (request) {
+    var pending = request.call(root);
+    var lock = function () {
+      try { screen.orientation.lock('landscape').catch(function () {}); } catch (x) {}
+    };
+    if (pending && pending.then) { pending.then(lock).catch(function () {}); } else { lock(); }
+  }
+}
+function onFullscreenChange() { if (!fsElement()) { restorePoster(); } }
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+window.addEventListener('message', function (ev) {
+  try {
+    var d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+    if (d && d.info && d.info.playerState === 0) { back(); }
+  } catch (x) {}
+});
+"""
 
 
 def video_poster_srcdoc(
@@ -260,7 +306,7 @@ def video_poster_srcdoc(
     image = image_uri or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
     embed = (
         f"https://www.youtube.com/embed/{video_id}"
-        "?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+        "?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
     )
     label = escape(f"Lire la vidéo : {title}", quote=True)
     text = ""
@@ -288,9 +334,14 @@ def video_poster_srcdoc(
         ".t p{color:#d8d0c2;font-size:14px;line-height:1.4}"
         "@media (orientation:landscape) and (max-height:500px) and (pointer:coarse)"
         "{.t,a::after{display:none}}"
+        ".player{position:absolute;inset:0;width:100%;height:100%;border:0}"
+        ".back{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));"
+        "left:max(14px,env(safe-area-inset-left));padding:10px 16px;border:0;border-radius:999px;"
+        "background:rgba(17,17,17,.78);color:#f4efe6;font:800 15px -apple-system,system-ui,sans-serif}"
         "</style>"
-        f'<a href="{escape(embed, quote=True)}" aria-label="{label}" onclick="{PLAY_IN_PLACE_JS}" '
+        f'<a href="{escape(embed, quote=True)}" aria-label="{label}" onclick="play(event,this)" '
         f"style=\"background-image:url('{escape(image, quote=True)}')\"><span></span>{text}</a>"
+        f"<script>{PLAYER_SCRIPT}</script>"
     )
 
 

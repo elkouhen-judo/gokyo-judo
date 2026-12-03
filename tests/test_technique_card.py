@@ -46,6 +46,20 @@ class TechniqueCardTest(TestCase):
         self.assertIn("autoplay", doc)
         self.assertIn("allowFullscreen=true", doc)
 
+    def test_player_goes_fullscreen_with_back_button(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertIn("requestFullscreen", doc)
+        self.assertIn("webkitRequestFullscreen", doc)
+        self.assertIn("exitFullscreen", doc)
+        self.assertIn("← Retour", doc)
+        self.assertIn("enablejsapi=1", doc)
+
+    def test_player_returns_to_poster_and_exits_at_end(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertIn("fullscreenchange", doc)
+        self.assertIn("playerState", doc)
+        self.assertIn("orientation", doc)
+
     def test_poster_text_hidden_in_landscape(self) -> None:
         doc = video_poster_srcdoc("x", None, "Harai goshi", "払腰", "desc")
         landscape = doc.split("@media (orientation:landscape)", 1)
