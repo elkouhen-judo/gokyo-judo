@@ -71,6 +71,19 @@ class TechniqueCardTest(TestCase):
         landscape = page.split("(pointer: coarse) {", 1)[1]
         self.assertIn('div[data-baseweb="popover"]', landscape.split("@media", 1)[0])
 
+    def test_back_button_shown_even_without_fullscreen(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertLess(doc.index("createElement('button')"), doc.index("if (request)"))
+
+    def test_youtube_handshake_retries_on_widget_channel(self) -> None:
+        doc = video_poster_srcdoc("abc123", None, "Harai goshi")
+        self.assertIn("channel: 'widget'", doc)
+        self.assertIn("setInterval", doc)
+
+    def test_quiz_counter_never_covers_the_player(self) -> None:
+        page = (Path(__file__).resolve().parent.parent / "pages" / "2_Defi_UV2.py").read_text(encoding="utf-8")
+        self.assertIn(".photo-stage.is-revealed .photo-counter", page)
+
 
 if __name__ == "__main__":
     main()

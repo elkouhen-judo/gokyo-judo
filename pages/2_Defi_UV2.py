@@ -307,6 +307,9 @@ st.markdown(
                 padding:.3rem .7rem; border-radius:999px;
                 background:rgba(17,17,17,.7); color:#f4efe6; font-size:.78rem;
             }}
+            .photo-stage.is-revealed .photo-counter {{
+                position:static; display:block; width:max-content; margin:.6rem auto 0;
+            }}
             .photo-stage .photo-player {{
                 max-width:none; aspect-ratio:auto; height:38dvh; max-height:none; border-radius:22px;
             }}

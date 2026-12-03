@@ -241,6 +241,7 @@ def next_action(current_index: int, total: int) -> str:
 
 PLAYER_SCRIPT = """
 var original = document.body.innerHTML;
+var heard = false;
 function fsElement() {
   return document.fullscreenElement || document.webkitFullscreenElement;
 }
@@ -265,17 +266,26 @@ function play(e, a) {
   f.allowFullscreen=true;
   f.className = 'player';
   f.onload = function () {
-    try { f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch (x) {}
+    var hello = function () {
+      try {
+        f.contentWindow.postMessage(
+          JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*'
+        );
+      } catch (x) {}
+    };
+    hello();
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (heard || ++tries > 40 || !f.isConnected) { clearInterval(timer); return; }
+      hello();
+    }, 250);
   };
-  var parts = [f];
-  if (request) {
-    var b = document.createElement('button');
-    b.className = 'back';
-    b.textContent = '\u2190 Retour';
-    b.onclick = back;
-    parts.push(b);
-  }
-  document.body.replaceChildren.apply(document.body, parts);
+  var b = document.createElement('button');
+  b.className = 'back';
+  b.textContent = '\u2190 Retour';
+  b.onclick = back;
+  heard = false;
+  document.body.replaceChildren(f, b);
   if (request) {
     var pending = request.call(root);
     var lock = function () {
@@ -290,6 +300,7 @@ document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 window.addEventListener('message', function (ev) {
   try {
     var d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+    if (d && d.event) { heard = true; }
     if (d && d.info && d.info.playerState === 0) { back(); }
   } catch (x) {}
 });
