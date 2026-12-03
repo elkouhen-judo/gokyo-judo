@@ -115,6 +115,14 @@ st.markdown(
         .ref-zoom:checked + .ref-photo::after { content:"✕"; }
         .ref-tech-name { flex:1 1 auto; }
         .ref-tech-arrow { color:var(--accent); font-size:1.1rem; }
+        @media (max-width:640px) {
+            .block-container { padding:calc(env(safe-area-inset-top,0px) + .5rem) .75rem calc(env(safe-area-inset-bottom,0px) + 5.75rem) !important; }
+            .ref-hero { margin-bottom:.4rem; }
+            .ref-eyebrow, .ref-intro { display:none; }
+            .ref-title { font-size:1.5rem !important; margin-top:.2rem !important; }
+            .ref-pdf { min-height:2.3rem; margin-top:.5rem; }
+            [data-testid="stTextInput"] { margin:.6rem 0 .2rem; }
+        }
         @media (min-width:700px) {
             .block-container { padding-top:2.5rem; }
             .ref-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }

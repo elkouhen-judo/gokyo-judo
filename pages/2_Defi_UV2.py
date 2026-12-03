@@ -48,7 +48,7 @@ def draw_item_html(index: int, technique: dict) -> str:
 def render_photo_mode() -> None:
     deck = st.session_state.setdefault("photo_deck", new_photo_deck(TECHNIQUES))
     st.markdown(
-        '<p class="draw-instructions"><strong>Le jeu :</strong> regarde la photo, '
+        '<p class="draw-instructions photo-instructions"><strong>Le jeu :</strong> regarde la photo, '
         "retrouve le nom de tête, puis révèle-le. Sois honnête avec toi-même !</p>",
         unsafe_allow_html=True,
     )
@@ -105,7 +105,7 @@ def render_photo_mode() -> None:
         )
     st.markdown(
         f"""
-        <section class="draw-section" aria-label="Photo à reconnaître">
+        <section class="draw-section photo-stage{" is-revealed" if deck["revealed"] else ""}" aria-label="Photo à reconnaître">
             {photo}
             <p class="photo-counter">Photo {deck["position"] + 1} / {total} · {len(deck["known"])} reconnues</p>
             {answer}
@@ -120,13 +120,14 @@ def render_photo_mode() -> None:
             st.rerun()
         return
 
-    known_col, review_col = st.columns(2)
-    if known_col.button("✅  Je savais", use_container_width=True, key="photo_known"):
-        st.session_state.photo_deck = answer_photo(deck, True)
-        st.rerun()
-    if review_col.button("❌  À revoir", use_container_width=True, key="photo_review"):
-        st.session_state.photo_deck = answer_photo(deck, False)
-        st.rerun()
+    with st.container(key="photo_answers"):
+        known_col, review_col = st.columns(2)
+        if known_col.button("✅  Je savais", use_container_width=True, key="photo_known"):
+            st.session_state.photo_deck = answer_photo(deck, True)
+            st.rerun()
+        if review_col.button("❌  À revoir", use_container_width=True, key="photo_review"):
+            st.session_state.photo_deck = answer_photo(deck, False)
+            st.rerun()
 
 
 st.set_page_config(
@@ -285,6 +286,36 @@ st.markdown(
             .challenge-link-label {{ display:none; }}
             .draw-list {{ grid-template-columns:1fr; }}
         }}
+        @media (max-width:640px) {{
+            .block-container {{
+                padding:calc(env(safe-area-inset-top,0px) + .5rem) .75rem
+                    calc(env(safe-area-inset-bottom,0px) + 5.75rem) !important;
+            }}
+            .challenge-header {{ margin:0 0 .6rem; }}
+            .challenge-brand {{ font-size:1.15rem; font-weight:900; }}
+            .challenge-hero, .photo-instructions {{ display:none; }}
+            .photo-stage {{
+                position:relative; margin:.6rem 0 .75rem; padding:0;
+                border:0; background:transparent; box-shadow:none;
+            }}
+            .photo-stage .photo-quiz {{
+                width:100%; height:calc(100dvh - 21rem); max-height:none;
+                object-fit:cover; border-radius:22px;
+            }}
+            .photo-stage .photo-counter {{
+                position:absolute; top:.7rem; left:.7rem; margin:0;
+                padding:.3rem .7rem; border-radius:999px;
+                background:rgba(17,17,17,.7); color:#f4efe6; font-size:.78rem;
+            }}
+            .photo-stage .photo-player {{
+                max-width:none; aspect-ratio:auto; height:38dvh; max-height:none; border-radius:22px;
+            }}
+            .photo-reveal {{ margin-top:.7rem; }}
+            .photo-answer {{ font-size:1.55rem; }}
+            .photo-description {{ margin-top:.5rem; font-size:.9rem; }}
+            .st-key-photo_answers [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:.6rem; }}
+            .st-key-photo_answers [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
+        }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -314,7 +345,7 @@ else:
 st.markdown(
     f"""
     <header class="challenge-header">
-        <span class="challenge-brand">Gokyo</span>
+        <span class="challenge-brand">Défi UV2</span>
         <div class="challenge-actions">
             <nav class="challenge-theme-toggle{theme_toggle_class}" aria-label="Thème">{theme_toggle_links}</nav>
         </div>
