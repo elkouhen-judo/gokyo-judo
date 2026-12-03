@@ -520,6 +520,43 @@ st.markdown(
 
         .tatami-next:active, .tatami-round:active { transform: scale(0.97); }
 
+        @media (max-width: 640px) {
+            .block-container {
+                max-width: 100% !important;
+                padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 5.5rem) !important;
+            }
+
+            .stMainBlockContainer [data-testid="stVerticalBlock"] { gap: 0 !important; }
+
+            .tatami-top {
+                position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+                margin: 0;
+                padding: calc(env(safe-area-inset-top, 0px) + 0.7rem) 0.9rem 2rem;
+                background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent);
+            }
+
+            .tatami-segments .seg { background: rgba(255, 255, 255, 0.28); }
+            .tatami-segments .seg.done { background: #f4efe6; }
+            .tatami-segments .seg.on {
+                background: linear-gradient(90deg, #e0483e 50%, rgba(255, 255, 255, 0.28) 50%);
+            }
+            .tatami-position { color: #f4efe6; }
+            .tatami-family { color: #f4efe6; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+            .tatami-meta .app-theme-link {
+                background: rgba(17, 17, 17, 0.55); border-color: rgba(255, 255, 255, 0.2);
+                color: #f4efe6 !important;
+            }
+
+            .tech-card .video-wrapper {
+                height: calc(100dvh - 10.25rem - env(safe-area-inset-bottom, 0px));
+                min-height: 18rem;
+                border-radius: 0 0 26px 26px;
+                box-shadow: none;
+            }
+
+            .st-key-tatami_controls { margin-top: 0.75rem; padding: 0 0.9rem; }
+        }
+
         @media (orientation: landscape) and (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
             .block-container {
                 max-width: 100% !important;
