@@ -1,31 +1,41 @@
 # gokyo
 
-Gokyo est une application Streamlit conçue pour réviser les techniques de judo sur mobile. Elle propose une page de révision avec vidéos et un référentiel des techniques organisé par catégorie.
+Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV2 (programme du 1er dan). C’est une application web statique, sans backend, déployée sur Vercel.
 
-Le [PRD](PRD.md) décrit les utilisateurs, les objectifs et les parcours. La [spécification technique](spec.md) documente les données, l’architecture et le comportement responsive.
+- **Techniques** : une technique par écran, avec sa photo, son kanji, sa description et sa vidéo.
+- **Référentiel** : les 35 techniques rangées par famille, avec une recherche et le lien vers l’annexe officielle de la FFJudo.
+- **Défi UV2** : un tirage de 10 techniques comme le jour de l’examen, ou un quiz pour reconnaître les techniques en photo.
 
-### Comment l'utiliser
+Le [PRD](PRD.md) décrit les utilisateurs et les parcours. La [spécification technique](spec.md) décrit les données et l’architecture. Le [design system « Tatami »](docs/design-system.md) décrit les couleurs, la typographie et les composants.
 
-1. Installez les dépendances
+## Lancer en local
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Lancez l'application
-
-   ```bash
-   streamlit run prises_judo.py
-   ```
-
-3. Choisissez une catégorie puis une technique, ou utilisez le bouton de l’en-tête pour ouvrir le Référentiel.
-
-4. Consultez la description et la vidéo YouTube. Le Référentiel contient aussi un lien vers le document officiel de la FFJudo.
-
-### Vérification mobile
-
-Lancez l'application, puis exécutez le contrôle Playwright :
+Il faut Node 20 ou plus récent.
 
 ```bash
-python tests/mobile_layout_check.py
+npm run dev     # construit dist/ et le sert sur http://localhost:3000
+npm test        # tests unitaires (node --test)
+npm run build   # construit seulement dist/
 ```
+
+La page http://localhost:3000/design présente le design system en direct.
+
+## Organisation
+
+```
+web/
+  index.html      coquille de l’application
+  tokens.css      tokens du design system (couleurs, typographie, espacements)
+  styles.css      composants, qui n’utilisent que des tokens
+  logic.js        fonctions pures : recherche, tirage, quiz photo
+  views.js        composants HTML purs : affiche vidéo, sceau, barre d’onglets
+  app.js          routeur et pages
+  tests/          tests node --test
+techniques.json   les techniques : famille, nom, kanji, vidéo YouTube, description
+assets/           logo et photos des techniques (grandes et vignettes)
+scripts/build.mjs copie web/, les données et les photos dans dist/
+```
+
+## Déploiement
+
+Vercel exécute `npm run build` et publie `dist/` (voir `vercel.json`). Toutes les adresses hors `/assets/` renvoient vers `index.html`, et le routeur choisit la page.
