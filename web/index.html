@@ -19,6 +19,8 @@
       var t = localStorage.getItem("gokyo-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
+    // Chrome may offer installation before app.js has loaded: keep the offer for it.
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.gokyoInstallPrompt = e; });
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

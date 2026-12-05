@@ -199,7 +199,7 @@ window.addEventListener("message", (event) => {
 
 /* ---------- Progressive web app ---------- */
 
-let installPrompt = null;
+let installPrompt = window.gokyoInstallPrompt || null;
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
