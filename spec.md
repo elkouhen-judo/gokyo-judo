@@ -10,6 +10,7 @@ Ce document décrit les contraintes d’implémentation de Gokyo. Les objectifs 
 - `scripts/build.mjs` copie `web/`, `techniques.json` et `assets/` dans `dist/`, et limite la police des kanji aux caractères utilisés.
 - Vercel publie `dist/` et renvoie toutes les adresses hors `/assets/` vers `index.html`.
 - Le routeur (`web/app.js`) sert `/` (Techniques), `/referentiel`, `/defi` et `/design`. Les anciennes adresses Streamlit (`/Referentiel`, `/Defi_UV2`) restent valides.
+- Application web progressive : `web/manifest.webmanifest` la rend installable, `web/sw.js` la fait marcher hors ligne. Le service worker précache toute l’appli, `techniques.json` et les photos, répond à toute navigation avec la coquille en cache, et garde les polices Google en cache. Les vidéos YouTube ne sont pas mises en cache ; hors ligne, le lecteur explique qu’elles ont besoin d’internet.
 - Pas de backend. La lecture des vidéos dépend de YouTube (`youtube-nocookie.com`). Les polices viennent de Google Fonts.
 - L’état de session (sélection, recherche, tirage, quiz) est gardé dans `sessionStorage`. Le thème choisi est gardé dans `localStorage`.
 

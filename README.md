@@ -8,6 +8,15 @@ Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV
 
 Le [PRD](PRD.md) décrit les utilisateurs et les parcours. La [spécification technique](spec.md) décrit les données et l’architecture. Le [design system « Tatami »](docs/design-system.md) décrit les couleurs, la typographie et les composants.
 
+## Appli installable (PWA)
+
+Gokyo s’installe sur l’écran d’accueil et marche sans réseau, sauf les vidéos YouTube.
+
+- **Android, Chrome, Edge** : bouton « Installer Gokyo » dans le Référentiel, ou menu du navigateur, « Installer l’application ».
+- **iPhone, iPad** : dans Safari, bouton Partager, puis « Sur l’écran d’accueil ».
+
+Le service worker (`web/sw.js`) met en cache toute l’appli, les données et les photos à la première visite. Le build y écrit la liste des fichiers et un numéro de version calculé sur leur contenu : chaque déploiement remplace le cache à la visite suivante.
+
 ## Lancer en local
 
 Il faut Node 20 ou plus récent.
@@ -15,6 +24,7 @@ Il faut Node 20 ou plus récent.
 ```bash
 npm run dev     # construit dist/ et le sert sur http://localhost:3000
 npm test        # tests unitaires (node --test)
+                # le service worker s’active aussi en local : en cas de doute, rechargement forcé
 npm run build   # construit seulement dist/
 ```
 
@@ -30,9 +40,11 @@ web/
   logic.js        fonctions pures : recherche, tirage, quiz photo
   views.js        composants HTML purs : affiche vidéo, sceau, barre d’onglets
   app.js          routeur et pages
+  sw.js           service worker : cache hors ligne
+  manifest.webmanifest  nom, icônes et couleurs de l’appli installée
   tests/          tests node --test
 techniques.json   les techniques : famille, nom, kanji, vidéo YouTube, description
-assets/           logo et photos des techniques (grandes et vignettes)
+assets/           logo, icônes de l’appli et photos des techniques (grandes et vignettes)
 scripts/build.mjs copie web/, les données et les photos dans dist/
 ```
 
