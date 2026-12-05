@@ -168,3 +168,4 @@ cython_debug/
 .vercel
 dist/
 node_modules/
+.env*
