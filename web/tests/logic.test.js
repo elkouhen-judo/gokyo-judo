@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import {
+  GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
+  extractYoutubeId, filterTechniques, imagePath, newPhotoDeck, revealPhoto, techniquesOf,
+} from "../logic.js";
+
+const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
+const CATS = categoriesOf(TECHNIQUES);
+
+test("every technique has a photo and thumbnail", () => {
+  for (const t of TECHNIQUES) {
+    assert.ok(existsSync("." + imagePath(t.name)), t.name);
+    assert.ok(existsSync("." + imagePath(t.name, true)), t.name);
+  }
+});
+
+test("youtube ids from watch, youtu.be and shorts", () => {
+  assert.equal(extractYoutubeId("https://www.youtube.com/watch?v=abc123&t=3"), "abc123");
+  assert.equal(extractYoutubeId("https://youtu.be/xyz789"), "xyz789");
+  assert.equal(extractYoutubeId("https://www.youtube.com/shorts/sh0rt/"), "sh0rt");
+});
+
+test("search ignores case, accents and dashes", () => {
+  const names = (q) => filterTechniques(TECHNIQUES, q).map((t) => t.name);
+  assert.ok(names("o soto").includes("O-soto-gari"));
+  assert.ok(names("HARAÏ").includes("Harai-goshi"));
+  assert.equal(filterTechniques(TECHNIQUES, "  ").length, TECHNIQUES.length);
+  assert.equal(filterTechniques(TECHNIQUES, "zzz").length, 0);
+});
+
+test("techniques of a category are alphabetical", () => {
+  const list = techniquesOf(TECHNIQUES, "Ashi waza").map((t) => t.name);
+  assert.deepEqual(list, [...list].sort((a, b) => a.replaceAll("-", " ").localeCompare(b.replaceAll("-", " "))));
+});
+
+test("exam draw covers every family without duplicates", () => {
+  const standing = CATS.filter((c) => !GROUND_CATEGORIES.has(c));
+  const ground = CATS.filter((c) => GROUND_CATEGORIES.has(c));
+  for (let i = 0; i < 200; i++) {
+    for (const [cats, n] of [[standing, 6], [ground, 4]]) {
+      const draw = drawByCategory(TECHNIQUES, cats, n);
+      assert.equal(draw.length, n);
+      assert.equal(new Set(draw).size, n);
+      for (const c of cats) assert.ok(draw.some((t) => t.category === c));
+    }
+  }
+  assert.throws(() => drawByCategory(TECHNIQUES, standing, 2));
+});
+
+test("photo deck flow", () => {
+  let deck = newPhotoDeck(TECHNIQUES);
+  assert.equal(deck.order.length, TECHNIQUES.length);
+  assert.equal(new Set(deck.order).size, TECHNIQUES.length);
+  const first = currentPhoto(deck);
+  deck = revealPhoto(deck);
+  assert.ok(deck.revealed);
+  deck = answerPhoto(deck, true);
+  assert.deepEqual(deck.known, [first]);
+  assert.equal(deck.revealed, false);
+  while (currentPhoto(deck) !== null) deck = answerPhoto(deck, false);
+  assert.equal(deck.review.length, TECHNIQUES.length - 1);
+  assert.equal(answerPhoto(deck, true), deck);
+});

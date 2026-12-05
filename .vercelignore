@@ -1,0 +1,10 @@
+.venv
+.idea
+.superpowers
+.devcontainer
+__pycache__
+tests
+docs
+dist
+*.py
+uv.lock

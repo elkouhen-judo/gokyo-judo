@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Gokyo : réviser les techniques de judo de l’UV2 sur mobile.">
+  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <title>Gokyo - nomenclature judo</title>
+  <link rel="icon" href="/assets/judo_mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      var t = localStorage.getItem("gokyo-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <nav class="tab-bar" aria-label="Navigation">
+    <a class="tab-link" href="/" data-tab="home"><span class="tab-icon" aria-hidden="true">🥋</span>Techniques</a>
+    <a class="tab-link" href="/referentiel" data-tab="ref"><span class="tab-icon" aria-hidden="true">📖</span>Référentiel</a>
+    <a class="tab-link" href="/defi" data-tab="uv2"><span class="tab-icon" aria-hidden="true">🎯</span>Défi</a>
+  </nav>
+  <noscript>Gokyo a besoin de JavaScript.</noscript>
+</body>
+</html>
