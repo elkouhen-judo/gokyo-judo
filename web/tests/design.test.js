@@ -7,8 +7,10 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const TOKENS = read("../tokens.css");
 const STYLES = read("../styles.css");
 const APP = read("../app.js");
-// Global tokens, plus variables a component scopes to itself in styles.css (e.g. --player-bar).
-const defined = new Set([...(TOKENS + STYLES).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+const VIEWS = read("../views.js");
+// Global tokens, plus variables a component scopes to itself in styles.css (--player-bar)
+// or receives from views.js through its style attribute (--belt).
+const defined = new Set([...(TOKENS + STYLES + VIEWS).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 
 test("components use no raw colours", () => {
   const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -16,8 +18,14 @@ test("components use no raw colours", () => {
 });
 
 test("every token used by components and pages is defined", () => {
-  const used = [...(STYLES + APP).matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(used)].filter((t) => !defined.has(t)), []);
+  const used = [...(STYLES + APP + VIEWS).matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
+  // A name ending in "-" is a prefix completed at run time (var(--belt-${belt})), checked below.
+  assert.deepEqual([...new Set(used)].filter((t) => !t.endsWith("-") && !defined.has(t)), []);
+});
+
+test("every family belt has a colour token", async () => {
+  const { FAMILY_BELTS } = await import("../logic.js");
+  for (const belt of Object.values(FAMILY_BELTS)) assert.ok(defined.has(`--belt-${belt}`), belt);
 });
 
 test("components never reach for primitives", () => {

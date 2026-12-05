@@ -8,8 +8,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#EEEAD2",
-  "theme_color": "#EEEAD2",
+  "background_color": "#FFFDF7",
+  "theme_color": "#FFFDF7",
   "categories": ["education", "sports"],
   "icons": [
     { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

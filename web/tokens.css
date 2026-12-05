@@ -1,7 +1,8 @@
 /*
  * Gokyo design system « Tatami » — tokens.
  * Every colour, size and duration used by styles.css comes from here.
- * Primitives (--p-*) are named after the dojo: never use them in components;
+ * Two themes: « Ceintures » (light, the default) and « Tatami » (dark, the dojo at night).
+ * Primitives (--p-*) are named after the dojo and the belts: never use them in components;
  * use the semantic tokens below, which switch with the theme.
  */
 
@@ -22,6 +23,21 @@
   --p-shu-600:   #C33B22;   /* seal vermilion */
   --p-shu-500:   #D9482D;
   --p-cotton:    #FBFAF4;   /* judogi */
+  --p-paper:     #FFFDF7;   /* bright dojo, morning light */
+  --p-paper-200: #F3EFE4;
+  --p-ink:       #1D1D1F;
+  --p-ink-600:   #5B5B63;
+  --p-blue-600:  #2F6FD6;   /* blue belt */
+  --p-blue-700:  #2459B3;
+  --p-red-600:   #D7263D;   /* seal, light theme */
+  /* Belts (France): one per family, same hue in both themes. */
+  --p-belt-yellow: #F5B700;
+  --p-belt-orange: #F28C28;
+  --p-belt-green:  #2E9E5B;
+  --p-belt-blue:   #2F6FD6;
+  --p-belt-brown:  #8B5A2B;
+  --p-belt-black:  #1D1D1F;
+  --p-belt-red:    #C8323C;
 
   /* ---------- Type ---------- */
   --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -76,21 +92,33 @@
   --color-seal: var(--p-shu-600);
   --color-on-seal: var(--p-cotton);
 
-  /* ---------- Semantic, light ---------- */
-  --color-bg: var(--p-straw-100);
-  --color-surface: var(--p-straw-50);
-  --color-sunken: var(--p-straw-200);
-  --color-text: var(--p-sumi-900);
-  --color-text-muted: var(--p-sumi-600);
-  --color-border: rgba(27, 30, 28, .14);
-  --color-border-strong: rgba(27, 30, 28, .32);
-  --color-primary: var(--p-heri-800);
-  --color-primary-hover: var(--p-heri-700);
-  --color-on-primary: var(--p-straw-50);
-  --color-primary-soft: rgba(30, 58, 44, .1);
-  --color-focus: var(--p-shu-600);
-  --shadow-raised: 0 1px 0 rgba(27, 30, 28, .06), 0 10px 24px -12px rgba(30, 58, 44, .35);
-  --shadow-sheet: 0 24px 48px -16px rgba(11, 19, 15, .45);
+  /* ---------- Family belts: koshi yellow, te orange, ashi green, sutemi blue,
+     osaekomi brown, shime black, kansetsu red. Set as --belt on a component. ---------- */
+  --belt-yellow: var(--p-belt-yellow);
+  --belt-orange: var(--p-belt-orange);
+  --belt-green: var(--p-belt-green);
+  --belt-blue: var(--p-belt-blue);
+  --belt-brown: var(--p-belt-brown);
+  --belt-black: var(--p-belt-black);
+  --belt-red: var(--p-belt-red);
+  --belt-wash: 12%;   /* how much belt colour tints a family card */
+
+  /* ---------- Semantic, light: « Ceintures » ---------- */
+  --color-bg: var(--p-paper);
+  --color-surface: #FFFFFF;
+  --color-sunken: var(--p-paper-200);
+  --color-text: var(--p-ink);
+  --color-text-muted: var(--p-ink-600);
+  --color-border: rgba(29, 29, 31, .12);
+  --color-border-strong: rgba(29, 29, 31, .28);
+  --color-primary: var(--p-blue-600);
+  --color-primary-hover: var(--p-blue-700);
+  --color-on-primary: #FFFFFF;
+  --color-primary-soft: rgba(47, 111, 214, .12);
+  --color-focus: var(--p-blue-600);
+  --color-seal: var(--p-red-600);
+  --shadow-raised: 0 1px 0 rgba(29, 29, 31, .05), 0 10px 24px -12px rgba(47, 111, 214, .35);
+  --shadow-sheet: 0 24px 48px -16px rgba(29, 29, 31, .35);
   color-scheme: light;
 }
 
@@ -108,6 +136,8 @@
   --color-primary-soft: rgba(216, 206, 154, .12);
   --color-seal: var(--p-shu-500);
   --color-focus: var(--p-straw-400);
+  --belt-black: #4A4A50;
+  --belt-wash: 16%;
   --shadow-raised: 0 1px 0 rgba(236, 231, 207, .04), 0 12px 28px -14px rgba(0, 0, 0, .7);
   --shadow-sheet: 0 24px 48px -16px rgba(0, 0, 0, .8);
   color-scheme: dark;
@@ -128,6 +158,8 @@
     --color-primary-soft: rgba(216, 206, 154, .12);
     --color-seal: var(--p-shu-500);
     --color-focus: var(--p-straw-400);
+    --belt-black: #4A4A50;
+    --belt-wash: 16%;
     --shadow-raised: 0 1px 0 rgba(236, 231, 207, .04), 0 12px 28px -14px rgba(0, 0, 0, .7);
     --shadow-sheet: 0 24px 48px -16px rgba(0, 0, 0, .8);
     color-scheme: dark;

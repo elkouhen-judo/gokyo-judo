@@ -2,6 +2,7 @@ import {
   CATEGORY_DESCRIPTIONS,
   GROUND_CATEGORIES,
   answerPhoto,
+  beltOf,
   categoriesOf,
   currentPhoto,
   drawByCategory,
@@ -12,7 +13,7 @@ import {
   revealPhoto,
   techniquesOf,
 } from "./logic.js";
-import { embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
+import { beltHtml, beltStyle, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -275,12 +276,12 @@ function renderHome() {
   app.innerHTML = `
     <div class="home">
       <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} en ${esc(category)}</h1>
-      <div class="stage">
+      <div class="stage" style="${beltStyle(category)}">
         ${posterHtml(technique)}
         <header class="stage-top">
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
-            <span class="stage-family"><b>${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
+            <span class="stage-family"><b>${beltHtml(category)}${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
             ${themeToggle("on-media")}
           </div>
         </header>
@@ -349,8 +350,9 @@ function techRowHtml(category, item) {
 }
 
 function familyHtml(category, items, open) {
-  return `<details class="family"${open ? " open" : ""}>
+  return `<details class="family" style="${beltStyle(category)}"${open ? " open" : ""}>
     <summary>
+      <span class="belt belt-tall" aria-hidden="true"></span>
       <span class="family-text">
         <span class="family-name">${esc(category)}</span>
         <span class="family-desc">${esc(CATEGORY_DESCRIPTIONS[category] || "Techniques de judo")}</span>
@@ -417,8 +419,8 @@ function renderReferentiel() {
 
 function drawItemHtml(index, technique) {
   const label = esc(formatName(technique.name));
-  return `<li class="draw-item"><details>
-    <summary class="draw-row"><span class="draw-number">${index}</span><span class="draw-name">${label}</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span></summary>
+  return `<li class="draw-item" style="${beltStyle(technique.category)}"><details>
+    <summary class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span></summary>
     <img class="draw-photo" src="${esc(imagePath(technique.name))}" alt="Photo de ${label}" loading="lazy">
   </details></li>`;
 }
@@ -494,7 +496,7 @@ function renderPhotoMode(container) {
       ${sealHtml(technique.kanji, "m")}
       <div class="quiz-answer-text">
         <h2 class="quiz-name">${esc(formatName(name))}</h2>
-        <div class="quiz-meta"><span class="chip">${esc(technique.category)}</span><span class="count">${deck.known.length} reconnue${deck.known.length > 1 ? "s" : ""}</span></div>
+        <div class="quiz-meta"><span class="chip chip-belt" style="${beltStyle(technique.category)}">${beltHtml(technique.category)}${esc(technique.category)}</span><span class="count">${deck.known.length} reconnue${deck.known.length > 1 ? "s" : ""}</span></div>
         <p class="quiz-desc">${esc(technique.description)}</p>
       </div>
     </div>
@@ -538,7 +540,7 @@ function renderDesign() {
     <div class="page">
       ${topbar()}
       <h1 class="title">Tatami</h1>
-      <p class="lede">Le design system de Gokyo. La paille du tatami pour le fond, le vert de sa bordure pour les actions, le vermillon du sceau pour le kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
+      <p class="lede">Le design system de Gokyo. Deux thèmes : « Ceintures », clair et coloré, et « Tatami », le dojo de nuit. Chaque famille porte la couleur d’une ceinture, le rouge du sceau est réservé au kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
 
       <section class="ds-section"><h2 class="section-title">Couleurs</h2>
         <p>Thème actif. Le bouton en haut à droite bascule les tokens sémantiques.</p>
@@ -549,13 +551,18 @@ function renderDesign() {
         </div>
       </section>
 
+      <section class="ds-section"><h2 class="section-title">Ceintures</h2>
+        <p>Une couleur par famille, dans l’ordre des ceintures : debout du jaune au bleu, au sol du marron au rouge. Elle marque la famille d’une barrette et teinte légèrement ses cartes.</p>
+        <div class="families">${CATEGORIES.map((c) => `<div class="draw-item" style="${beltStyle(c)}"><div class="draw-row">${beltHtml(c)}<span class="draw-name">${esc(c)}</span><code class="count">--belt-${esc(beltOf(c))}</code></div></div>`).join("")}</div>
+      </section>
+
       <section class="ds-section"><h2 class="section-title">Typographie</h2>
         <p>Archivo, étroite et grasse pour les noms, normale pour le texte. Shippori Mincho pour les kanji. Échelle en tierce majeure sur 16 px.</p>
         ${types.map(([t, label]) => `<div class="type-row"><code>${t}</code><span style="font-size:var(${t});font-weight:${t === "--step-0" || t === "--step--1" ? 500 : 850};font-stretch:${t === "--step-0" || t === "--step--1" ? "100%" : "75%"};line-height:1.1">${label}</span></div>`).join("")}
       </section>
 
       <section class="ds-section"><h2 class="section-title">Sceau</h2>
-        <p>Le seul élément vermillon : le kanji de la technique, écrit de haut en bas. Trois tailles.</p>
+        <p>Le seul élément rouge : le kanji de la technique, écrit de haut en bas. Trois tailles.</p>
         <div class="ds-row">${sealHtml(sample.kanji, "l")}${sealHtml(sample.kanji, "m")}${sealHtml(sample.kanji, "s")}</div>
       </section>
 
