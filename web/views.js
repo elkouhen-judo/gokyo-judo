@@ -1,0 +1,81 @@
+// Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
+import { extractYoutubeId, formatName, imagePath } from "./logic.js";
+
+export const esc = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/* Stroke icons drawn on a 24px grid; they inherit the text colour. */
+const ICON_PATHS = {
+  techniques: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/>',
+  referentiel: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
+  defi: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+  prev: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  zoom: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M11 5l-7 7 7 7M4 12h16"/>',
+};
+
+export function icon(name, className = "icon") {
+  return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+
+// The vermilion hanko: the technique's kanji written top to bottom.
+export function sealHtml(kanji, size = "m") {
+  if (!kanji) return "";
+  return `<span class="seal seal-${size}" lang="ja">${esc(kanji)}</span>`;
+}
+
+// One seam per technique of the family: done, current, to come.
+export function segmentsHtml(total, index) {
+  return Array.from({ length: total }, (_, i) =>
+    `<i class="seam ${i < index ? "is-done" : i === index ? "is-current" : ""}"></i>`).join("");
+}
+
+export function posterHtml(technique, { withText = true } = {}) {
+  const id = extractYoutubeId(technique.youtube);
+  const name = formatName(technique.name);
+  const text = withText
+    ? `<span class="poster-text"><b class="poster-name">${esc(name)}</b><span class="poster-desc">${esc(technique.description)}</span></span>`
+    : "";
+  return `<div class="player" data-video="${esc(id)}">
+    <button type="button" class="poster" aria-label="${esc(`Lire la vidéo : ${name}`)}"
+      style="background-image:url('${esc(imagePath(technique.name))}'), url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
+      <span class="poster-play" aria-hidden="true"></span>${text}
+    </button>
+  </div>`;
+}
+
+export function embedUrl(id, origin) {
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+}
+
+export const TABS = [
+  { key: "home", href: "/", label: "Techniques", icon: "techniques" },
+  { key: "ref", href: "/referentiel", label: "Référentiel", icon: "referentiel" },
+  { key: "uv2", href: "/defi", label: "Défi", icon: "defi" },
+];
+
+export function tabBarHtml(current) {
+  return TABS.map((tab) => {
+    const on = tab.key === current;
+    return `<a class="tab-link${on ? " is-current" : ""}" href="${tab.href}" data-tab="${tab.key}"${on ? ' aria-current="page"' : ""}>${icon(tab.icon, "tab-icon")}<span>${tab.label}</span></a>`;
+  }).join("");
+}
+
+export function routeKey(pathname) {
+  const path = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  if (path === "/referentiel") return "ref";
+  if (path === "/defi" || path === "/defi_uv2") return "uv2";
+  if (path === "/design") return "design";
+  return "home";
+}
+
+export function plural(count, word) {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
