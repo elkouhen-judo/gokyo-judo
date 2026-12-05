@@ -143,6 +143,11 @@ function closePlayer(player) {
 function play(player) {
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
+  if (!navigator.onLine) {
+    player.innerHTML = `<p class="player-offline">La vidéo a besoin d’internet. Les photos, les fiches et le défi marchent hors ligne.</p>
+      <button type="button" class="player-back">${icon("back")}Retour</button>`;
+    return;
+  }
   player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(player.dataset.video, location.origin))}" title="Vidéo YouTube"
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
     <button type="button" class="player-back">${icon("back")}Retour</button>`;
@@ -191,6 +196,39 @@ window.addEventListener("message", (event) => {
   if (data.event) player.dataset.heard = "1";
   if (data.info?.playerState === 0) closePlayer(player);
 });
+
+/* ---------- Progressive web app ---------- */
+
+let installPrompt = null;
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  document.querySelectorAll(".install").forEach((el) => { el.hidden = false; });
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  document.querySelectorAll(".install").forEach((el) => { el.hidden = true; });
+});
+
+document.addEventListener("click", async (event) => {
+  if (!event.target.closest(".install-button") || !installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = null;
+  await prompt.prompt();
+  document.querySelectorAll(".install").forEach((el) => { el.hidden = true; });
+});
+
+// Offered only where the browser can install the app (Chrome, Edge, Android).
+const installHtml = () => `<div class="install note"${installPrompt ? "" : " hidden"}>
+    <p>Installe Gokyo sur ton téléphone : il s’ouvre comme une appli et marche sans réseau, sauf les vidéos.</p>
+    <button type="button" class="btn btn-primary install-button">Installer Gokyo</button>
+  </div>`;
 
 /* ---------- Shared chrome ---------- */
 
@@ -347,6 +385,7 @@ function renderReferentiel() {
       <h1 class="title">Référentiel UV2</h1>
       <p class="lede">Les ${TECHNIQUES.length} techniques du programme du 1er dan, rangées par famille.</p>
       <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
+      ${installHtml()}
       <label class="search">${icon("search")}
         <span class="sr-only">Rechercher une technique ou une famille</span>
         <input type="search" id="search" placeholder="Rechercher, par exemple o soto gari" autocomplete="off" value="${esc(query)}">
