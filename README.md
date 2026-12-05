@@ -38,4 +38,4 @@ scripts/build.mjs copie web/, les données et les photos dans dist/
 
 ## Déploiement
 
-Vercel exécute `npm run build` et publie `dist/` (voir `vercel.json`). Toutes les adresses hors `/assets/` renvoient vers `index.html`, et le routeur choisit la page.
+Le site est en ligne sur https://gokyo-dojo.vercel.app (projet Vercel `gokyo`). Vercel exécute `npm run build` et publie `dist/` (voir `vercel.json`). Toutes les adresses hors `/assets/` renvoient vers `index.html`, et le routeur choisit la page.
