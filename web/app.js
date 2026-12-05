@@ -297,7 +297,7 @@ function renderHome() {
       <a class="landscape-arrow is-next" href="${esc(selectionUrl(category, next.name))}" aria-label="Technique suivante">${icon("next")}</a>
       <dialog class="menu-sheet" id="menu" aria-labelledby="menu-title">
         <form method="dialog">
-          <h2 id="menu-title">Aller à une technique</h2>
+          <h2 id="menu-title" tabindex="-1" autofocus>Aller à une technique</h2>
           <label class="field">Famille<select id="pick-family">${familyOptions}</select></label>
           <label class="field">Technique<select id="pick-technique">${techniqueOptions}</select></label>
           <button class="btn" value="close">Fermer</button>
@@ -306,7 +306,11 @@ function renderHome() {
     </div>`;
 
   const menu = document.getElementById("menu");
-  document.getElementById("menu-open").addEventListener("click", () => menu.showModal());
+  document.getElementById("menu-open").addEventListener("click", () => {
+    menu.showModal();
+    // Focus the title, not the first select: on phones a focused select opens its picker by itself.
+    document.getElementById("menu-title").focus({ preventScroll: true });
+  });
   menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
   document.getElementById("pick-family").addEventListener("change", (e) => {
     menu.close();

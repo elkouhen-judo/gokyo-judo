@@ -200,6 +200,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .menu-sheet::backdrop { background: var(--color-scrim-soft); }
 .menu-sheet form { display: grid; gap: var(--space-4); }
+.menu-sheet h2:focus { outline: none; }
 .menu-sheet h2 { font-size: var(--step-1); font-weight: 800; font-stretch: 88%; }
 
 @media (max-width: 640px) {
