@@ -5,7 +5,6 @@ import {
   categoriesOf,
   currentPhoto,
   drawByCategory,
-  extractYoutubeId,
   filterTechniques,
   formatName,
   imagePath,
@@ -13,21 +12,20 @@ import {
   revealPhoto,
   techniquesOf,
 } from "./logic.js";
+import { embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
 const THEME_KEY = "gokyo-theme";
 
 const app = document.getElementById("app");
+const tabBar = document.querySelector(".tab-bar");
 const TECHNIQUES = await (await fetch("/techniques.json")).json();
 const BY_NAME = new Map(TECHNIQUES.map((t) => [t.name, t]));
 const CATEGORIES = categoriesOf(TECHNIQUES);
 const STANDING = CATEGORIES.filter((c) => !GROUND_CATEGORIES.has(c));
 const GROUND = CATEGORIES.filter((c) => GROUND_CATEGORIES.has(c));
 const MARK_SVG = await (await fetch("/assets/judo_mark.svg")).text();
-
-const esc = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /* ---------- Session state (survives navigation between tabs) ---------- */
 
@@ -51,22 +49,21 @@ function effectiveTheme() {
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
-  document.querySelectorAll(".theme-toggle").forEach(paintThemeToggle);
+  paintThemeToggles();
 }
 
-function paintThemeToggle(button) {
+function paintThemeToggles() {
   const next = effectiveTheme() === "dark" ? "light" : "dark";
-  button.dataset.next = next;
-  button.setAttribute("aria-label", next === "light" ? "Activer le thème clair" : "Activer le thème sombre");
-  button.innerHTML = next === "light"
-    ? '<span aria-hidden="true">☀</span><span class="theme-label"> Clair</span>'
-    : '<span aria-hidden="true">☾</span><span class="theme-label"> Sombre</span>';
+  document.querySelectorAll(".theme-toggle").forEach((button) => {
+    button.dataset.next = next;
+    button.setAttribute("aria-label", next === "light" ? "Passer au thème clair" : "Passer au thème sombre");
+    button.innerHTML = icon(next === "light" ? "sun" : "moon");
+  });
 }
 
-const themeToggle = (extra = "") => `<button type="button" class="theme-toggle ${extra}"></button>`;
+const themeToggle = (extra = "") => `<button type="button" class="icon-button theme-toggle ${extra}"></button>`;
 
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
-  document.querySelectorAll(".theme-toggle").forEach(paintThemeToggle));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeToggles);
 
 {
   const requested = new URLSearchParams(location.search).get("theme");
@@ -76,29 +73,20 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
 /* ---------- Router ---------- */
 
 const ROUTES = {
-  home: { match: (p) => p === "/" || p === "/index.html", render: renderHome, title: "Gokyo - nomenclature judo" },
-  ref: { match: (p) => p === "/referentiel", render: renderReferentiel, title: "Référentiel des techniques - Gokyo" },
-  uv2: { match: (p) => p === "/defi" || p === "/defi_uv2", render: renderDefi, title: "Défi UV2 - Gokyo" },
+  home: { render: renderHome, title: "Gokyo - nomenclature judo" },
+  ref: { render: renderReferentiel, title: "Référentiel des techniques - Gokyo" },
+  uv2: { render: renderDefi, title: "Défi UV2 - Gokyo" },
+  design: { render: renderDesign, title: "Design system - Gokyo" },
 };
-
-function currentRoute() {
-  const path = location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
-  return Object.entries(ROUTES).find(([, r]) => r.match(path)) || ["home", ROUTES.home];
-}
 
 function render() {
   stopPlayers();
-  const [key, route] = currentRoute();
-  document.title = route.title;
+  const key = routeKey(location.pathname);
+  document.title = ROUTES[key].title;
   document.body.dataset.page = key;
-  document.querySelectorAll(".tab-link").forEach((link) => {
-    const current = link.dataset.tab === key;
-    link.classList.toggle("is-current", current);
-    if (current) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-  route.render();
-  document.querySelectorAll(".theme-toggle").forEach(paintThemeToggle);
+  tabBar.innerHTML = tabBarHtml(key);
+  ROUTES[key].render();
+  paintThemeToggles();
 }
 
 function navigate(url, { replace = false } = {}) {
@@ -127,21 +115,6 @@ window.addEventListener("popstate", render);
 
 /* ---------- Video player ---------- */
 
-function posterHtml(technique, { withText = true } = {}) {
-  const id = extractYoutubeId(technique.youtube);
-  const image = imagePath(technique.name);
-  const name = formatName(technique.name);
-  const text = withText
-    ? `<span class="poster-text"><small>${esc(technique.kanji || "")}</small><b>${esc(name)}</b><span class="poster-desc">${esc(technique.description)}</span></span>`
-    : "";
-  return `<div class="player" data-video="${esc(id)}">
-    <button type="button" class="poster" aria-label="${esc(`Lire la vidéo : ${name}`)}"
-      style="background-image:url('${esc(image)}'), url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
-      <span class="poster-play" aria-hidden="true"></span>${text}
-    </button>
-  </div>`;
-}
-
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement;
 }
@@ -156,6 +129,7 @@ function restorePoster(player) {
   player.classList.remove("is-playing");
   player.innerHTML = player.dataset.poster;
   delete player.dataset.poster;
+  delete player.dataset.heard;
 }
 
 function closePlayer(player) {
@@ -167,13 +141,11 @@ function closePlayer(player) {
 }
 
 function play(player) {
-  const id = player.dataset.video;
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
-  player.innerHTML = `<iframe class="player-frame" src="${esc(src)}" title="Vidéo YouTube"
+  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(player.dataset.video, location.origin))}" title="Vidéo YouTube"
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-    <button type="button" class="player-back">← Retour</button>`;
+    <button type="button" class="player-back">${icon("back")}Retour</button>`;
   const frame = player.querySelector("iframe");
   frame.addEventListener("load", () => {
     // Subscribe to the YouTube player's state so the poster comes back when the video ends.
@@ -208,7 +180,9 @@ for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
 }
 
 window.addEventListener("message", (event) => {
-  if (!/youtube(-nocookie)?\.com$/.test(new URL(event.origin).hostname)) return;
+  let host;
+  try { host = new URL(event.origin).hostname; } catch { return; }
+  if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host)) return;
   let data;
   try { data = typeof event.data === "string" ? JSON.parse(event.data) : event.data; } catch { return; }
   const player = [...document.querySelectorAll(".player.is-playing")]
@@ -218,6 +192,12 @@ window.addEventListener("message", (event) => {
   if (data.info?.playerState === 0) closePlayer(player);
 });
 
+/* ---------- Shared chrome ---------- */
+
+function topbar(left = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${MARK_SVG}</span>Gokyo</a>`) {
+  return `<header class="topbar">${left}${themeToggle()}</header>`;
+}
+
 /* ---------- Page: Techniques ---------- */
 
 function selectionUrl(category, name) {
@@ -226,8 +206,8 @@ function selectionUrl(category, name) {
 
 function currentSelection() {
   const params = new URLSearchParams(location.search);
+  const saved = store.get("selection");
   let category = params.get("category");
-  let saved = store.get("selection");
   if (!CATEGORIES.includes(category)) {
     category = saved && CATEGORIES.includes(saved.category) ? saved.category : CATEGORIES[0];
   }
@@ -246,12 +226,9 @@ function renderHome() {
   const prev = list[(index - 1 + total) % total];
   const next = list[(index + 1) % total];
   const isLast = index === total - 1;
-  const segments = list
-    .map((_, i) => `<i class="seg ${i < index ? "done" : i === index ? "on" : "todo"}"></i>`)
-    .join("");
 
   const familyOptions = CATEGORIES
-    .map((c) => `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)}</option>`)
+    .map((c) => `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)} (${esc(CATEGORY_DESCRIPTIONS[c] || "")})</option>`)
     .join("");
   const techniqueOptions = list
     .map((t, i) => `<option value="${esc(t.name)}"${i === index ? " selected" : ""}>${esc(formatName(t.name))}</option>`)
@@ -259,32 +236,33 @@ function renderHome() {
 
   app.innerHTML = `
     <div class="home">
-      <header class="tatami-top">
-        <div class="tatami-segments" aria-hidden="true">${segments}</div>
-        <div class="tatami-line">
-          <span class="tatami-family">${esc(category)}</span>
-          <span class="tatami-meta">
-            <span class="tatami-position">${index + 1} / ${total}</span>
-            ${themeToggle("on-photo")}
-          </span>
-        </div>
-      </header>
-      <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} dans ${esc(category)}</h1>
-      <div class="tech-card">${posterHtml(technique)}</div>
-      <div class="tatami-controls">
-        <a class="tatami-round" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">←</a>
-        ${isLast
-          ? '<a class="tatami-next" href="/defi">🎯 Passer au défi</a>'
-          : `<a class="tatami-next" href="${esc(selectionUrl(category, next.name))}">Suivante →</a>`}
-        <button type="button" class="tatami-round" id="menu-open" aria-haspopup="dialog" aria-label="Choisir une famille ou une technique">☰</button>
+      <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} en ${esc(category)}</h1>
+      <div class="stage">
+        ${posterHtml(technique)}
+        <header class="stage-top">
+          <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
+          <div class="stage-line">
+            <span class="stage-family"><b>${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
+            ${themeToggle("on-media")}
+          </div>
+        </header>
+        <div class="stage-seal" aria-hidden="true">${sealHtml(technique.kanji, "l")}</div>
       </div>
-      <a class="landscape-arrow is-prev" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">←</a>
-      <a class="landscape-arrow is-next" href="${esc(selectionUrl(category, next.name))}" aria-label="Technique suivante">→</a>
-      <dialog class="menu-sheet" id="menu" aria-label="Choisir une technique">
+      <nav class="controls" aria-label="Techniques">
+        <a class="btn btn-square" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">${icon("prev")}</a>
+        ${isLast
+          ? '<a class="btn btn-primary" href="/defi">Passer au défi</a>'
+          : `<a class="btn btn-primary" href="${esc(selectionUrl(category, next.name))}">Technique suivante</a>`}
+        <button type="button" class="btn btn-square" id="menu-open" aria-haspopup="dialog" aria-label="Choisir une famille ou une technique">${icon("menu")}</button>
+      </nav>
+      <a class="landscape-arrow is-prev" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">${icon("prev")}</a>
+      <a class="landscape-arrow is-next" href="${esc(selectionUrl(category, next.name))}" aria-label="Technique suivante">${icon("next")}</a>
+      <dialog class="menu-sheet" id="menu" aria-labelledby="menu-title">
         <form method="dialog">
+          <h2 id="menu-title">Aller à une technique</h2>
           <label class="field">Famille<select id="pick-family">${familyOptions}</select></label>
           <label class="field">Technique<select id="pick-technique">${techniqueOptions}</select></label>
-          <button class="sheet-close" value="close">Fermer</button>
+          <button class="btn" value="close">Fermer</button>
         </form>
       </dialog>
     </div>`;
@@ -312,88 +290,83 @@ document.addEventListener("keydown", (event) => {
 
 /* ---------- Page: Référentiel ---------- */
 
-function renderCategory(category, items, open) {
-  const rows = items
-    .map((item) => {
-      const href = selectionUrl(category, item.name);
-      const zoomId = `zoom-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
-      return `<div class="ref-tech-row">
-        <input type="checkbox" class="ref-zoom" id="${zoomId}">
-        <label class="ref-photo" for="${zoomId}" title="Agrandir la photo">
-          <img src="${esc(imagePath(item.name, true))}" alt="Agrandir la photo de ${esc(item.name)}" loading="lazy" width="40" height="40">
-        </label>
-        <label class="ref-big" for="${zoomId}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(item.name)}" loading="lazy"></label>
-        <a class="ref-tech" href="${esc(href)}"><span class="ref-tech-name">${esc(item.name)}</span><span class="ref-tech-arrow" aria-hidden="true">→</span></a>
-      </div>`;
-    })
-    .join("");
-  return `<details class="ref-category"${open ? " open" : ""}>
+function techRowHtml(category, item) {
+  const id = `zoom-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+  const name = formatName(item.name);
+  return `<div class="tech-row">
+    <input type="checkbox" class="zoom-toggle" id="${id}">
+    <label class="thumb" for="${id}">
+      <img src="${esc(imagePath(item.name, true))}" alt="Agrandir la photo de ${esc(name)}" loading="lazy" width="44" height="44">
+      <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
+    </label>
+    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"></label>
+    <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
+      <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
+    </a>
+  </div>`;
+}
+
+function familyHtml(category, items, open) {
+  return `<details class="family"${open ? " open" : ""}>
     <summary>
-      <span class="ref-category-icon" aria-hidden="true">${esc(category[0].toUpperCase())}</span>
-      <span class="ref-category-text">
-        <span class="ref-category-name">${esc(category)}</span>
-        <span class="ref-category-description">${esc(CATEGORY_DESCRIPTIONS[category] || "Techniques de judo")}</span>
+      <span class="family-text">
+        <span class="family-name">${esc(category)}</span>
+        <span class="family-desc">${esc(CATEGORY_DESCRIPTIONS[category] || "Techniques de judo")}</span>
       </span>
-      <span class="ref-category-count">${items.length}</span>
-      <span class="ref-category-chevron" aria-hidden="true">⌄</span>
+      <span class="count">${items.length}</span>
+      ${icon("next", "family-chevron")}
     </summary>
-    <div class="ref-techniques">${rows}</div>
+    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}</div>
   </details>`;
 }
 
-function renderGroup(title, categories, techniques, expandAll) {
+function groupHtml(title, categories, techniques, expandAll) {
   if (!categories.length) return "";
   const count = techniques.filter((t) => categories.includes(t.category)).length;
-  const cards = categories
-    .map((c, i) => renderCategory(c, techniques.filter((t) => t.category === c).sort((a, b) => a.name.localeCompare(b.name)), expandAll || i === 0))
+  const families = categories
+    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), expandAll || i === 0))
     .join("");
-  return `<section class="ref-group"><div class="ref-group-head"><h2>${esc(title)}</h2><span>${count} techniques</span></div><div class="ref-grid">${cards}</div></section>`;
+  return `<section class="group"><h2 class="section-title">${esc(title)}<span class="count">${plural(count, "technique")}</span></h2><div class="families">${families}</div></section>`;
 }
 
-function renderReferentielResults(query) {
+function referentielResultsHtml(query) {
   const filtered = filterTechniques(TECHNIQUES, query);
-  if (!filtered.length) return '<p class="ref-empty">Aucune technique ne correspond à cette recherche.</p>';
+  if (!filtered.length) return '<p class="empty">Aucune technique ne porte ce nom. Essaie une partie du nom, par exemple « gari » ou « jime ».</p>';
   const cats = categoriesOf(filtered);
   const expand = Boolean(query.trim());
-  return '<p class="ref-hint">🔍 Touche une photo pour l’agrandir.</p>'
-    + renderGroup("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand)
-    + renderGroup("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand);
+  return `<p class="hint">${icon("zoom")}Touche une photo pour l’agrandir.</p>`
+    + groupHtml("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand)
+    + groupHtml("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand);
 }
 
 function renderReferentiel() {
   const query = store.get("search") || "";
   app.innerHTML = `
     <div class="page">
-      <div class="page-topbar">
-        <span class="brand"><span class="brand-icon" aria-hidden="true">${MARK_SVG}</span>Gokyo</span>
-        ${themeToggle()}
-      </div>
-      <section class="ref-hero">
-        <p class="eyebrow">UV2 · 1er dan</p>
-        <h1 class="page-title">Référentiel UV2</h1>
-        <p class="intro">${TECHNIQUES.length} techniques, classées par famille. Ouvre une famille pour choisir une technique.</p>
-        <a class="ref-pdf" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer"><span>Annexe technique officielle</span><span aria-hidden="true">↗</span></a>
-      </section>
-      <label class="search">
-        <span>Rechercher une technique ou une famille</span>
-        <input type="search" id="search" placeholder="Ex. O-soto-gari" autocomplete="off" value="${esc(query)}">
+      ${topbar()}
+      <h1 class="title">Référentiel UV2</h1>
+      <p class="lede">Les ${TECHNIQUES.length} techniques du programme du 1er dan, rangées par famille.</p>
+      <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
+      <label class="search">${icon("search")}
+        <span class="sr-only">Rechercher une technique ou une famille</span>
+        <input type="search" id="search" placeholder="Rechercher, par exemple o soto gari" autocomplete="off" value="${esc(query)}">
       </label>
-      <div id="results">${renderReferentielResults(query)}</div>
-      <section class="ref-exam" aria-labelledby="ref-exam-title">
-        <h2 id="ref-exam-title">Le jour de l’UV2</h2>
+      <div id="results">${referentielResultsHtml(query)}</div>
+      <section class="exam" aria-labelledby="exam-title">
+        <h2 class="section-title" id="exam-title">Le jour de l’UV2</h2>
         <ul>
           <li>Le jury demande 6 techniques debout (nage-waza) et 4 au sol (ne-waza), une par une, en couvrant toutes les familles.</li>
           <li>Montre les projections en déplacement et les techniques au sol en situation d’étude (renversement ou position quadrupédique).</li>
           <li>Une méconnaissance est admise dans chacun des deux domaines. L’épreuve dure 5 minutes au maximum.</li>
         </ul>
-        <blockquote><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>
-        <a class="ref-exam-source" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Texte exact · Textes officiels 2026/2027, règlement des grades, p. 98 ↗</a>
+        <blockquote class="note"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>
+        <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
     </div>`;
 
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);
-    document.getElementById("results").innerHTML = renderReferentielResults(e.target.value);
+    document.getElementById("results").innerHTML = referentielResultsHtml(e.target.value);
   });
 }
 
@@ -402,7 +375,7 @@ function renderReferentiel() {
 function drawItemHtml(index, technique) {
   const label = esc(formatName(technique.name));
   return `<li class="draw-item"><details>
-    <summary class="draw-row"><span class="draw-number">${index}</span><span class="draw-name">${label}</span><span class="draw-help">💡 Aide</span></summary>
+    <summary class="draw-row"><span class="draw-number">${index}</span><span class="draw-name">${label}</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span></summary>
     <img class="draw-photo" src="${esc(imagePath(technique.name))}" alt="Photo de ${label}" loading="lazy">
   </details></li>`;
 }
@@ -410,15 +383,15 @@ function drawItemHtml(index, technique) {
 function renderExamMode(container) {
   const draw = store.get("exam-draw");
   const sections = draw
-    ? [["Debout · 6 techniques", "standing"], ["Au sol · 4 techniques", "ground"]]
-      .map(([title, key]) => `<section class="draw-section" aria-label="${title}"><h2>${title}</h2>
+    ? [["Debout", "standing"], ["Au sol", "ground"]]
+      .map(([title, key]) => `<section class="draw" aria-label="${title}">
+        <h2 class="section-title">${title}<span class="count">${plural(draw[key].length, "technique")}</span></h2>
         <ol class="draw-list">${draw[key].map((name, i) => drawItemHtml(i + 1, BY_NAME.get(name))).join("")}</ol></section>`)
       .join("")
-    : '<p class="draw-empty">Appuie sur « Nouveau tirage » pour obtenir tes 10 techniques.</p>';
+    : "";
   container.innerHTML = `
-    <p class="draw-instructions"><strong>Le tirage :</strong> 6 techniques debout et 4 au sol.
-      Chaque famille est représentée. Pas de chrono ni de score : à toi de jouer.</p>
-    <button type="button" class="btn btn-primary" id="new-draw">🎲  Nouveau tirage</button>
+    <p class="note">Comme le jour de l’examen : 6 techniques debout et 4 au sol, toutes les familles représentées. Réalise-les dans l’ordre, sans chrono.</p>
+    <button type="button" class="btn btn-primary" id="new-draw">${draw ? "Refaire un tirage" : "Tirer 10 techniques"}</button>
     ${sections}`;
   container.querySelector("#new-draw").addEventListener("click", () => {
     store.set("exam-draw", {
@@ -437,53 +410,54 @@ function renderPhotoMode(container) {
     renderPhotoMode(container);
   };
   store.set("photo-deck", deck);
-  const intro = '<p class="draw-instructions photo-instructions"><strong>Le jeu :</strong> regarde la photo, retrouve le nom de tête, puis révèle-le. Sois honnête avec toi-même !</p>';
+  const intro = '<p class="note note-photo">Regarde la photo, dis le nom de la technique à voix haute, puis vérifie.</p>';
   const name = currentPhoto(deck);
   const total = deck.order.length;
 
   if (name === null) {
-    const review = deck.review.map((n) => `<li class="draw-item"><div class="draw-row">${esc(formatName(n))}</div></li>`).join("")
-      || '<li class="draw-item"><div class="draw-row">Rien à revoir 🎉</div></li>';
-    container.innerHTML = `${intro}
-      <section class="draw-section" aria-label="Bilan">
-        <h2>Bravo, paquet terminé : ${deck.known.length} / ${total} reconnues.</h2>
-        <p class="photo-subtitle">À revoir</p>
-        <ol class="draw-list">${review}</ol>
+    const review = deck.review.length
+      ? `<ol class="draw-list">${deck.review.map((n, i) => drawItemHtml(i + 1, BY_NAME.get(n))).join("")}</ol>`
+      : '<p class="empty">Rien à revoir : tu as reconnu toutes les photos.</p>';
+    container.innerHTML = `
+      <section aria-labelledby="score-title">
+        <p class="score" id="score-title">${deck.known.length} sur ${total}</p>
+        <p class="lede">photos reconnues sur ce paquet.</p>
       </section>
-      <button type="button" class="btn btn-primary" id="photo-restart">🔄  Recommencer</button>`;
+      <section class="draw"><h2 class="section-title">À revoir<span class="count">${deck.review.length}</span></h2>${review}</section>
+      <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-restart">Mélanger et recommencer</button></div>`;
     container.querySelector("#photo-restart").addEventListener("click", () => update(newPhotoDeck(TECHNIQUES)));
     return;
   }
 
   const technique = BY_NAME.get(name);
-  const display = formatName(name);
-  const counter = `<p class="photo-counter">Photo ${deck.position + 1} / ${total} · ${deck.known.length} reconnues</p>`;
+  const counter = `<span class="chip on-media quiz-counter">${deck.position + 1} sur ${total}</span>`;
   if (!deck.revealed) {
     container.innerHTML = `${intro}
-      <section class="draw-section photo-stage" aria-label="Photo à reconnaître">
-        <img class="photo-quiz" src="${esc(imagePath(name))}" alt="Photo de la technique à deviner">
+      <section class="quiz-stage" aria-label="Photo à reconnaître">
+        <img class="quiz-photo" src="${esc(imagePath(name))}" alt="Photo de la technique à reconnaître">
         ${counter}
       </section>
-      <button type="button" class="btn btn-primary" id="photo-reveal">👁  Révéler le nom</button>`;
+      <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-reveal">Voir la réponse</button></div>`;
     container.querySelector("#photo-reveal").addEventListener("click", () => update(revealPhoto(deck)));
     return;
   }
 
   container.innerHTML = `${intro}
-    <section class="draw-section photo-stage is-revealed" aria-label="Photo à reconnaître">
-      <div class="photo-player">${posterHtml(technique, { withText: false })}</div>
+    <section class="quiz-stage" aria-label="Réponse">
+      <div class="quiz-player">${posterHtml(technique, { withText: false })}</div>
       ${counter}
-      <div class="photo-reveal">
-        <span class="photo-kanji">${esc(technique.kanji || "")}</span>
-        <div class="photo-answer">${esc(display)}</div>
-        <span class="photo-family">${esc(technique.category)}</span>
-        <p class="photo-description">${esc(technique.description)}</p>
-        <p class="photo-video-hint">▶ Touche la photo pour voir la vidéo ici</p>
-      </div>
     </section>
-    <div class="photo-answers">
-      <button type="button" class="btn" id="photo-known">✅  Je savais</button>
-      <button type="button" class="btn" id="photo-review">❌  À revoir</button>
+    <div class="quiz-answer">
+      ${sealHtml(technique.kanji, "m")}
+      <div class="quiz-answer-text">
+        <h2 class="quiz-name">${esc(formatName(name))}</h2>
+        <div class="quiz-meta"><span class="chip">${esc(technique.category)}</span><span class="count">${deck.known.length} reconnue${deck.known.length > 1 ? "s" : ""}</span></div>
+        <p class="quiz-desc">${esc(technique.description)}</p>
+      </div>
+    </div>
+    <div class="quiz-actions">
+      <button type="button" class="btn" id="photo-review">À revoir</button>
+      <button type="button" class="btn btn-primary" id="photo-known">Je savais</button>
     </div>`;
   container.querySelector("#photo-known").addEventListener("click", () => update(answerPhoto(deck, true)));
   container.querySelector("#photo-review").addEventListener("click", () => update(answerPhoto(deck, false)));
@@ -493,22 +467,15 @@ function renderDefi() {
   const mode = store.get("challenge-mode") === "photo" ? "photo" : "exam";
   app.innerHTML = `
     <div class="page">
-      <header class="page-topbar">
-        <span class="brand challenge-brand">Défi UV2</span>
-        ${themeToggle()}
-      </header>
-      <section class="challenge-hero">
-        <p class="eyebrow plain">Entraînement à l’examen</p>
-        <h1 class="page-title">Défi UV2</h1>
-        <p class="intro">Tire les techniques comme le jour de l’examen, puis essaie de les réaliser dans ton dojo.</p>
-      </section>
-      <div class="segmented" role="tablist" aria-label="Mode">
-        <button type="button" role="tab" data-mode="exam" aria-selected="${mode === "exam"}">Tirage examen</button>
-        <button type="button" role="tab" data-mode="photo" aria-selected="${mode === "photo"}">Reconnaître la photo</button>
+      ${topbar('<h1 class="title title-bar">Défi UV2</h1>')}
+      <p class="lede">Entraîne-toi comme le jour de l’examen : tire des techniques ou reconnais-les sur photo.</p>
+      <div class="segmented" role="tablist" aria-label="Mode d’entraînement">
+        <button type="button" role="tab" data-mode="exam" aria-selected="${mode === "exam"}">Tirage d’examen</button>
+        <button type="button" role="tab" data-mode="photo" aria-selected="${mode === "photo"}">Quiz photo</button>
       </div>
-      <div id="mode"></div>
+      <div class="mode" id="mode" role="tabpanel"></div>
     </div>`;
-  app.querySelectorAll(".theme-toggle").forEach(paintThemeToggle);
+  paintThemeToggles();
   const container = document.getElementById("mode");
   (mode === "photo" ? renderPhotoMode : renderExamMode)(container);
   app.querySelectorAll(".segmented [data-mode]").forEach((button) =>
@@ -516,6 +483,59 @@ function renderDefi() {
       store.set("challenge-mode", button.dataset.mode);
       renderDefi();
     }));
+}
+
+/* ---------- Page: Design system ---------- */
+
+function renderDesign() {
+  const sample = BY_NAME.get("Harai-goshi") || TECHNIQUES[0];
+  const swatch = (token, label) => `<div class="swatch"><i style="background:var(${token})"></i><span><b>${label}</b><br><code>${token}</code></span></div>`;
+  const types = [["--step-5", "Score"], ["--step-4", "Nom de technique"], ["--step-3", "Titre de page"], ["--step-2", "Titre de section"], ["--step-1", "Famille"], ["--step-0", "Texte courant"], ["--step--1", "Légende et compteur"]];
+  app.innerHTML = `
+    <div class="page">
+      ${topbar()}
+      <h1 class="title">Tatami</h1>
+      <p class="lede">Le design system de Gokyo. La paille du tatami pour le fond, le vert de sa bordure pour les actions, le vermillon du sceau pour le kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
+
+      <section class="ds-section"><h2 class="section-title">Couleurs</h2>
+        <p>Thème actif. Le bouton en haut à droite bascule les tokens sémantiques.</p>
+        <div class="swatches">
+          ${swatch("--color-bg", "Fond")}${swatch("--color-surface", "Surface")}${swatch("--color-sunken", "Creux")}
+          ${swatch("--color-text", "Texte")}${swatch("--color-text-muted", "Texte discret")}${swatch("--color-primary", "Action")}
+          ${swatch("--color-primary-soft", "Action douce")}${swatch("--color-seal", "Sceau")}${swatch("--color-media-bg", "Fond média")}
+        </div>
+      </section>
+
+      <section class="ds-section"><h2 class="section-title">Typographie</h2>
+        <p>Archivo, étroite et grasse pour les noms, normale pour le texte. Shippori Mincho pour les kanji. Échelle en tierce majeure sur 16 px.</p>
+        ${types.map(([t, label]) => `<div class="type-row"><code>${t}</code><span style="font-size:var(${t});font-weight:${t === "--step-0" || t === "--step--1" ? 500 : 850};font-stretch:${t === "--step-0" || t === "--step--1" ? "100%" : "75%"};line-height:1.1">${label}</span></div>`).join("")}
+      </section>
+
+      <section class="ds-section"><h2 class="section-title">Sceau</h2>
+        <p>Le seul élément vermillon : le kanji de la technique, écrit de haut en bas. Trois tailles.</p>
+        <div class="ds-row">${sealHtml(sample.kanji, "l")}${sealHtml(sample.kanji, "m")}${sealHtml(sample.kanji, "s")}</div>
+      </section>
+
+      <section class="ds-section"><h2 class="section-title">Actions</h2>
+        <p>Une seule action principale par écran. Rayon moyen pour les contrôles, grand pour les médias, petit pour les marques.</p>
+        <div class="ds-row">
+          <button type="button" class="btn btn-primary">Technique suivante</button>
+          <button type="button" class="btn">À revoir</button>
+          <button type="button" class="btn btn-square" aria-label="Menu">${icon("menu")}</button>
+          ${themeToggle()}
+        </div>
+        <div class="ds-row" style="margin-top:var(--space-4)"><span class="chip">Koshi waza</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span><span class="count">6 techniques</span></div>
+        <div class="segmented" style="margin-top:var(--space-4)" role="tablist" aria-label="Exemple">
+          <button type="button" role="tab" aria-selected="true">Tirage d’examen</button><button type="button" role="tab" aria-selected="false">Quiz photo</button>
+        </div>
+        <p class="note" style="margin-top:var(--space-4)">Une note donne une consigne ou cite un texte officiel.</p>
+      </section>
+
+      <section class="ds-section"><h2 class="section-title">Média</h2>
+        <p>Photo bord à bord, texte posé sur un voile sombre identique dans les deux thèmes.</p>
+        <div class="quiz-player">${posterHtml(sample)}</div>
+      </section>
+    </div>`;
 }
 
 render();

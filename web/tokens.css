@@ -1,0 +1,139 @@
+/*
+ * Gokyo design system « Tatami » — tokens.
+ * Every colour, size and duration used by styles.css comes from here.
+ * Primitives (--p-*) are named after the dojo: never use them in components;
+ * use the semantic tokens below, which switch with the theme.
+ */
+
+:root {
+  /* ---------- Primitives ---------- */
+  --p-straw-50:  #F9F7EC;   /* fresh rush, lit */
+  --p-straw-100: #EEEAD2;   /* tatami surface */
+  --p-straw-200: #E2DCBC;   /* worn tatami */
+  --p-straw-400: #D8CE9A;   /* straw, night accent */
+  --p-heri-950:  #0B130F;
+  --p-heri-900:  #101A15;   /* dojo at night */
+  --p-heri-850:  #18251E;
+  --p-heri-800:  #1E3A2C;   /* tatami border cloth */
+  --p-heri-700:  #2C5440;
+  --p-sumi-900:  #1B1E1C;   /* ink */
+  --p-sumi-600:  #565C53;
+  --p-sumi-300:  #A7AE9F;
+  --p-shu-600:   #C33B22;   /* seal vermilion */
+  --p-shu-500:   #D9482D;
+  --p-cotton:    #FBFAF4;   /* judogi */
+
+  /* ---------- Type ---------- */
+  --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-kanji: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  /* Major third scale on a 16px base. */
+  --step--2: .64rem;
+  --step--1: .8rem;
+  --step-0:  1rem;
+  --step-1:  1.25rem;
+  --step-2:  1.5625rem;
+  --step-3:  1.953rem;
+  --step-4:  2.441rem;
+  --step-5:  3.052rem;
+  --width-condensed: 75;   /* technique names */
+  --width-semi: 88;        /* headings */
+  --leading-tight: 1.05;
+  --leading-body: 1.5;
+
+  /* ---------- Space (4px grid) ---------- */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* ---------- Shape: small for marks, medium for controls, large for media ---------- */
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --border-w: 1px;
+
+  /* ---------- Sizes ---------- */
+  --tap: 3rem;               /* smallest touch target */
+  --tab-bar-h: 3.75rem;
+  --controls-h: 4.75rem;
+  --content-w: 46rem;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+
+  /* ---------- Media overlays: identical in both themes ---------- */
+  --color-on-media: var(--p-cotton);
+  --color-on-media-muted: #DCDACD;
+  --color-scrim: rgba(11, 19, 15, .86);
+  --color-scrim-soft: rgba(11, 19, 15, .55);
+  --color-media-line: rgba(251, 250, 244, .3);
+  --color-media-bg: var(--p-heri-950);
+  --color-seal: var(--p-shu-600);
+  --color-on-seal: var(--p-cotton);
+
+  /* ---------- Semantic, light ---------- */
+  --color-bg: var(--p-straw-100);
+  --color-surface: var(--p-straw-50);
+  --color-sunken: var(--p-straw-200);
+  --color-text: var(--p-sumi-900);
+  --color-text-muted: var(--p-sumi-600);
+  --color-border: rgba(27, 30, 28, .14);
+  --color-border-strong: rgba(27, 30, 28, .32);
+  --color-primary: var(--p-heri-800);
+  --color-primary-hover: var(--p-heri-700);
+  --color-on-primary: var(--p-straw-50);
+  --color-primary-soft: rgba(30, 58, 44, .1);
+  --color-focus: var(--p-shu-600);
+  --shadow-raised: 0 1px 0 rgba(27, 30, 28, .06), 0 10px 24px -12px rgba(30, 58, 44, .35);
+  --shadow-sheet: 0 24px 48px -16px rgba(11, 19, 15, .45);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: var(--p-heri-900);
+  --color-surface: var(--p-heri-850);
+  --color-sunken: var(--p-heri-950);
+  --color-text: #ECE7CF;
+  --color-text-muted: var(--p-sumi-300);
+  --color-border: rgba(236, 231, 207, .13);
+  --color-border-strong: rgba(236, 231, 207, .3);
+  --color-primary: var(--p-straw-400);
+  --color-primary-hover: #E6DDAF;
+  --color-on-primary: var(--p-heri-900);
+  --color-primary-soft: rgba(216, 206, 154, .12);
+  --color-seal: var(--p-shu-500);
+  --color-focus: var(--p-straw-400);
+  --shadow-raised: 0 1px 0 rgba(236, 231, 207, .04), 0 12px 28px -14px rgba(0, 0, 0, .7);
+  --shadow-sheet: 0 24px 48px -16px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: var(--p-heri-900);
+    --color-surface: var(--p-heri-850);
+    --color-sunken: var(--p-heri-950);
+    --color-text: #ECE7CF;
+    --color-text-muted: var(--p-sumi-300);
+    --color-border: rgba(236, 231, 207, .13);
+    --color-border-strong: rgba(236, 231, 207, .3);
+    --color-primary: var(--p-straw-400);
+    --color-primary-hover: #E6DDAF;
+    --color-on-primary: var(--p-heri-900);
+    --color-primary-soft: rgba(216, 206, 154, .12);
+    --color-seal: var(--p-shu-500);
+    --color-focus: var(--p-straw-400);
+    --shadow-raised: 0 1px 0 rgba(236, 231, 207, .04), 0 12px 28px -14px rgba(0, 0, 0, .7);
+    --shadow-sheet: 0 24px 48px -16px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; }
+}
