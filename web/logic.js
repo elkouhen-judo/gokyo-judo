@@ -12,6 +12,21 @@ export const CATEGORY_DESCRIPTIONS = {
   "Kansetsu waza": "Clés de coude",
 };
 
+// Each family wears a belt colour, in the order of the French belts: standing yellow to blue, ground brown to red.
+export const FAMILY_BELTS = {
+  "Koshi waza": "yellow",
+  "Te waza": "orange",
+  "Ashi waza": "green",
+  "Sutemi waza": "blue",
+  "Osaekomi": "brown",
+  "Shime waza": "black",
+  "Kansetsu waza": "red",
+};
+
+export function beltOf(category) {
+  return FAMILY_BELTS[category] || "black";
+}
+
 export function formatName(name) {
   return name.replaceAll("-", " ");
 }

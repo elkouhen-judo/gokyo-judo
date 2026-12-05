@@ -56,3 +56,11 @@ test("routes, including the legacy Streamlit paths", () => {
   assert.equal(routeKey("/design"), "design");
   assert.equal(routeKey("/nope"), "home");
 });
+
+test("each family wears its own belt colour", async () => {
+  const { FAMILY_BELTS } = await import("../logic.js");
+  const { beltHtml } = await import("../views.js");
+  assert.equal(new Set(Object.values(FAMILY_BELTS)).size, Object.keys(FAMILY_BELTS).length);
+  assert.match(beltHtml("Koshi waza"), /--belt: var\(--belt-yellow\)/);
+  assert.match(beltHtml("Famille inconnue"), /--belt-black/);
+});

@@ -1,5 +1,5 @@
 // Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
-import { extractYoutubeId, formatName, imagePath } from "./logic.js";
+import { beltOf, extractYoutubeId, formatName, imagePath } from "./logic.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -29,6 +29,16 @@ export function icon(name, className = "icon") {
 export function sealHtml(kanji, size = "m") {
   if (!kanji) return "";
   return `<span class="seal seal-${size}" lang="ja">${esc(kanji)}</span>`;
+}
+
+// Sets the family's belt colour on a component: style="--belt: …".
+export function beltStyle(category) {
+  return `--belt: var(--belt-${beltOf(category)})`;
+}
+
+// A short belt bar in the family's colour.
+export function beltHtml(category) {
+  return `<span class="belt" style="${beltStyle(category)}" aria-hidden="true"></span>`;
 }
 
 // One seam per technique of the family: done, current, to come.
