@@ -7,7 +7,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const TOKENS = read("../tokens.css");
 const STYLES = read("../styles.css");
 const APP = read("../app.js");
-const defined = new Set([...TOKENS.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+// Global tokens, plus variables a component scopes to itself in styles.css (e.g. --player-bar).
+const defined = new Set([...(TOKENS + STYLES).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 
 test("components use no raw colours", () => {
   const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, "");

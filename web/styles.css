@@ -157,9 +157,12 @@ h1, h2, h3, p { margin: 0; }
 .poster-text { position: absolute; z-index: 1; left: var(--space-5); right: var(--space-5); bottom: var(--space-5); display: block; }
 .poster-name { display: block; font-size: var(--step-4); font-weight: 850; font-stretch: 75%; line-height: var(--leading-tight); letter-spacing: -.005em; }
 .poster-desc { display: block; max-width: 32rem; margin-top: var(--space-2); color: var(--color-on-media-muted); font-size: var(--step--1); line-height: 1.45; }
-.player-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* While playing, « Retour » sits in its own bar above the video instead of covering it. */
+.player.is-playing { --player-bar: 3.5rem; }
+.player.is-playing:fullscreen { --player-bar: calc(3.5rem + env(safe-area-inset-top, 0px)); }
+.player-frame { position: absolute; left: 0; right: 0; bottom: 0; top: var(--player-bar, 0px); width: 100%; height: calc(100% - var(--player-bar, 0px)); border: 0; }
 .player-back {
-  position: absolute; z-index: 2; top: max(var(--space-3), env(safe-area-inset-top)); left: max(var(--space-3), env(safe-area-inset-left));
+  position: absolute; z-index: 2; top: calc(var(--player-bar, 3.5rem) - 3.125rem); left: max(var(--space-3), env(safe-area-inset-left));
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-4);
   border: var(--border-w) solid var(--color-media-line); border-radius: var(--radius-m);
   background: var(--color-scrim); color: var(--color-on-media); font-weight: 700; cursor: pointer;
@@ -201,12 +204,14 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 640px) {
   body[data-page="home"] #app { padding: 0 0 calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px)); }
+  /* The stage is a card inset from the screen edges, not a full-bleed photo. */
+  .home { display: flow-root; } /* keeps the stage's top margin from collapsing through the page */
   .stage {
-    height: calc(100dvh - var(--controls-h) - var(--tab-bar-h) - env(safe-area-inset-bottom, 0px));
-    min-height: 18rem; border-radius: 0 0 var(--radius-l) var(--radius-l);
+    margin: calc(env(safe-area-inset-top, 0px) + var(--space-3)) var(--space-3) 0;
+    height: calc(100dvh - var(--controls-h) - var(--tab-bar-h) - var(--space-3) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 18rem;
   }
-  .stage-top { padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-3)); }
-  .stage-seal { top: calc(env(safe-area-inset-top, 0px) + 6.25rem); }
+  .stage-seal { top: 5.75rem; }
   .controls { height: var(--controls-h); align-items: center; margin: 0; padding: 0 var(--space-4); }
 }
 
@@ -297,6 +302,7 @@ details[open] > .draw-row .chip { background: var(--color-primary); color: var(-
 .quiz-stage { position: relative; }
 .quiz-photo { display: block; width: 100%; height: min(60vh, 32rem); object-fit: cover; border-radius: var(--radius-l); background: var(--color-media-bg); }
 .quiz-counter { position: absolute; z-index: 2; top: var(--space-3); left: var(--space-3); }
+.quiz-stage:has(.player.is-playing) .quiz-counter { display: none; }
 .quiz-player { position: relative; height: min(42vh, 26rem); overflow: hidden; border-radius: var(--radius-l); }
 .quiz-answer { display: flex; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-4); }
 .quiz-answer-text { display: grid; gap: var(--space-1); min-width: 0; }
