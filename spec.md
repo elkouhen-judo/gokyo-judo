@@ -2,60 +2,48 @@
 
 ## Portée
 
-Ce document décrit les contraintes d’implémentation de Gokyo. Les objectifs produit, les utilisateurs et les parcours sont décrits dans [PRD.md](PRD.md).
+Ce document décrit les contraintes d’implémentation de Gokyo. Les objectifs produit, les utilisateurs et les parcours sont décrits dans [PRD.md](PRD.md). L’apparence est décrite dans [docs/design-system.md](docs/design-system.md).
 
 ## Architecture
 
-- Application Python basée sur Streamlit.
-- Page de révision dans `prises_judo.py`.
-- Référentiel dans `pages/1_Referentiel.py`.
-- Données chargées depuis le fichier local `techniques.json`.
-- Styles responsives définis dans les pages Streamlit.
-- Pas de backend applicatif. La lecture des vidéos dépend de YouTube.
+- Application web statique en JavaScript natif (modules ES), sans framework ni dépendance.
+- `scripts/build.mjs` copie `web/`, `techniques.json` et `assets/` dans `dist/`, et limite la police des kanji aux caractères utilisés.
+- Vercel publie `dist/` et renvoie toutes les adresses hors `/assets/` vers `index.html`.
+- Le routeur (`web/app.js`) sert `/` (Techniques), `/referentiel`, `/defi` et `/design`. Les anciennes adresses Streamlit (`/Referentiel`, `/Defi_UV2`) restent valides.
+- Pas de backend. La lecture des vidéos dépend de YouTube (`youtube-nocookie.com`). Les polices viennent de Google Fonts.
+- L’état de session (sélection, recherche, tirage, quiz) est gardé dans `sessionStorage`. Le thème choisi est gardé dans `localStorage`.
 
 ## Modèle de données
 
-Chaque entrée de `techniques.json` comporte les propriétés suivantes :
+Chaque entrée de `techniques.json` comporte :
 
-- `category` : catégorie de la technique ;
-- `name` : nom de la technique ;
+- `category` : famille de la technique ;
+- `name` : nom de la technique, avec tirets ;
+- `kanji` : écriture japonaise ;
 - `youtube` : URL YouTube ;
 - `description` : résumé pédagogique.
 
-Les propriétés supplémentaires sont tolérées. L’interface actuelle ne les affiche pas.
+Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `assets/techniques/thumbs/<nom>.jpg`. Les tests le vérifient.
 
 ## Règles d’affichage
 
-- Les catégories et les techniques du référentiel sont générées à partir de `techniques.json`.
-- Les techniques d’une catégorie sont présentées par ordre alphabétique.
-- Le Référentiel filtre en direct les techniques par nom ou famille, sans distinction de casse, d’accent ou de tiret, et signale les recherches sans résultat.
-- Les familles précèdent les informations pédagogiques détaillées sur l’UV2.
-- La page « Défi UV2 » tire 6 techniques debout et 4 au sol, sans doublon, avec au moins une technique de chaque famille du domaine.
-- Chaque technique tirée propose un bouton « Aide » qui déplie une photo (extraite des feuilles d’évaluation FFJDA 1er dan UV2, `assets/techniques/`).
-- Le tirage est conservé jusqu’à la demande d’un nouveau ; aucun chrono ni score n’est affiché.
-- Tous les liens de navigation gardent un nom accessible, même lorsque leur texte visible est masqué sur mobile.
-- La prévention du clavier virtuel tactile conserve la tabulation et le focus clavier des sélecteurs.
-- Les liens du référentiel ouvrent la page de révision avec les paramètres `category` et `technique` dans l’URL.
-- La fiche affiche le rang de la technique dans sa catégorie.
-- Le lecteur accepte les formats YouTube `watch`, `youtu.be` et `shorts`.
-- La vidéo conserve un ratio 16:9 en orientation portrait.
-- En orientation paysage sur mobile, la vidéo occupe l’écran et les commandes de navigation restent accessibles.
-- Les deux pages proposent un bouton de bascule entre thème clair et sombre, conservent ce choix lors de la navigation et suivent la préférence système avant toute sélection.
-- Les surfaces, textes, contrôles et menus restent contrastés dans les deux thèmes.
+- Les familles et les techniques sont générées à partir de `techniques.json`. Les techniques d’une famille sont présentées par ordre alphabétique.
+- La page Techniques affiche une technique à la fois, son rang dans la famille, et propose la précédente, la suivante et un menu pour changer de famille. À la dernière technique, l’action principale mène au Défi. Les flèches du clavier changent de technique.
+- Les liens du Référentiel ouvrent la page Techniques avec les paramètres `category` et `technique` dans l’URL.
+- Le Référentiel filtre en direct par nom ou famille, sans distinction de casse, d’accent ou de tiret, et explique quoi faire quand rien ne correspond.
+- Le Défi tire 6 techniques debout et 4 au sol, sans doublon, avec au moins une technique de chaque famille. Chaque technique tirée peut déplier sa photo. Le tirage reste affiché jusqu’au suivant.
+- Le quiz photo passe toutes les techniques dans un ordre aléatoire. Après la réponse, il montre le nom, le kanji, la famille, la description et la vidéo, puis note « Je savais » ou « À revoir ». Le bilan liste les techniques à revoir.
+- Le lecteur accepte les formats YouTube `watch`, `youtu.be` et `shorts`. Au toucher, il passe en plein écran et en paysage quand le navigateur le permet, sinon il joue sur place. Un bouton « Retour » et la fin de la vidéo ramènent à la photo sans perdre l’état de la page.
+- Chaque page propose un bouton de thème clair ou sombre. Le thème suit la préférence système tant que rien n’est choisi.
 
 ## Mise en page responsive
 
-- L’interface est conçue en priorité pour les écrans mobiles.
-- La navigation entre les pages se fait par un bouton de bascule dans l’en-tête de chaque page. La barre latérale Streamlit est masquée.
-- En portrait, la page de révision affiche le titre, les sélecteurs, la description et la vidéo.
-- Les sélecteurs gardent les libellés « Catégorie » et « Technique » visibles.
-- En paysage sur mobile, le titre, les sélecteurs et la description sont masqués pour laisser la place à la vidéo.
-- Les commandes interactives doivent rester utilisables au toucher et ne pas ouvrir inutilement le clavier mobile.
+- L’interface est conçue d’abord pour les téléphones (référence : 390 × 844).
+- Sous 640 px de large, la photo de la technique occupe tout l’écran au-dessus des commandes et de la barre d’onglets, et aucun texte n’est caché par elles.
+- La barre d’onglets est ancrée en bas de l’écran et respecte les zones sûres.
+- En paysage sur téléphone, la vidéo occupe tout l’écran ; seules les flèches précédente et suivante restent visibles.
+- Toutes les commandes font au moins 44 px de côté et ont un nom accessible.
 
-## Lancement
+## Tests
 
-Installer les dépendances avec `pip install -r requirements.txt`, puis lancer l’application avec :
-
-```bash
-streamlit run prises_judo.py
-```
+`npm test` lance les tests `node --test` de `web/tests/` : logique (recherche, tirage, quiz), composants HTML, données, et règles du design system (aucune couleur brute dans les composants, tous les tokens définis).

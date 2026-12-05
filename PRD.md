@@ -6,7 +6,7 @@ Gokyo aide les judokas à réviser les techniques de judo sur leur téléphone. 
 
 ## 2. Contexte et références
 
-Le dépôt contient une application Streamlit, un fichier `techniques.json` et deux pages : `prises_judo.py` pour réviser les techniques et `pages/1_Referentiel.py` pour parcourir le référentiel.
+Le dépôt contient une application web statique (`web/`), déployée sur Vercel, et un fichier `techniques.json`. Elle a trois pages : Techniques pour réviser avec les vidéos, Référentiel pour parcourir le programme, et Défi UV2 pour s’entraîner à l’examen.
 
 Le programme fédéral est accessible depuis la page Référentiel : [document officiel FFJudo](https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf).
 
