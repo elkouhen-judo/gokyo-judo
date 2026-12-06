@@ -17,6 +17,7 @@ import { beltHtml, beltStyle, embedUrl, esc, icon, plural, posterHtml, routeKey,
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
+const CONTACT_EMAIL = "m-judo.elkouhen@proton.me";
 const THEME_KEY = "gokyo-theme";
 
 const app = document.getElementById("app");
@@ -406,6 +407,11 @@ function renderReferentiel() {
         </ul>
         <blockquote class="note"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
+      </section>
+      <section class="contact" aria-labelledby="contact-title">
+        <h2 class="section-title" id="contact-title">Contact</h2>
+        <p>Une erreur, une suggestion ? Écris-moi.</p>
+        <a class="link-out" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}${icon("mail")}</a>
       </section>
     </div>`;
 
