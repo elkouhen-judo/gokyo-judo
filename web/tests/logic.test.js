@@ -63,3 +63,15 @@ test("photo deck flow", () => {
   assert.equal(deck.review.length, TECHNIQUES.length - 1);
   assert.equal(answerPhoto(deck, true), deck);
 });
+
+test("stepTechnique moves through the families as one sequence", async () => {
+  const { stepTechnique } = await import("../logic.js");
+  const first = techniquesOf(TECHNIQUES, CATS[0]);
+  const second = techniquesOf(TECHNIQUES, CATS[1]);
+  const last = techniquesOf(TECHNIQUES, CATS.at(-1));
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, 1), { category: CATS[0], name: first[1].name });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first.at(-1).name, 1), { category: CATS[1], name: second[0].name });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[1], second[0].name, -1), { category: CATS[0], name: first.at(-1).name });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS.at(-1), last.at(-1).name, 1), { category: CATS[0], name: first[0].name });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, -1), { category: CATS.at(-1), name: last.at(-1).name });
+});
