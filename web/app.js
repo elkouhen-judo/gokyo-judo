@@ -55,6 +55,9 @@ function setTheme(theme) {
 }
 
 function paintThemeToggles() {
+  // The status bar follows the app's theme, not only the phone's.
+  const bg = getComputedStyle(document.body).backgroundColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = bg; });
   const next = effectiveTheme() === "dark" ? "light" : "dark";
   document.querySelectorAll(".theme-toggle").forEach((button) => {
     button.dataset.next = next;
@@ -351,7 +354,7 @@ function techRowHtml(category, item) {
 }
 
 function familyHtml(category, items, open) {
-  return `<details class="family" style="${beltStyle(category)}"${open ? " open" : ""}>
+  return `<details class="family" data-category="${esc(category)}" style="${beltStyle(category)}"${open ? " open" : ""}>
     <summary>
       <span class="belt belt-tall" aria-hidden="true"></span>
       <span class="family-text">
@@ -368,8 +371,11 @@ function familyHtml(category, items, open) {
 function groupHtml(title, categories, techniques, expandAll) {
   if (!categories.length) return "";
   const count = techniques.filter((t) => categories.includes(t.category)).length;
+  // Families the user opened stay open when they come back from a technique.
+  const opened = store.get("families");
+  const isOpen = (c, i) => expandAll || (Array.isArray(opened) ? opened.includes(c) : i === 0);
   const families = categories
-    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), expandAll || i === 0))
+    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), isOpen(c, i)))
     .join("");
   return `<section class="group"><h2 class="section-title">${esc(title)}<span class="count">${plural(count, "technique")}</span></h2><div class="families">${families}</div></section>`;
 }
@@ -414,6 +420,12 @@ function renderReferentiel() {
         <a class="link-out" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}${icon("mail")}</a>
       </section>
     </div>`;
+
+  // "toggle" does not bubble: listen in the capture phase.
+  document.getElementById("results").addEventListener("toggle", () => {
+    if ((store.get("search") || "").trim()) return; // a search opens every family: not the user's choice
+    store.set("families", [...document.querySelectorAll("#results details.family[open]")].map((d) => d.dataset.category));
+  }, true);
 
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);
