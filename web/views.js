@@ -9,6 +9,8 @@ const ICON_PATHS = {
   techniques: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/>',
   referentiel: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
   defi: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+  arrowLeft: '<path d="M11 5l-7 7 7 7M4 12h16"/>',
+  arrowRight: '<path d="M13 5l7 7-7 7M20 12H4"/>',
   prev: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',

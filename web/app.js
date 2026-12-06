@@ -11,6 +11,7 @@ import {
   imagePath,
   newPhotoDeck,
   revealPhoto,
+  stepTechnique,
   techniquesOf,
 } from "./logic.js";
 import { beltHtml, beltStyle, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
@@ -135,6 +136,7 @@ function restorePoster(player) {
   player.innerHTML = player.dataset.poster;
   delete player.dataset.poster;
   delete player.dataset.heard;
+  delete player.dataset.started;
 }
 
 function closePlayer(player) {
@@ -158,6 +160,15 @@ function play(player) {
     <button type="button" class="player-back">${icon("back")}Retour</button>`;
   const frame = player.querySelector("iframe");
   frame.addEventListener("load", () => {
+    // Phones (iOS above all) refuse to start a video with sound inside a frame: the tap on the poster
+    // would only show YouTube's own play button, so a second tap was needed. If the video has not
+    // started shortly after loading, start it muted; YouTube then shows its « unmute » button.
+    setTimeout(() => {
+      if (!frame.isConnected || player.dataset.started) return;
+      for (const func of ["mute", "playVideo"]) {
+        frame.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+      }
+    }, 1500);
     // Subscribe to the YouTube player's state so the poster comes back when the video ends.
     let tries = 0;
     const hello = () => frame.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
@@ -199,6 +210,7 @@ window.addEventListener("message", (event) => {
     .find((p) => p.querySelector("iframe")?.contentWindow === event.source);
   if (!player || !data) return;
   if (data.event) player.dataset.heard = "1";
+  if (data.info?.playerState === 1 || data.info?.playerState === 3) player.dataset.started = "1";
   if (data.info?.playerState === 0) closePlayer(player);
 });
 
@@ -266,9 +278,10 @@ function renderHome() {
   const { category, list, index } = currentSelection();
   const technique = list[index];
   const total = list.length;
-  const prev = list[(index - 1 + total) % total];
-  const next = list[(index + 1) % total];
-  const isLast = index === total - 1;
+  const prev = stepTechnique(TECHNIQUES, CATEGORIES, category, technique.name, -1);
+  const next = stepTechnique(TECHNIQUES, CATEGORIES, category, technique.name, 1);
+  const prevUrl = esc(selectionUrl(prev.category, prev.name));
+  const nextUrl = esc(selectionUrl(next.category, next.name));
 
   const familyOptions = CATEGORIES
     .map((c) => `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)} (${esc(CATEGORY_DESCRIPTIONS[c] || "")})</option>`)
@@ -292,14 +305,12 @@ function renderHome() {
         <div class="stage-seal" aria-hidden="true">${sealHtml(technique.kanji, "l")}</div>
       </div>
       <nav class="controls" aria-label="Techniques">
-        <a class="btn btn-square" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">${icon("prev")}</a>
-        ${isLast
-          ? '<a class="btn btn-primary" href="/defi">Passer au défi</a>'
-          : `<a class="btn btn-primary" href="${esc(selectionUrl(category, next.name))}">Technique suivante</a>`}
-        <button type="button" class="btn btn-square" id="menu-open" aria-haspopup="dialog" aria-label="Choisir une famille ou une technique">${icon("menu")}</button>
+        <a class="btn btn-square" href="${prevUrl}" aria-label="Technique précédente">${icon("arrowLeft")}</a>
+        <button type="button" class="btn" id="menu-open" aria-haspopup="dialog">${icon("menu")}Choisir une technique</button>
+        <a class="btn btn-square btn-primary" href="${nextUrl}" aria-label="Technique suivante">${icon("arrowRight")}</a>
       </nav>
-      <a class="landscape-arrow is-prev" href="${esc(selectionUrl(category, prev.name))}" aria-label="Technique précédente">${icon("prev")}</a>
-      <a class="landscape-arrow is-next" href="${esc(selectionUrl(category, next.name))}" aria-label="Technique suivante">${icon("next")}</a>
+      <a class="landscape-arrow is-prev" href="${prevUrl}" aria-label="Technique précédente">${icon("arrowLeft")}</a>
+      <a class="landscape-arrow is-next" href="${nextUrl}" aria-label="Technique suivante">${icon("arrowRight")}</a>
       <dialog class="menu-sheet" id="menu" aria-labelledby="menu-title">
         <form method="dialog">
           <h2 id="menu-title" tabindex="-1" autofocus>Aller à une technique</h2>
@@ -331,8 +342,8 @@ document.addEventListener("keydown", (event) => {
   if (document.body.dataset.page !== "home" || event.target.closest("input, select, textarea, dialog")) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   const { category, list, index } = currentSelection();
-  const step = event.key === "ArrowLeft" ? -1 : 1;
-  navigate(selectionUrl(category, list[(index + step + list.length) % list.length].name));
+  const target = stepTechnique(TECHNIQUES, CATEGORIES, category, list[index].name, event.key === "ArrowLeft" ? -1 : 1);
+  navigate(selectionUrl(target.category, target.name));
 });
 
 /* ---------- Page: Référentiel ---------- */

@@ -116,3 +116,11 @@ export function answerPhoto(deck, known) {
   const pile = known ? "known" : "review";
   return { ...deck, [pile]: [...deck[pile], name], position: deck.position + 1, revealed: false };
 }
+
+// The technique `step` places away (-1 or +1) in one continuous sequence:
+// after the last technique of a family comes the first of the next family, and round.
+export function stepTechnique(techniques, categories, category, name, step) {
+  const sequence = categories.flatMap((c) => techniquesOf(techniques, c).map((t) => ({ category: c, name: t.name })));
+  const at = sequence.findIndex((t) => t.category === category && t.name === name);
+  return sequence[(at + step + sequence.length) % sequence.length];
+}
