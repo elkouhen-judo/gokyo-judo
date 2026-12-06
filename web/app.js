@@ -417,7 +417,7 @@ function renderReferentiel() {
       <section class="contact" aria-labelledby="contact-title">
         <h2 class="section-title" id="contact-title">Contact</h2>
         <p>Une erreur, une suggestion ? Écris-moi.</p>
-        <a class="link-out" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}${icon("mail")}</a>
+        <p class="contact-email">${icon("mail")}<span>${CONTACT_EMAIL}</span></p>
       </section>
     </div>`;
 
