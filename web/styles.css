@@ -290,6 +290,8 @@ h1, h2, h3, p { margin: 0; }
 .exam .link-out { font-size: var(--step--1); }
 .contact { margin-top: var(--space-7); }
 .contact p { margin: 0 0 var(--space-2); color: var(--color-text-muted); }
+.contact .contact-email { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text); font-weight: 650; user-select: all; -webkit-user-select: all; }
+.contact-email .icon { width: 1rem; height: 1rem; color: var(--color-text-muted); }
 
 /* ---------- Page: Défi ---------- */
 .mode { margin-top: var(--space-5); }
