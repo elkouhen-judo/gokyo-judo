@@ -357,7 +357,7 @@ function techRowHtml(category, item) {
       <img src="${esc(imagePath(item.name, true))}" alt="Agrandir la photo de ${esc(name)}" loading="lazy" width="44" height="44">
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
-    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"></label>
+    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${esc(item.description || "")}</span></label>
     <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
     </a>
