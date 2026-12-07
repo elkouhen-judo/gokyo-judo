@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { embedUrl, esc, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "../views.js";
+import { descriptionHtml, embedUrl, esc, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -63,4 +63,12 @@ test("each family wears its own belt colour", async () => {
   assert.equal(new Set(Object.values(FAMILY_BELTS)).size, Object.keys(FAMILY_BELTS).length);
   assert.match(beltHtml("Koshi waza"), /--belt: var\(--belt-yellow\)/);
   assert.match(beltHtml("Famille inconnue"), /--belt-black/);
+});
+
+test("description puts the translated name above the explanation", () => {
+  const html = descriptionHtml("Hanche balayée : tori <charge> uke.");
+  assert.match(html, /<b class="desc-lead">Hanche balayée<\/b>/);
+  assert.match(html, /<span class="desc-body">Tori &lt;charge&gt; uke\.<\/span>/);
+  assert.equal(descriptionHtml("Sans titre."), '<span class="desc-body">Sans titre.</span>');
+  assert.equal(descriptionHtml(""), "");
 });

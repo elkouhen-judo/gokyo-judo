@@ -18,3 +18,7 @@ test("known kanji", () => {
   assert.equal(BY_NAME.get("Harai-goshi").kanji, "払腰");
   assert.equal(BY_NAME.get("Uchi-mata").kanji, "内股");
 });
+
+test("every description starts with the translated name", () => {
+  for (const t of TECHNIQUES) assert.match(t.description, /^[^:]+ : \S/, t.name);
+});
