@@ -219,6 +219,15 @@ window.addEventListener("message", (event) => {
 let installPrompt = window.gokyoInstallPrompt || null;
 
 if ("serviceWorker" in navigator) {
+  // A new version takes over in the background: reload once so the page runs it.
+  // Not on the first install, when there was no previous worker.
+  const hadWorker = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadWorker || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
