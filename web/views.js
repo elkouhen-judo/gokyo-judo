@@ -50,6 +50,16 @@ export function segmentsHtml(total, index) {
     `<i class="seam ${i < index ? "is-done" : i === index ? "is-current" : ""}"></i>`).join("");
 }
 
+// "Hanche balayée : tori charge…" -> the translated name as a title, then the explanation.
+export function descriptionHtml(text = "") {
+  const at = text.indexOf(" : ");
+  const lead = at > 0 ? text.slice(0, at) : "";
+  const body = at > 0 ? text.slice(at + 3) : text;
+  if (!body) return "";
+  const sentence = body.charAt(0).toUpperCase() + body.slice(1);
+  return (lead ? `<b class="desc-lead">${esc(lead)}</b>` : "") + `<span class="desc-body">${esc(sentence)}</span>`;
+}
+
 export function posterHtml(technique, { withText = true } = {}) {
   const id = extractYoutubeId(technique.youtube);
   const name = formatName(technique.name);

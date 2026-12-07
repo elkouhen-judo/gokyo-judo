@@ -14,7 +14,7 @@ import {
   stepTechnique,
   techniquesOf,
 } from "./logic.js";
-import { beltHtml, beltStyle, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -357,7 +357,7 @@ function techRowHtml(category, item) {
       <img src="${esc(imagePath(item.name, true))}" alt="Agrandir la photo de ${esc(name)}" loading="lazy" width="44" height="44">
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
-    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${esc(item.description || "")}</span></label>
+    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
     <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
     </a>
@@ -526,7 +526,7 @@ function renderPhotoMode(container) {
       <div class="quiz-answer-text">
         <h2 class="quiz-name">${esc(formatName(name))}</h2>
         <div class="quiz-meta"><span class="chip chip-belt" style="${beltStyle(technique.category)}">${beltHtml(technique.category)}${esc(technique.category)}</span><span class="count">${deck.known.length} reconnue${deck.known.length > 1 ? "s" : ""}</span></div>
-        <p class="quiz-desc">${esc(technique.description)}</p>
+        <p class="quiz-desc">${descriptionHtml(technique.description)}</p>
       </div>
     </div>
     <div class="quiz-actions">
