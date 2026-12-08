@@ -163,6 +163,18 @@ h1, h2, h3, p { margin: 0; }
 .poster-text { position: absolute; z-index: 1; left: var(--space-5); right: var(--space-5); bottom: var(--space-5); display: block; }
 .poster-name { display: block; font-size: var(--step-4); font-weight: 850; font-stretch: 75%; line-height: var(--leading-tight); letter-spacing: -.005em; }
 .poster-desc { display: block; max-width: 32rem; margin-top: var(--space-2); color: var(--color-on-media-muted); font-size: var(--step--1); line-height: 1.45; }
+/* Comparison videos sit under the description, one tap target per row. */
+.compare-list { position: absolute; z-index: 1; left: var(--space-5); right: var(--space-5); bottom: var(--space-5); display: grid; justify-items: start; gap: var(--space-2); }
+.player:has(.compare-list) .poster-text { bottom: calc(var(--space-5) + var(--compares) * (var(--tap) + var(--space-2))); }
+.player:has(.compare-list) { --compares: 1; }
+.player:has(.compare + .compare) { --compares: 2; }
+.compare {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4);
+  border: var(--border-w) solid var(--color-media-line); border-radius: var(--radius-m);
+  background: var(--color-scrim-soft); color: var(--color-on-media); font-weight: 700; font-size: var(--step--1); cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.compare-play { width: 0; height: 0; border-left: .55rem solid currentColor; border-block: .35rem solid transparent; }
 /* While playing, « Retour » sits in its own bar above the video instead of covering it. */
 .player.is-playing { --player-bar: 3.5rem; }
 .player.is-playing:fullscreen { --player-bar: calc(3.5rem + env(safe-area-inset-top, 0px)); }
@@ -227,7 +239,7 @@ h1, h2, h3, p { margin: 0; }
   .tab-bar, .stage-top, .stage-seal, .controls { display: none; }
   body[data-page="home"] #app { padding: 0; }
   .stage { position: fixed; inset: 0; z-index: 9000; height: 100dvh; min-height: 0; border-radius: 0; }
-  .poster-text, .poster::after { display: none; }
+  .poster-text, .poster::after, .compare-list { display: none; }
   .landscape-arrow {
     position: fixed; z-index: 9999; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-5));
     display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: var(--radius-m);

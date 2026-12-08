@@ -22,6 +22,15 @@ test("poster shows name and escaped description over the photo", () => {
   assert.doesNotMatch(posterHtml(HARAI, { withText: false }), /poster-text/);
 });
 
+test("poster offers each comparison video outside the poster button", () => {
+  const html = posterHtml({ ...HARAI, comparisons: [{ youtube: "https://www.youtube.com/watch?v=cmp4567890a", with: ["Uchi-mata", "<i>x</i>"] }] }, { comparisons: true });
+  assert.match(html, /<button type="button" class="compare" data-video="cmp4567890a"/);
+  assert.match(html, /Comparer avec Uchi mata et &lt;i&gt;x&lt;\/i&gt;/);
+  assert.ok(html.indexOf('class="compare"') > html.indexOf("</button>"), "not nested in the poster");
+  assert.doesNotMatch(posterHtml({ ...HARAI, comparisons: [{ youtube: "https://youtu.be/cmp4567890a", with: ["Uchi-mata"] }] }), /compare/);
+  assert.doesNotMatch(posterHtml(HARAI, { comparisons: true }), /compare/);
+});
+
 test("poster escapes hostile names", () => {
   const html = posterHtml({ ...HARAI, name: "<b>O'goshi</b>" });
   assert.doesNotMatch(html, /<b>O/);

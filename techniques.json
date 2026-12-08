@@ -4,14 +4,30 @@
     "name": "Uki-goshi",
     "kanji": "浮腰",
     "youtube": "https://www.youtube.com/watch?v=bPKwtB4lyOQ",
-    "description": "Hanche flottante : tori entre peu la hanche, enlace la taille d'uke et le fait tourner autour de sa hanche, sans se pencher ni le soulever."
+    "description": "Hanche flottante : tori entre peu la hanche, enlace la taille d'uke et le fait tourner autour de sa hanche, sans se pencher ni le soulever.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=yRyLMRW14Ug",
+        "with": [
+          "O-goshi"
+        ]
+      }
+    ]
   },
   {
     "category": "Koshi waza",
     "name": "O-goshi",
     "kanji": "大腰",
     "youtube": "https://www.youtube.com/watch?v=yhu1mfy2vJ4",
-    "description": "Grande projection de hanche : tori passe le bras autour du dos d'uke, le charge sur sa hanche et le soulève."
+    "description": "Grande projection de hanche : tori passe le bras autour du dos d'uke, le charge sur sa hanche et le soulève.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=yRyLMRW14Ug",
+        "with": [
+          "Uki-goshi"
+        ]
+      }
+    ]
   },
   {
     "category": "Koshi waza",
@@ -90,7 +106,15 @@
     "name": "Ko-soto-gari",
     "kanji": "小外刈",
     "youtube": "https://www.youtube.com/watch?v=jeQ541ScLB4",
-    "description": "Petit fauchage extérieur : tori déséquilibre uke vers l'arrière et balaie sa cheville par l'arrière avec la plante du pied."
+    "description": "Petit fauchage extérieur : tori déséquilibre uke vers l'arrière et balaie sa cheville par l'arrière avec la plante du pied.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=ZnnHko8sIQ4",
+        "with": [
+          "De-ashi-harai"
+        ]
+      }
+    ]
   },
   {
     "category": "Ashi waza",
@@ -112,7 +136,21 @@
     "kanji": "出足払",
     "youtube": "https://www.youtube.com/watch?v=4BUUvqxi_Kk",
     "description": "Balayage du pied avancé : tori balaie le pied qu'uke déplace, à l'instant où il va y mettre son poids.",
-    "technical_note": "Romanisation courante aussi rencontrée : De-ashi-barai."
+    "technical_note": "Romanisation courante aussi rencontrée : De-ashi-barai.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=ZnnHko8sIQ4",
+        "with": [
+          "Ko-soto-gari"
+        ]
+      },
+      {
+        "youtube": "https://www.youtube.com/watch?v=vLY_vhlLh0I",
+        "with": [
+          "Okuri-ashi-barai"
+        ]
+      }
+    ]
   },
   {
     "category": "Ashi waza",
@@ -120,21 +158,45 @@
     "kanji": "送足払",
     "youtube": "https://www.youtube.com/watch?v=nw1ZdRjrdRI",
     "description": "Balayage des deux pieds : pendant un déplacement latéral, tori chasse un pied d'uke contre l'autre et les balaie ensemble.",
-    "technical_note": "Romanisation courante aussi rencontrée : Okuri-ashi-harai."
+    "technical_note": "Romanisation courante aussi rencontrée : Okuri-ashi-harai.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=vLY_vhlLh0I",
+        "with": [
+          "De-ashi-harai"
+        ]
+      }
+    ]
   },
   {
     "category": "Ashi waza",
     "name": "Sasae-tsurikomi-ashi",
     "kanji": "支釣込足",
     "youtube": "https://www.youtube.com/watch?v=699i--pvYmE",
-    "description": "Blocage du pied en levant-tirant : tori bloque la jambe d'appui d'uke avec la plante du pied, juste au-dessus de la cheville, et le fait tourner par-dessus."
+    "description": "Blocage du pied en levant-tirant : tori bloque la jambe d'appui d'uke avec la plante du pied, juste au-dessus de la cheville, et le fait tourner par-dessus.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=d2vcFAJu_98",
+        "with": [
+          "Hiza-guruma"
+        ]
+      }
+    ]
   },
   {
     "category": "Ashi waza",
     "name": "Hiza-guruma",
     "kanji": "膝車",
     "youtube": "https://www.youtube.com/watch?v=JPJx9-oAVns",
-    "description": "Roue autour du genou : tori bloque le genou d'uke avec la plante du pied et le fait tourner autour de ce point."
+    "description": "Roue autour du genou : tori bloque le genou d'uke avec la plante du pied et le fait tourner autour de ce point.",
+    "comparisons": [
+      {
+        "youtube": "https://www.youtube.com/watch?v=d2vcFAJu_98",
+        "with": [
+          "Sasae-tsurikomi-ashi"
+        ]
+      }
+    ]
   },
   {
     "category": "Ashi waza",
