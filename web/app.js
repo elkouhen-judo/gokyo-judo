@@ -6,7 +6,6 @@ import {
   categoriesOf,
   currentPhoto,
   drawByCategory,
-  familyComparisons,
   filterTechniques,
   formatName,
   imagePath,
@@ -15,7 +14,7 @@ import {
   stepTechnique,
   techniquesOf,
 } from "./logic.js";
-import { beltHtml, beltStyle, comparisonHtml, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml, techComparisonsHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -195,6 +194,12 @@ document.addEventListener("click", (event) => {
   if (back) closePlayer(back.closest(".player"));
 });
 
+// Closing a technique card in the Référentiel stops a comparison playing inside it.
+document.addEventListener("change", (event) => {
+  if (!event.target.matches(".zoom-toggle") || event.target.checked) return;
+  event.target.closest(".tech-row")?.querySelectorAll(".player.is-playing").forEach(restorePoster);
+});
+
 for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
   document.addEventListener(name, () => {
     if (!fullscreenElement()) document.querySelectorAll(".player.is-playing").forEach(restorePoster);
@@ -368,18 +373,11 @@ function techRowHtml(category, item) {
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
     <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
+    ${techComparisonsHtml(item)}
     <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
     </a>
   </div>`;
-}
-
-function comparisonsHtml(items) {
-  const comparisons = familyComparisons(items);
-  if (!comparisons.length) return "";
-  return `<section class="compares"><h3 class="compares-title">Comparaisons</h3>
-    <p class="compares-lede">Le Kodokan montre ce qui distingue des techniques proches.</p>
-    <div class="compares-list">${comparisons.map(comparisonHtml).join("")}</div></section>`;
 }
 
 function familyHtml(category, items, open) {
@@ -393,7 +391,7 @@ function familyHtml(category, items, open) {
       <span class="count">${items.length}</span>
       ${icon("next", "family-chevron")}
     </summary>
-    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}${comparisonsHtml(items)}</div>
+    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}</div>
   </details>`;
 }
 

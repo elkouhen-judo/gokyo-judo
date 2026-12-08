@@ -74,16 +74,26 @@ export function posterHtml(technique, { withText = true } = {}) {
   </div>`;
 }
 
-// A Kodokan video setting close techniques side by side, played where it stands.
-export function comparisonHtml({ youtube, names }) {
+// A Kodokan video setting close techniques side by side, played where it stands. The thumbnail
+// already names them, so the caption below only says which other techniques this one is set against.
+function comparisonHtml(technique, { youtube, techniques }) {
   const id = extractYoutubeId(youtube);
-  const title = names.map(formatName).join(" et ");
-  return `<div class="compare-card"><div class="player" data-video="${esc(id)}">
+  const others = techniques.filter((name) => name !== technique.name).map(formatName).join(" et ");
+  const title = techniques.map(formatName).join(" et ");
+  return `<div class="compare"><div class="compare-card"><div class="player" data-video="${esc(id)}">
     <button type="button" class="poster" aria-label="${esc(`Lire la comparaison : ${title}`)}"
       style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
-      <span class="poster-play" aria-hidden="true"></span><span class="poster-text"><b class="compare-title">${esc(title)}</b></span>
+      <span class="poster-play" aria-hidden="true"></span>
     </button>
-  </div></div>`;
+  </div></div><p class="compare-caption">Avec ${esc(others)}</p></div>`;
+}
+
+// The comparisons a technique belongs to, shown in its card of the Référentiel.
+export function techComparisonsHtml(technique) {
+  const comparisons = technique.comparisons || [];
+  if (!comparisons.length) return "";
+  return `<div class="tech-compares"><p class="compares-title">${comparisons.length > 1 ? "Comparaisons" : "Comparaison"} du Kodokan</p>
+    ${comparisons.map((c) => comparisonHtml(technique, c)).join("")}</div>`;
 }
 
 export function embedUrl(id, origin) {
