@@ -4,14 +4,7 @@
     "name": "Uki-goshi",
     "kanji": "浮腰",
     "youtube": "https://www.youtube.com/watch?v=bPKwtB4lyOQ",
-    "description": "Hanche flottante : tori enlace la taille d'uke et le fait pivoter autour de sa hanche, sans le soulever."
-  },
-  {
-    "category": "Koshi waza",
-    "name": "Koshi-guruma",
-    "kanji": "腰車",
-    "youtube": "https://www.youtube.com/watch?v=SU7Id6uVJ44",
-    "description": "Roue de hanche : tori entoure le cou d'uke, place sa hanche au-delà de celle d'uke et le fait rouler par-dessus."
+    "description": "Hanche flottante : tori entre peu la hanche, enlace la taille d'uke et le fait tourner autour de sa hanche, sans se pencher ni le soulever."
   },
   {
     "category": "Koshi waza",
@@ -22,10 +15,10 @@
   },
   {
     "category": "Koshi waza",
-    "name": "Tsurikomi-goshi",
-    "kanji": "釣込腰",
-    "youtube": "https://www.youtube.com/watch?v=McfzA0yRVt4",
-    "description": "Hanche avec levée-traction : la main au revers soulève, la main à la manche tire, tori passe ses hanches sous celles d'uke."
+    "name": "Koshi-guruma",
+    "kanji": "腰車",
+    "youtube": "https://www.youtube.com/watch?v=SU7Id6uVJ44",
+    "description": "Roue de hanche : tori entoure le cou d'uke, place sa hanche au-delà de celle d'uke et le fait rouler par-dessus."
   },
   {
     "category": "Koshi waza",
@@ -37,17 +30,17 @@
   },
   {
     "category": "Koshi waza",
+    "name": "Tsurikomi-goshi",
+    "kanji": "釣込腰",
+    "youtube": "https://www.youtube.com/watch?v=McfzA0yRVt4",
+    "description": "Hanche avec levée-traction : tori tire au revers et à la manche, descend ses hanches sous celles d'uke puis se relève pour le projeter."
+  },
+  {
+    "category": "Koshi waza",
     "name": "Harai-goshi",
     "kanji": "払腰",
     "youtube": "https://www.youtube.com/watch?v=qTo8HlAAkOo",
-    "description": "Hanche balayée : tori charge uke sur sa hanche et balaie l'avant de sa cuisse avec la jambe tendue."
-  },
-  {
-    "category": "Te waza",
-    "name": "Uki-otoshi",
-    "kanji": "浮落",
-    "youtube": "https://www.youtube.com/watch?v=6H5tmncOY4Q",
-    "description": "Chute flottante : par la seule action des bras, souvent un genou au sol, tori fait basculer uke vers l'avant, sans contact des jambes."
+    "description": "Hanche balayée : tori colle uke contre sa hanche et balaie sa cuisse avec l'arrière de sa propre cuisse, jambe tendue."
   },
   {
     "category": "Te waza",
@@ -58,10 +51,10 @@
   },
   {
     "category": "Te waza",
-    "name": "Tai-otoshi",
-    "kanji": "体落",
-    "youtube": "https://www.youtube.com/watch?v=4x6S3Q-Ktv8",
-    "description": "Renversement du corps : tori barre le tibia d'uke avec sa jambe tendue et le fait basculer par la traction des bras, sans le charger."
+    "name": "Morote-seoi-nage",
+    "kanji": "諸手背負投",
+    "youtube": "https://www.youtube.com/watch?v=zIq0xI0ogxk",
+    "description": "Projection d'épaule à deux mains : tori garde manche et revers, glisse le coude sous l'aisselle d'uke et le charge sur son dos."
   },
   {
     "category": "Te waza",
@@ -73,10 +66,17 @@
   },
   {
     "category": "Te waza",
-    "name": "Morote-seoi-nage",
-    "kanji": "諸手背負投",
-    "youtube": "https://www.youtube.com/watch?v=zIq0xI0ogxk",
-    "description": "Projection d'épaule à deux mains : tori garde manche et revers, glisse le coude sous l'aisselle d'uke et le charge sur son dos."
+    "name": "Tai-otoshi",
+    "kanji": "体落",
+    "youtube": "https://www.youtube.com/watch?v=4x6S3Q-Ktv8",
+    "description": "Renversement du corps : tori place sa jambe tendue devant celle d'uke et le fait basculer par-dessus par la traction des bras, sans le charger."
+  },
+  {
+    "category": "Te waza",
+    "name": "Uki-otoshi",
+    "kanji": "浮落",
+    "youtube": "https://www.youtube.com/watch?v=6H5tmncOY4Q",
+    "description": "Chute flottante : par la seule action des bras, souvent un genou au sol, tori fait basculer uke vers l'avant, sans contact des jambes."
   },
   {
     "category": "Ashi waza",
@@ -90,21 +90,7 @@
     "name": "Ko-soto-gari",
     "kanji": "小外刈",
     "youtube": "https://www.youtube.com/watch?v=jeQ541ScLB4",
-    "description": "Petit fauchage extérieur : tori fauche le talon d'uke par l'extérieur, dans le sens de ses orteils."
-  },
-  {
-    "category": "Ashi waza",
-    "name": "Ko-uchi-gari",
-    "kanji": "小内刈",
-    "youtube": "https://www.youtube.com/watch?v=3Jb3tZvr9Ng",
-    "description": "Petit fauchage intérieur : tori fauche le talon d'uke par l'intérieur, dans le sens de ses orteils."
-  },
-  {
-    "category": "Ashi waza",
-    "name": "Sasae-tsurikomi-ashi",
-    "kanji": "支釣込足",
-    "youtube": "https://www.youtube.com/watch?v=699i--pvYmE",
-    "description": "Blocage du pied en levant-tirant : tori bloque le devant de la cheville d'uke avec la plante du pied et le fait tourner par la traction des bras."
+    "description": "Petit fauchage extérieur : tori déséquilibre uke vers l'arrière et balaie sa cheville par l'arrière avec la plante du pied."
   },
   {
     "category": "Ashi waza",
@@ -115,10 +101,18 @@
   },
   {
     "category": "Ashi waza",
-    "name": "Uchi-mata",
-    "kanji": "内股",
-    "youtube": "https://www.youtube.com/watch?v=iUpSu5J-bgw",
-    "description": "Fauchage à l'intérieur de la cuisse : tori pivote et fauche l'intérieur de la cuisse d'uke en levant la jambe."
+    "name": "Ko-uchi-gari",
+    "kanji": "小内刈",
+    "youtube": "https://www.youtube.com/watch?v=3Jb3tZvr9Ng",
+    "description": "Petit fauchage intérieur : tori déséquilibre uke vers l'arrière et balaie sa cheville par l'intérieur avec la plante du pied."
+  },
+  {
+    "category": "Ashi waza",
+    "name": "De-ashi-harai",
+    "kanji": "出足払",
+    "youtube": "https://www.youtube.com/watch?v=4BUUvqxi_Kk",
+    "description": "Balayage du pied avancé : tori balaie le pied qu'uke déplace, à l'instant où il va y mettre son poids.",
+    "technical_note": "Romanisation courante aussi rencontrée : De-ashi-barai."
   },
   {
     "category": "Ashi waza",
@@ -130,6 +124,13 @@
   },
   {
     "category": "Ashi waza",
+    "name": "Sasae-tsurikomi-ashi",
+    "kanji": "支釣込足",
+    "youtube": "https://www.youtube.com/watch?v=699i--pvYmE",
+    "description": "Blocage du pied en levant-tirant : tori bloque la jambe d'appui d'uke avec la plante du pied, juste au-dessus de la cheville, et le fait tourner par-dessus."
+  },
+  {
+    "category": "Ashi waza",
     "name": "Hiza-guruma",
     "kanji": "膝車",
     "youtube": "https://www.youtube.com/watch?v=JPJx9-oAVns",
@@ -137,11 +138,10 @@
   },
   {
     "category": "Ashi waza",
-    "name": "De-ashi-harai",
-    "kanji": "出足払",
-    "youtube": "https://www.youtube.com/watch?v=4BUUvqxi_Kk",
-    "description": "Balayage du pied avancé : tori balaie le pied d'uke qui avance, juste avant qu'il n'y mette son poids.",
-    "technical_note": "Romanisation courante aussi rencontrée : De-ashi-barai."
+    "name": "Uchi-mata",
+    "kanji": "内股",
+    "youtube": "https://www.youtube.com/watch?v=iUpSu5J-bgw",
+    "description": "Fauchage à l'intérieur de la cuisse : tori pivote et fauche l'intérieur de la cuisse d'uke en levant la jambe."
   },
   {
     "category": "Sutemi waza",
@@ -155,7 +155,7 @@
     "name": "Sumi-gaeshi",
     "kanji": "隅返",
     "youtube": "https://www.youtube.com/watch?v=5VhduA5xkbA",
-    "description": "Renversement dans l'angle : tori tombe sur le dos, cou-de-pied à l'intérieur de la cuisse d'uke, et le soulève par-dessus lui."
+    "description": "Renversement dans l'angle : tori tombe sur le dos, cou-de-pied derrière le genou d'uke, et le soulève par-dessus sa tête."
   },
   {
     "category": "Osaekomi",
@@ -163,6 +163,13 @@
     "kanji": "本袈裟固",
     "youtube": "https://www.youtube.com/watch?v=NDaQuJOFBYk",
     "description": "Immobilisation en écharpe : assis contre le flanc d'uke, tori serre son bras sous l'aisselle et lui entoure le cou."
+  },
+  {
+    "category": "Osaekomi",
+    "name": "Ushiro-gesa-gatame",
+    "kanji": "後袈裟固",
+    "youtube": "https://www.youtube.com/watch?v=SBapox2M2dE",
+    "description": "Écharpe inversée : assis contre l'épaule d'uke, tourné vers ses jambes, tori contrôle son bras et son buste."
   },
   {
     "category": "Osaekomi",
@@ -183,21 +190,7 @@
     "name": "Tate-shiho-gatame",
     "kanji": "縦四方固",
     "youtube": "https://www.youtube.com/watch?v=55-rFmBx53g",
-    "description": "Immobilisation à cheval : tori chevauche uke dans son axe et contrôle sa tête et un bras."
-  },
-  {
-    "category": "Osaekomi",
-    "name": "Ushiro-gesa-gatame",
-    "kanji": "後袈裟固",
-    "youtube": "https://www.youtube.com/watch?v=SBapox2M2dE",
-    "description": "Écharpe inversée : assis contre l'épaule d'uke, tourné vers ses jambes, tori contrôle son bras et son buste."
-  },
-  {
-    "category": "Shime waza",
-    "name": "Gyaku-juji-jime",
-    "kanji": "逆十字絞",
-    "youtube": "https://www.youtube.com/watch?v=t3tQriIPdlI",
-    "description": "Étranglement croisé inversé : mains croisées dans le col, doigts à l'intérieur, pouces à l'extérieur."
+    "description": "Immobilisation à cheval : assis sur le buste d'uke, tori se penche et plaque son haut du corps avec sa poitrine."
   },
   {
     "category": "Shime waza",
@@ -208,6 +201,13 @@
   },
   {
     "category": "Shime waza",
+    "name": "Gyaku-juji-jime",
+    "kanji": "逆十字絞",
+    "youtube": "https://www.youtube.com/watch?v=t3tQriIPdlI",
+    "description": "Étranglement croisé inversé : mains croisées dans le col, doigts à l'intérieur, pouces à l'extérieur."
+  },
+  {
+    "category": "Shime waza",
     "name": "Kata-juji-jime",
     "kanji": "片十字絞",
     "youtube": "https://www.youtube.com/watch?v=3VZVUAmiMD8",
@@ -215,24 +215,17 @@
   },
   {
     "category": "Shime waza",
+    "name": "Okuri-eri-jime",
+    "kanji": "送襟絞",
+    "youtube": "https://www.youtube.com/watch?v=EiqyoVcIAi8",
+    "description": "Étranglement par glissement du col : depuis le dos, une main entoure le cou et saisit le revers ; l'autre, passée sous l'aisselle, tire l'autre revers."
+  },
+  {
+    "category": "Shime waza",
     "name": "Hadaka-jime",
     "kanji": "裸絞",
     "youtube": "https://www.youtube.com/watch?v=9f0n8jez7iA",
     "description": "Étranglement à mains nues : depuis le dos, tori serre l'avant-bras contre la gorge d'uke, sans saisir le judogi."
-  },
-  {
-    "category": "Shime waza",
-    "name": "Okuri-eri-jime",
-    "kanji": "送襟絞",
-    "youtube": "https://www.youtube.com/watch?v=EiqyoVcIAi8",
-    "description": "Étranglement par glissement du col : depuis le dos, une main tire le revers, l'autre passe sous l'aisselle et tire l'autre revers."
-  },
-  {
-    "category": "Kansetsu waza",
-    "name": "Ude-garami",
-    "kanji": "腕緘",
-    "youtube": "https://www.youtube.com/watch?v=AIlTvZb4RlE",
-    "description": "Clef de bras en torsion : tori plie le bras d'uke et le tord avec une prise en « 4 » sur le poignet."
   },
   {
     "category": "Kansetsu waza",
@@ -247,5 +240,12 @@
     "kanji": "腕挫腕固",
     "youtube": "https://www.youtube.com/watch?v=SBf0aTma1VI",
     "description": "Clef de bras tendu : poignet d'uke bloqué sur l'épaule de tori, celui-ci presse le coude avec les deux mains."
+  },
+  {
+    "category": "Kansetsu waza",
+    "name": "Ude-garami",
+    "kanji": "腕緘",
+    "youtube": "https://www.youtube.com/watch?v=AIlTvZb4RlE",
+    "description": "Clef de bras en torsion : tori plie le bras d'uke et le tord avec une prise en « 4 » sur le poignet."
   }
 ]
