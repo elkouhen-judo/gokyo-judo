@@ -30,9 +30,11 @@ test("search ignores case, accents and dashes", () => {
   assert.equal(filterTechniques(TECHNIQUES, "zzz").length, 0);
 });
 
-test("techniques of a category are alphabetical", () => {
+test("similar techniques sit next to each other", () => {
   const list = techniquesOf(TECHNIQUES, "Ashi waza").map((t) => t.name);
-  assert.deepEqual(list, [...list].sort((a, b) => a.replaceAll("-", " ").localeCompare(b.replaceAll("-", " "))));
+  assert.deepEqual(list.slice(0, 4), ["O-soto-gari", "Ko-soto-gari", "O-uchi-gari", "Ko-uchi-gari"]);
+  const shime = techniquesOf(TECHNIQUES, "Shime waza").map((t) => t.name);
+  assert.deepEqual(shime.slice(0, 3), ["Nami-juji-jime", "Gyaku-juji-jime", "Kata-juji-jime"]);
 });
 
 test("exam draw covers every family without duplicates", () => {

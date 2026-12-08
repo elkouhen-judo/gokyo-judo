@@ -35,10 +35,9 @@ export function categoriesOf(techniques) {
   return [...new Set(techniques.map((t) => t.category))];
 }
 
+// Keeps the order of techniques.json, where similar techniques sit next to each other.
 export function techniquesOf(techniques, category) {
-  return techniques
-    .filter((t) => t.category === category)
-    .sort((a, b) => formatName(a.name).localeCompare(formatName(b.name)));
+  return techniques.filter((t) => t.category === category);
 }
 
 export function normalizeSearchText(value) {
