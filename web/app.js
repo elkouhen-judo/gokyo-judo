@@ -6,6 +6,7 @@ import {
   categoriesOf,
   currentPhoto,
   drawByCategory,
+  extractYoutubeId,
   filterTechniques,
   formatName,
   imagePath,
@@ -147,7 +148,7 @@ function closePlayer(player) {
   }
 }
 
-function play(player) {
+function play(player, video = player.dataset.video) {
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
   if (!navigator.onLine) {
@@ -155,7 +156,7 @@ function play(player) {
       <button type="button" class="player-back">${icon("back")}Retour</button>`;
     return;
   }
-  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(player.dataset.video, location.origin))}" title="Vidéo YouTube"
+  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(video, location.origin))}" title="Vidéo YouTube"
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
     <button type="button" class="player-back">${icon("back")}Retour</button>`;
   const frame = player.querySelector("iframe");
@@ -190,14 +191,10 @@ function play(player) {
 document.addEventListener("click", (event) => {
   const poster = event.target.closest(".poster");
   if (poster) return play(poster.closest(".player"));
+  const compare = event.target.closest(".compare");
+  if (compare) return play(compare.closest(".player"), compare.dataset.video);
   const back = event.target.closest(".player-back");
   if (back) closePlayer(back.closest(".player"));
-});
-
-// Closing a technique card in the Référentiel stops a comparison playing inside it.
-document.addEventListener("change", (event) => {
-  if (!event.target.matches(".zoom-toggle") || event.target.checked) return;
-  event.target.closest(".tech-row")?.querySelectorAll(".player.is-playing").forEach(restorePoster);
 });
 
 for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
@@ -309,7 +306,7 @@ function renderHome() {
     <div class="home">
       <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} en ${esc(category)}</h1>
       <div class="stage" style="${beltStyle(category)}">
-        ${posterHtml(technique)}
+        ${posterHtml(technique, { comparisons: true })}
         <header class="stage-top">
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
@@ -335,6 +332,17 @@ function renderHome() {
         </form>
       </dialog>
     </div>`;
+
+  // A comparison chosen in the Référentiel: play it right away, then drop it from the URL
+  // so that going back or reloading shows the photo again.
+  const params = new URLSearchParams(location.search);
+  const video = params.get("video");
+  if (video) {
+    params.delete("video");
+    history.replaceState(null, "", `${location.pathname}?${params}`);
+    const ids = (technique.comparisons || []).map((c) => extractYoutubeId(c.youtube));
+    if (ids.includes(video)) play(app.querySelector(".stage .player"), video);
+  }
 
   const menu = document.getElementById("menu");
   document.getElementById("menu-open").addEventListener("click", () => {
@@ -373,7 +381,7 @@ function techRowHtml(category, item) {
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
     <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
-    ${techComparisonsHtml(item)}
+    ${techComparisonsHtml(item, selectionUrl(category, item.name))}
     <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
     </a>

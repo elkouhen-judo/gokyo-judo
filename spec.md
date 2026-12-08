@@ -35,7 +35,8 @@ Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `asse
 - Le Référentiel filtre en direct par nom ou famille, sans distinction de casse, d’accent ou de tiret, et explique quoi faire quand rien ne correspond.
 - Le Défi tire 6 techniques debout et 4 au sol, sans doublon, avec au moins une technique de chaque famille. Chaque technique tirée peut déplier sa photo. Le tirage reste affiché jusqu’au suivant.
 - Le quiz photo passe toutes les techniques dans un ordre aléatoire. Après la réponse, il montre le nom, le kanji, la famille, la description et la vidéo, puis note « Je savais » ou « À revoir ». Le bilan liste les techniques à revoir.
-- Dans le Référentiel, la carte dépliée d’une technique montre, sous sa description, les vidéos de comparaison où elle figure. Elles se lisent sur place ; refermer la carte arrête la vidéo.
+- Sur la page Techniques, un bouton « Comparer avec … » par vidéo de comparaison, sous la description, lance la vidéo dans le même lecteur.
+- Dans le Référentiel, la carte dépliée d’une technique liste ses comparaisons. Chacune ouvre la page Techniques avec le paramètre `video`, qui lance la comparaison puis disparaît de l’URL.
 - Le lecteur accepte les formats YouTube `watch`, `youtu.be` et `shorts`. Au toucher, il passe en plein écran et en paysage quand le navigateur le permet, sinon il joue sur place. Un bouton « Retour » et la fin de la vidéo ramènent à la photo sans perdre l’état de la page.
 - Chaque page propose un bouton de thème clair ou sombre. Le thème suit la préférence système tant que rien n’est choisi.
 
