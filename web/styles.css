@@ -286,15 +286,14 @@ h1, h2, h3, p { margin: 0; }
 .tech-link { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); font-weight: 600; text-decoration: none; }
 .tech-kanji { color: var(--color-text-muted); font-size: var(--step-0); }
 
-/* Comparison videos close a family, after its techniques. */
-.compares { padding: var(--space-4) 0 var(--space-3); }
-.compares-title { font-size: var(--step-0); font-weight: 750; }
-.compares-lede { margin: var(--space-1) 0 var(--space-3); color: var(--color-text-muted); font-size: var(--step--1); }
-.compares-list { display: grid; gap: var(--space-3); }
+/* A technique's comparison videos, under its description once the card is open. */
+.tech-compares { order: 4; display: none; flex: 0 0 100%; gap: var(--space-4); padding: 0 0 var(--space-4); }
+.zoom-toggle:checked ~ .tech-compares { display: grid; }
+.compares-title { margin: 0; font-size: var(--step-0); font-weight: 750; }
 .compare-card { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-m); }
-.compare-card .poster-play { top: 45%; width: 3.25rem; height: 3.25rem; }
-.compare-card .poster-text { left: var(--space-4); right: var(--space-4); bottom: var(--space-3); }
-.compare-title { display: block; font-size: var(--step-1); font-weight: 800; font-stretch: 88%; line-height: var(--leading-tight); }
+.compare-card .poster-play { top: 50%; width: 3.25rem; height: 3.25rem; }
+.compare-card .poster::after { display: none; } /* no scrim: nothing is written over the thumbnail */
+.compare-caption { margin: var(--space-2) 0 0; font-weight: 650; }
 
 .exam { margin-top: var(--space-7); }
 .exam ul { margin: 0 0 var(--space-4); padding-left: var(--space-5); }

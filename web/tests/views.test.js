@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparisonHtml, descriptionHtml, embedUrl, esc, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "../views.js";
+import { descriptionHtml, techComparisonsHtml, embedUrl, esc, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -22,12 +22,20 @@ test("poster shows name and escaped description over the photo", () => {
   assert.doesNotMatch(posterHtml(HARAI, { withText: false }), /poster-text/);
 });
 
-test("comparison card plays the Kodokan video and names every technique", () => {
-  const html = comparisonHtml({ youtube: "https://www.youtube.com/watch?v=cmp4567890a", names: ["Uki-goshi", "<i>O-goshi</i>"] });
-  assert.match(html, /class="player" data-video="cmp4567890a"/);
-  assert.match(html, /i\.ytimg\.com\/vi\/cmp4567890a\/hqdefault\.jpg/);
-  assert.match(html, /Uki goshi et &lt;i&gt;O goshi&lt;\/i&gt;/);
-  assert.match(html, /aria-label="Lire la comparaison : Uki goshi et/);
+test("a technique card lists each comparison, captioned with the other techniques", () => {
+  const deashi = { name: "De-ashi-harai", comparisons: [
+    { youtube: "https://www.youtube.com/watch?v=ZnnHko8sIQ4", techniques: ["De-ashi-harai", "Ko-soto-gari"] },
+    { youtube: "https://www.youtube.com/watch?v=vLY_vhlLh0I", techniques: ["De-ashi-harai", "<i>Okuri</i>"] },
+  ] };
+  const html = techComparisonsHtml(deashi);
+  assert.equal(html.match(/class="compare-card"/g).length, 2);
+  assert.match(html, /class="player" data-video="ZnnHko8sIQ4"/);
+  assert.match(html, /i\.ytimg\.com\/vi\/vLY_vhlLh0I\/hqdefault\.jpg/);
+  assert.match(html, /<p class="compare-caption">Avec Ko soto gari<\/p>/);
+  assert.match(html, /Avec &lt;i&gt;Okuri&lt;\/i&gt;/);
+  assert.match(html, /aria-label="Lire la comparaison : De ashi harai et Ko soto gari"/);
+  assert.doesNotMatch(html, /poster-text/, "nothing written over the Kodokan thumbnail");
+  assert.equal(techComparisonsHtml({ name: "Uchi-mata" }), "");
 });
 
 test("poster escapes hostile names", () => {
