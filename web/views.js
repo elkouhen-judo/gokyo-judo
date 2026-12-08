@@ -60,7 +60,16 @@ export function descriptionHtml(text = "") {
   return (lead ? `<b class="desc-lead">${esc(lead)}</b>` : "") + `<span class="desc-body">${esc(sentence)}</span>`;
 }
 
-export function posterHtml(technique, { withText = true } = {}) {
+// Kodokan videos that set this technique beside close ones: played in the same player.
+function comparisonsHtml(technique) {
+  const buttons = (technique.comparisons || []).map((c) => {
+    const others = c.with.map(formatName).join(" et ");
+    return `<button type="button" class="compare" data-video="${esc(extractYoutubeId(c.youtube))}"><span class="compare-play" aria-hidden="true"></span>Comparer avec ${esc(others)}</button>`;
+  }).join("");
+  return buttons ? `<div class="compare-list">${buttons}</div>` : "";
+}
+
+export function posterHtml(technique, { withText = true, comparisons = false } = {}) {
   const id = extractYoutubeId(technique.youtube);
   const name = formatName(technique.name);
   const text = withText
@@ -70,7 +79,7 @@ export function posterHtml(technique, { withText = true } = {}) {
     <button type="button" class="poster" aria-label="${esc(`Lire la vidéo : ${name}`)}"
       style="background-image:url('${esc(imagePath(technique.name))}'), url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
       <span class="poster-play" aria-hidden="true"></span>${text}
-    </button>
+    </button>${comparisons ? comparisonsHtml(technique) : ""}
   </div>`;
 }
 

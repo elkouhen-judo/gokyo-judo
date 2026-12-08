@@ -147,7 +147,7 @@ function closePlayer(player) {
   }
 }
 
-function play(player) {
+function play(player, video = player.dataset.video) {
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
   if (!navigator.onLine) {
@@ -155,7 +155,7 @@ function play(player) {
       <button type="button" class="player-back">${icon("back")}Retour</button>`;
     return;
   }
-  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(player.dataset.video, location.origin))}" title="Vidéo YouTube"
+  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(video, location.origin))}" title="Vidéo YouTube"
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
     <button type="button" class="player-back">${icon("back")}Retour</button>`;
   const frame = player.querySelector("iframe");
@@ -190,6 +190,8 @@ function play(player) {
 document.addEventListener("click", (event) => {
   const poster = event.target.closest(".poster");
   if (poster) return play(poster.closest(".player"));
+  const compare = event.target.closest(".compare");
+  if (compare) return play(compare.closest(".player"), compare.dataset.video);
   const back = event.target.closest(".player-back");
   if (back) closePlayer(back.closest(".player"));
 });
@@ -303,7 +305,7 @@ function renderHome() {
     <div class="home">
       <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} en ${esc(category)}</h1>
       <div class="stage" style="${beltStyle(category)}">
-        ${posterHtml(technique)}
+        ${posterHtml(technique, { comparisons: true })}
         <header class="stage-top">
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
