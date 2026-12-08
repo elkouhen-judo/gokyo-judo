@@ -22,20 +22,29 @@ test("poster shows name and escaped description over the photo", () => {
   assert.doesNotMatch(posterHtml(HARAI, { withText: false }), /poster-text/);
 });
 
-test("a technique card lists each comparison, captioned with the other techniques", () => {
-  const deashi = { name: "De-ashi-harai", comparisons: [
-    { youtube: "https://www.youtube.com/watch?v=ZnnHko8sIQ4", techniques: ["De-ashi-harai", "Ko-soto-gari"] },
-    { youtube: "https://www.youtube.com/watch?v=vLY_vhlLh0I", techniques: ["De-ashi-harai", "<i>Okuri</i>"] },
-  ] };
-  const html = techComparisonsHtml(deashi);
-  assert.equal(html.match(/class="compare-card"/g).length, 2);
-  assert.match(html, /class="player" data-video="ZnnHko8sIQ4"/);
-  assert.match(html, /i\.ytimg\.com\/vi\/vLY_vhlLh0I\/hqdefault\.jpg/);
-  assert.match(html, /<p class="compare-caption">Avec Ko soto gari<\/p>/);
-  assert.match(html, /Avec &lt;i&gt;Okuri&lt;\/i&gt;/);
-  assert.match(html, /aria-label="Lire la comparaison : De ashi harai et Ko soto gari"/);
-  assert.doesNotMatch(html, /poster-text/, "nothing written over the Kodokan thumbnail");
-  assert.equal(techComparisonsHtml({ name: "Uchi-mata" }), "");
+const DEASHI = { name: "De-ashi-harai", youtube: "https://www.youtube.com/watch?v=abc123", description: "x", comparisons: [
+  { youtube: "https://www.youtube.com/watch?v=ZnnHko8sIQ4", techniques: ["De-ashi-harai", "Ko-soto-gari"] },
+  { youtube: "https://www.youtube.com/watch?v=vLY_vhlLh0I", techniques: ["De-ashi-harai", "<i>Okuri</i>"] },
+] };
+
+test("the Techniques poster offers each comparison, outside the poster button", () => {
+  const html = posterHtml(DEASHI, { comparisons: true });
+  assert.match(html, /<button type="button" class="compare" data-video="ZnnHko8sIQ4"/);
+  assert.match(html, /Comparer avec Ko soto gari/);
+  assert.match(html, /Comparer avec &lt;i&gt;Okuri&lt;\/i&gt;/);
+  assert.ok(html.indexOf('class="compare"') > html.indexOf("</button>"), "not nested in the poster");
+  assert.doesNotMatch(posterHtml(DEASHI), /class="compare"/);
+  assert.doesNotMatch(posterHtml({ ...DEASHI, comparisons: undefined }, { comparisons: true }), /compare/);
+});
+
+test("a Référentiel card links each comparison to the Techniques page, which plays it", () => {
+  const html = techComparisonsHtml(DEASHI, "/?category=Ashi+waza&technique=De-ashi-harai");
+  assert.equal(html.match(/<a class="compare-link"/g).length, 2);
+  assert.match(html, /href="\/\?category=Ashi\+waza&amp;technique=De-ashi-harai&amp;video=ZnnHko8sIQ4"/);
+  assert.match(html, /i\.ytimg\.com\/vi\/vLY_vhlLh0I\/mqdefault\.jpg/);
+  assert.match(html, /<b>Ko soto gari<\/b>/);
+  assert.doesNotMatch(html, /class="player"/, "no video plays inside the Référentiel");
+  assert.equal(techComparisonsHtml({ name: "Uchi-mata" }, "/"), "");
 });
 
 test("poster escapes hostile names", () => {
