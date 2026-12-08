@@ -54,6 +54,17 @@ export function filterTechniques(techniques, query) {
   return techniques.filter((t) => normalizeSearchText(`${t.name} ${t.category}`).includes(q));
 }
 
+// Each comparison video of these techniques once, with all the techniques it sets side by side.
+export function familyComparisons(techniques) {
+  const byVideo = new Map();
+  for (const t of techniques) {
+    for (const c of t.comparisons || []) {
+      if (!byVideo.has(c.youtube)) byVideo.set(c.youtube, { youtube: c.youtube, names: c.techniques });
+    }
+  }
+  return [...byVideo.values()];
+}
+
 export function extractYoutubeId(url) {
   let parsed;
   try {

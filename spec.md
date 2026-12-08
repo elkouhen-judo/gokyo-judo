@@ -23,7 +23,7 @@ Chaque entrée de `techniques.json` comporte :
 - `kanji` : écriture japonaise ;
 - `youtube` : URL YouTube ;
 - `description` : résumé pédagogique ;
-- `comparisons` (facultatif) : vidéos du Kodokan qui comparent la technique à des techniques proches de l’UV2, chacune avec `youtube` et `with`, la liste des autres techniques comparées. Une comparaison figure sur la page de chacune des techniques comparées ; les tests le vérifient.
+- `comparisons` (facultatif) : vidéos du Kodokan qui comparent la technique à des techniques proches de l’UV2, chacune avec `youtube` et `techniques`, les techniques comparées dans l’ordre du titre Kodokan. Une comparaison figure sur la page de chacune des techniques comparées ; les tests le vérifient.
 
 Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `assets/techniques/thumbs/<nom>.jpg`. Les tests le vérifient.
 
@@ -35,7 +35,7 @@ Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `asse
 - Le Référentiel filtre en direct par nom ou famille, sans distinction de casse, d’accent ou de tiret, et explique quoi faire quand rien ne correspond.
 - Le Défi tire 6 techniques debout et 4 au sol, sans doublon, avec au moins une technique de chaque famille. Chaque technique tirée peut déplier sa photo. Le tirage reste affiché jusqu’au suivant.
 - Le quiz photo passe toutes les techniques dans un ordre aléatoire. Après la réponse, il montre le nom, le kanji, la famille, la description et la vidéo, puis note « Je savais » ou « À revoir ». Le bilan liste les techniques à revoir.
-- Sous la description, la page Techniques propose un bouton « Comparer avec … » par vidéo de comparaison. Il lance la vidéo dans le même lecteur.
+- Dans le Référentiel, une famille se termine par ses vidéos de comparaison, chacune une seule fois, qui se lisent sur place. Une recherche garde les comparaisons des techniques trouvées.
 - Le lecteur accepte les formats YouTube `watch`, `youtu.be` et `shorts`. Au toucher, il passe en plein écran et en paysage quand le navigateur le permet, sinon il joue sur place. Un bouton « Retour » et la fin de la vidéo ramènent à la photo sans perdre l’état de la page.
 - Chaque page propose un bouton de thème clair ou sombre. Le thème suit la préférence système tant que rien n’est choisi.
 

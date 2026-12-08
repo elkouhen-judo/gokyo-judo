@@ -23,17 +23,16 @@ test("every description starts with the translated name", () => {
   for (const t of TECHNIQUES) assert.match(t.description, /^[^:]+ : \S/, t.name);
 });
 
-test("comparison videos name other techniques and appear on each page they compare", () => {
+test("comparison videos name known techniques and appear on each page they compare", () => {
   for (const t of TECHNIQUES) {
     for (const c of t.comparisons || []) {
       assert.match(c.youtube, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, t.name);
-      assert.ok(c.with.length > 0, t.name);
-      for (const other of c.with) {
-        assert.notEqual(other, t.name, `${t.name} compares with itself`);
-        const partner = BY_NAME.get(other);
-        assert.ok(partner, `${t.name}: unknown technique ${other}`);
-        assert.ok((partner.comparisons || []).some((p) => p.youtube === c.youtube && p.with.includes(t.name)),
-          `${other} lacks the comparison with ${t.name}`);
+      assert.ok(c.techniques.length > 1 && c.techniques.includes(t.name), t.name);
+      for (const name of c.techniques) {
+        const other = BY_NAME.get(name);
+        assert.ok(other, `${t.name}: unknown technique ${name}`);
+        assert.ok((other.comparisons || []).some((p) => p.youtube === c.youtube && p.techniques.join() === c.techniques.join()),
+          `${name} lacks the same comparison as ${t.name}`);
       }
     }
   }
