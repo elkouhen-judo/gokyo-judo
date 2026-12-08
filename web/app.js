@@ -6,6 +6,7 @@ import {
   categoriesOf,
   currentPhoto,
   drawByCategory,
+  familyComparisons,
   filterTechniques,
   formatName,
   imagePath,
@@ -14,7 +15,7 @@ import {
   stepTechnique,
   techniquesOf,
 } from "./logic.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
+import { beltHtml, beltStyle, comparisonHtml, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -147,7 +148,7 @@ function closePlayer(player) {
   }
 }
 
-function play(player, video = player.dataset.video) {
+function play(player) {
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
   if (!navigator.onLine) {
@@ -155,7 +156,7 @@ function play(player, video = player.dataset.video) {
       <button type="button" class="player-back">${icon("back")}Retour</button>`;
     return;
   }
-  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(video, location.origin))}" title="Vidéo YouTube"
+  player.innerHTML = `<iframe class="player-frame" src="${esc(embedUrl(player.dataset.video, location.origin))}" title="Vidéo YouTube"
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
     <button type="button" class="player-back">${icon("back")}Retour</button>`;
   const frame = player.querySelector("iframe");
@@ -190,8 +191,6 @@ function play(player, video = player.dataset.video) {
 document.addEventListener("click", (event) => {
   const poster = event.target.closest(".poster");
   if (poster) return play(poster.closest(".player"));
-  const compare = event.target.closest(".compare");
-  if (compare) return play(compare.closest(".player"), compare.dataset.video);
   const back = event.target.closest(".player-back");
   if (back) closePlayer(back.closest(".player"));
 });
@@ -305,7 +304,7 @@ function renderHome() {
     <div class="home">
       <h1 class="sr-only">${esc(formatName(technique.name))}, technique ${index + 1} sur ${total} en ${esc(category)}</h1>
       <div class="stage" style="${beltStyle(category)}">
-        ${posterHtml(technique, { comparisons: true })}
+        ${posterHtml(technique)}
         <header class="stage-top">
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
@@ -375,6 +374,14 @@ function techRowHtml(category, item) {
   </div>`;
 }
 
+function comparisonsHtml(items) {
+  const comparisons = familyComparisons(items);
+  if (!comparisons.length) return "";
+  return `<section class="compares"><h3 class="compares-title">Comparaisons</h3>
+    <p class="compares-lede">Le Kodokan montre ce qui distingue des techniques proches.</p>
+    <div class="compares-list">${comparisons.map(comparisonHtml).join("")}</div></section>`;
+}
+
 function familyHtml(category, items, open) {
   return `<details class="family" data-category="${esc(category)}" style="${beltStyle(category)}"${open ? " open" : ""}>
     <summary>
@@ -386,7 +393,7 @@ function familyHtml(category, items, open) {
       <span class="count">${items.length}</span>
       ${icon("next", "family-chevron")}
     </summary>
-    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}</div>
+    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}${comparisonsHtml(items)}</div>
   </details>`;
 }
 

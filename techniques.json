@@ -8,7 +8,8 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=yRyLMRW14Ug",
-        "with": [
+        "techniques": [
+          "Uki-goshi",
           "O-goshi"
         ]
       }
@@ -23,8 +24,9 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=yRyLMRW14Ug",
-        "with": [
-          "Uki-goshi"
+        "techniques": [
+          "Uki-goshi",
+          "O-goshi"
         ]
       }
     ]
@@ -110,8 +112,9 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=ZnnHko8sIQ4",
-        "with": [
-          "De-ashi-harai"
+        "techniques": [
+          "De-ashi-harai",
+          "Ko-soto-gari"
         ]
       }
     ]
@@ -140,13 +143,15 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=ZnnHko8sIQ4",
-        "with": [
+        "techniques": [
+          "De-ashi-harai",
           "Ko-soto-gari"
         ]
       },
       {
         "youtube": "https://www.youtube.com/watch?v=vLY_vhlLh0I",
-        "with": [
+        "techniques": [
+          "De-ashi-harai",
           "Okuri-ashi-barai"
         ]
       }
@@ -162,8 +167,9 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=vLY_vhlLh0I",
-        "with": [
-          "De-ashi-harai"
+        "techniques": [
+          "De-ashi-harai",
+          "Okuri-ashi-barai"
         ]
       }
     ]
@@ -177,8 +183,9 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=d2vcFAJu_98",
-        "with": [
-          "Hiza-guruma"
+        "techniques": [
+          "Hiza-guruma",
+          "Sasae-tsurikomi-ashi"
         ]
       }
     ]
@@ -192,7 +199,8 @@
     "comparisons": [
       {
         "youtube": "https://www.youtube.com/watch?v=d2vcFAJu_98",
-        "with": [
+        "techniques": [
+          "Hiza-guruma",
           "Sasae-tsurikomi-ashi"
         ]
       }

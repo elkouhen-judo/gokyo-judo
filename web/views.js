@@ -60,16 +60,7 @@ export function descriptionHtml(text = "") {
   return (lead ? `<b class="desc-lead">${esc(lead)}</b>` : "") + `<span class="desc-body">${esc(sentence)}</span>`;
 }
 
-// Kodokan videos that set this technique beside close ones: played in the same player.
-function comparisonsHtml(technique) {
-  const buttons = (technique.comparisons || []).map((c) => {
-    const others = c.with.map(formatName).join(" et ");
-    return `<button type="button" class="compare" data-video="${esc(extractYoutubeId(c.youtube))}"><span class="compare-play" aria-hidden="true"></span>Comparer avec ${esc(others)}</button>`;
-  }).join("");
-  return buttons ? `<div class="compare-list">${buttons}</div>` : "";
-}
-
-export function posterHtml(technique, { withText = true, comparisons = false } = {}) {
+export function posterHtml(technique, { withText = true } = {}) {
   const id = extractYoutubeId(technique.youtube);
   const name = formatName(technique.name);
   const text = withText
@@ -79,8 +70,20 @@ export function posterHtml(technique, { withText = true, comparisons = false } =
     <button type="button" class="poster" aria-label="${esc(`Lire la vidéo : ${name}`)}"
       style="background-image:url('${esc(imagePath(technique.name))}'), url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
       <span class="poster-play" aria-hidden="true"></span>${text}
-    </button>${comparisons ? comparisonsHtml(technique) : ""}
+    </button>
   </div>`;
+}
+
+// A Kodokan video setting close techniques side by side, played where it stands.
+export function comparisonHtml({ youtube, names }) {
+  const id = extractYoutubeId(youtube);
+  const title = names.map(formatName).join(" et ");
+  return `<div class="compare-card"><div class="player" data-video="${esc(id)}">
+    <button type="button" class="poster" aria-label="${esc(`Lire la comparaison : ${title}`)}"
+      style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
+      <span class="poster-play" aria-hidden="true"></span><span class="poster-text"><b class="compare-title">${esc(title)}</b></span>
+    </button>
+  </div></div>`;
 }
 
 export function embedUrl(id, origin) {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import {
   GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
-  extractYoutubeId, filterTechniques, imagePath, newPhotoDeck, revealPhoto, techniquesOf,
+  extractYoutubeId, familyComparisons, filterTechniques, imagePath, newPhotoDeck, revealPhoto, techniquesOf,
 } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
@@ -76,4 +76,19 @@ test("stepTechnique moves through the families as one sequence", async () => {
   assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[1], second[0].name, -1), { category: CATS[0], name: first.at(-1).name });
   assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS.at(-1), last.at(-1).name, 1), { category: CATS[0], name: first[0].name });
   assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, -1), { category: CATS.at(-1), name: last.at(-1).name });
+});
+
+test("a family lists each comparison once, with every technique it shows", () => {
+  const ashi = familyComparisons(techniquesOf(TECHNIQUES, "Ashi waza"));
+  assert.equal(ashi.length, 3);
+  assert.equal(new Set(ashi.map((c) => c.youtube)).size, 3);
+  const deashi = ashi.filter((c) => c.names.includes("De-ashi-harai"));
+  assert.deepEqual(deashi.map((c) => c.names.length), [2, 2]);
+  assert.deepEqual(familyComparisons(techniquesOf(TECHNIQUES, "Koshi waza")).map((c) => c.names), [["Uki-goshi", "O-goshi"]], "Kodokan order");
+  assert.deepEqual(familyComparisons(techniquesOf(TECHNIQUES, "Shime waza")), []);
+});
+
+test("a search keeps comparisons of the techniques it finds", () => {
+  const found = familyComparisons(filterTechniques(TECHNIQUES, "hiza"));
+  assert.deepEqual(found.map((c) => c.names.sort()), [["Hiza-guruma", "Sasae-tsurikomi-ashi"]]);
 });
