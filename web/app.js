@@ -9,26 +9,30 @@ import {
   extractYoutubeId,
   filterTechniques,
   formatName,
+  gradesOf,
   imagePath,
   newPhotoDeck,
+  ofGrade,
+  parseDan,
   revealPhoto,
   stepTechnique,
   techniquesOf,
+  upToGrade,
 } from "./logic.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml, techComparisonsHtml } from "./views.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradeSwitchHtml, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
 const CONTACT_EMAIL = "m-judo.elkouhen@proton.me";
 const THEME_KEY = "gokyo-theme";
+const DAN_KEY = "gokyo-dan";
 
 const app = document.getElementById("app");
 const tabBar = document.querySelector(".tab-bar");
 const TECHNIQUES = await (await fetch("/techniques.json")).json();
 const BY_NAME = new Map(TECHNIQUES.map((t) => [t.name, t]));
 const CATEGORIES = categoriesOf(TECHNIQUES);
-const STANDING = CATEGORIES.filter((c) => !GROUND_CATEGORIES.has(c));
-const GROUND = CATEGORIES.filter((c) => GROUND_CATEGORIES.has(c));
+const GRADE_LIST = gradesOf(TECHNIQUES);
 const MARK_SVG = await (await fetch("/assets/judo_mark.svg")).text();
 
 /* ---------- Session state (survives navigation between tabs) ---------- */
@@ -41,6 +45,36 @@ const store = {
     try { sessionStorage.setItem(`gokyo-${key}`, JSON.stringify(value)); } catch { /* private mode */ }
   },
 };
+
+/* ---------- Grade ---------- */
+
+function saveDan(dan) {
+  try { localStorage.setItem(DAN_KEY, String(dan)); } catch { /* private mode */ }
+}
+
+// The grade the pages show: the URL's, else the grade of the technique an older link names,
+// else the one chosen last time, else the first.
+function currentDan() {
+  const params = new URLSearchParams(location.search);
+  let dan = parseDan(params.get("dan"), GRADE_LIST);
+  if (!dan && routeKey(location.pathname) === "home" && BY_NAME.has(params.get("technique"))) {
+    dan = BY_NAME.get(params.get("technique")).dan;
+  }
+  if (dan) {
+    saveDan(dan);
+    return dan;
+  }
+  let saved = null;
+  try { saved = localStorage.getItem(DAN_KEY); } catch { /* private mode */ }
+  return parseDan(saved, GRADE_LIST) || GRADE_LIST[0];
+}
+
+// What a page shows for a grade: its own line of techniques, and every technique its jury may ask.
+function scope(dan = currentDan()) {
+  const line = ofGrade(TECHNIQUES, dan);
+  const pool = upToGrade(TECHNIQUES, dan);
+  return { dan, line, pool, categories: categoriesOf(line), poolCategories: categoriesOf(pool) };
+}
 
 /* ---------- Theme ---------- */
 
@@ -119,6 +153,17 @@ document.addEventListener("click", (event) => {
 });
 
 window.addEventListener("popstate", render);
+
+// Switching grade starts the pages afresh: a draw or a selection belongs to the grade it was made in.
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".grade-switch [data-dan]");
+  if (!button) return;
+  const dan = Number(button.dataset.dan);
+  saveDan(dan);
+  for (const key of ["selection", "search", "families", "exam-draw", "photo-deck"]) store.set(key, null);
+  const home = routeKey(location.pathname) === "home";
+  navigate(home ? (dan === 1 ? "/" : `/?dan=${dan}`) : location.pathname, { replace: true });
+});
 
 /* ---------- Video player ---------- */
 
@@ -267,18 +312,14 @@ function topbar(left = `<a class="brand" href="/"><span class="brand-mark" aria-
 
 /* ---------- Page: Techniques ---------- */
 
-function selectionUrl(category, name) {
-  return `/?${new URLSearchParams({ category, technique: name })}`;
-}
-
-function currentSelection() {
+function currentSelection({ line, categories }) {
   const params = new URLSearchParams(location.search);
   const saved = store.get("selection");
   let category = params.get("category");
-  if (!CATEGORIES.includes(category)) {
-    category = saved && CATEGORIES.includes(saved.category) ? saved.category : CATEGORIES[0];
+  if (!categories.includes(category)) {
+    category = saved && categories.includes(saved.category) ? saved.category : categories[0];
   }
-  const list = techniquesOf(TECHNIQUES, category);
+  const list = techniquesOf(line, category);
   const names = list.map((t) => t.name);
   let name = params.get("technique");
   if (!names.includes(name)) name = saved && names.includes(saved.name) ? saved.name : names[0];
@@ -287,15 +328,17 @@ function currentSelection() {
 }
 
 function renderHome() {
-  const { category, list, index } = currentSelection();
+  const sc = scope();
+  const { dan, line, categories } = sc;
+  const { category, list, index } = currentSelection(sc);
   const technique = list[index];
   const total = list.length;
-  const prev = stepTechnique(TECHNIQUES, CATEGORIES, category, technique.name, -1);
-  const next = stepTechnique(TECHNIQUES, CATEGORIES, category, technique.name, 1);
-  const prevUrl = esc(selectionUrl(prev.category, prev.name));
-  const nextUrl = esc(selectionUrl(next.category, next.name));
+  const prev = stepTechnique(line, categories, category, technique.name, -1);
+  const next = stepTechnique(line, categories, category, technique.name, 1);
+  const prevUrl = esc(selectionUrl(prev.category, prev.name, dan));
+  const nextUrl = esc(selectionUrl(next.category, next.name, dan));
 
-  const familyOptions = CATEGORIES
+  const familyOptions = categories
     .map((c) => `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)} (${esc(CATEGORY_DESCRIPTIONS[c] || "")})</option>`)
     .join("");
   const techniqueOptions = list
@@ -326,6 +369,7 @@ function renderHome() {
       <dialog class="menu-sheet" id="menu" aria-labelledby="menu-title">
         <form method="dialog">
           <h2 id="menu-title" tabindex="-1" autofocus>Aller à une technique</h2>
+          ${gradeSwitchHtml(GRADE_LIST, dan)}
           <label class="field">Famille<select id="pick-family">${familyOptions}</select></label>
           <label class="field">Technique<select id="pick-technique">${techniqueOptions}</select></label>
           <button class="btn" value="close">Fermer</button>
@@ -353,25 +397,26 @@ function renderHome() {
   menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
   document.getElementById("pick-family").addEventListener("change", (e) => {
     menu.close();
-    navigate(selectionUrl(e.target.value, techniquesOf(TECHNIQUES, e.target.value)[0].name));
+    navigate(selectionUrl(e.target.value, techniquesOf(line, e.target.value)[0].name, dan));
   });
   document.getElementById("pick-technique").addEventListener("change", (e) => {
     menu.close();
-    navigate(selectionUrl(category, e.target.value));
+    navigate(selectionUrl(category, e.target.value, dan));
   });
 }
 
 document.addEventListener("keydown", (event) => {
   if (document.body.dataset.page !== "home" || event.target.closest("input, select, textarea, dialog")) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  const { category, list, index } = currentSelection();
-  const target = stepTechnique(TECHNIQUES, CATEGORIES, category, list[index].name, event.key === "ArrowLeft" ? -1 : 1);
-  navigate(selectionUrl(target.category, target.name));
+  const sc = scope();
+  const { category, list, index } = currentSelection(sc);
+  const target = stepTechnique(sc.line, sc.categories, category, list[index].name, event.key === "ArrowLeft" ? -1 : 1);
+  navigate(selectionUrl(target.category, target.name, sc.dan));
 });
 
 /* ---------- Page: Référentiel ---------- */
 
-function techRowHtml(category, item) {
+function techRowHtml(category, item, dan) {
   const id = `zoom-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
   const name = formatName(item.name);
   return `<div class="tech-row">
@@ -381,14 +426,14 @@ function techRowHtml(category, item) {
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
     <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
-    ${techComparisonsHtml(item, selectionUrl(category, item.name))}
-    <a class="tech-link" href="${esc(selectionUrl(category, item.name))}">
+    ${techComparisonsHtml(item, selectionUrl(category, item.name, dan))}
+    <a class="tech-link" href="${esc(selectionUrl(category, item.name, dan))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
     </a>
   </div>`;
 }
 
-function familyHtml(category, items, open) {
+function familyHtml(category, items, open, dan) {
   return `<details class="family" data-category="${esc(category)}" style="${beltStyle(category)}"${open ? " open" : ""}>
     <summary>
       <span class="belt belt-tall" aria-hidden="true"></span>
@@ -399,38 +444,40 @@ function familyHtml(category, items, open) {
       <span class="count">${items.length}</span>
       ${icon("next", "family-chevron")}
     </summary>
-    <div class="family-body">${items.map((item) => techRowHtml(category, item)).join("")}</div>
+    <div class="family-body">${items.map((item) => techRowHtml(category, item, dan)).join("")}</div>
   </details>`;
 }
 
-function groupHtml(title, categories, techniques, expandAll) {
+function groupHtml(title, categories, techniques, expandAll, dan) {
   if (!categories.length) return "";
   const count = techniques.filter((t) => categories.includes(t.category)).length;
   // Families the user opened stay open when they come back from a technique.
   const opened = store.get("families");
   const isOpen = (c, i) => expandAll || (Array.isArray(opened) ? opened.includes(c) : i === 0);
   const families = categories
-    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), isOpen(c, i)))
+    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), isOpen(c, i), dan))
     .join("");
   return `<section class="group"><h2 class="section-title">${esc(title)}<span class="count">${plural(count, "technique")}</span></h2><div class="families">${families}</div></section>`;
 }
 
-function referentielResultsHtml(query) {
-  const filtered = filterTechniques(TECHNIQUES, query);
+function referentielResultsHtml(query, { line, dan }) {
+  const filtered = filterTechniques(line, query);
   if (!filtered.length) return '<p class="empty">Aucune technique ne porte ce nom. Essaie une partie du nom, par exemple « gari » ou « jime ».</p>';
   const cats = categoriesOf(filtered);
   const expand = Boolean(query.trim());
   return `<p class="hint">${icon("zoom")}Touche une photo pour l’agrandir.</p>`
-    + groupHtml("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand)
-    + groupHtml("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand);
+    + groupHtml("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand, dan)
+    + groupHtml("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand, dan);
 }
 
 function renderReferentiel() {
+  const sc = scope();
   const query = store.get("search") || "";
   app.innerHTML = `
     <div class="page">
       ${topbar()}
       <h1 class="title">Référentiel UV2</h1>
+      ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
       <p class="lede">Les ${TECHNIQUES.length} techniques du programme du 1er dan, rangées par famille.</p>
       <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
       ${installHtml()}
@@ -438,7 +485,7 @@ function renderReferentiel() {
         <span class="sr-only">Rechercher une technique ou une famille</span>
         <input type="search" id="search" placeholder="Rechercher, par exemple o soto gari" autocomplete="off" value="${esc(query)}">
       </label>
-      <div id="results">${referentielResultsHtml(query)}</div>
+      <div id="results">${referentielResultsHtml(query, sc)}</div>
       <section class="exam" aria-labelledby="exam-title">
         <h2 class="section-title" id="exam-title">Le jour de l’UV2</h2>
         <ul>
@@ -464,7 +511,7 @@ function renderReferentiel() {
 
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);
-    document.getElementById("results").innerHTML = referentielResultsHtml(e.target.value);
+    document.getElementById("results").innerHTML = referentielResultsHtml(e.target.value, sc);
   });
 }
 
@@ -478,7 +525,8 @@ function drawItemHtml(index, technique) {
   </details></li>`;
 }
 
-function renderExamMode(container) {
+function renderExamMode(container, sc) {
+  const { pool, poolCategories } = sc;
   const draw = store.get("exam-draw");
   const sections = draw
     ? [["Debout", "standing"], ["Au sol", "ground"]]
@@ -493,19 +541,19 @@ function renderExamMode(container) {
     ${sections}`;
   container.querySelector("#new-draw").addEventListener("click", () => {
     store.set("exam-draw", {
-      standing: drawByCategory(TECHNIQUES, STANDING, 6).map((t) => t.name),
-      ground: drawByCategory(TECHNIQUES, GROUND, 4).map((t) => t.name),
+      standing: drawByCategory(pool, poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)), 6).map((t) => t.name),
+      ground: drawByCategory(pool, poolCategories.filter((c) => GROUND_CATEGORIES.has(c)), 4).map((t) => t.name),
     });
-    renderExamMode(container);
+    renderExamMode(container, sc);
   });
 }
 
-function renderPhotoMode(container) {
+function renderPhotoMode(container, sc) {
   let deck = store.get("photo-deck");
   if (!deck || deck.order.some((n) => !BY_NAME.has(n))) deck = newPhotoDeck(TECHNIQUES);
   const update = (next) => {
     store.set("photo-deck", next);
-    renderPhotoMode(container);
+    renderPhotoMode(container, sc);
   };
   store.set("photo-deck", deck);
   const intro = '<p class="note note-photo">Regarde la photo, dis le nom de la technique à voix haute, puis vérifie.</p>';
@@ -562,10 +610,12 @@ function renderPhotoMode(container) {
 }
 
 function renderDefi() {
+  const sc = scope();
   const mode = store.get("challenge-mode") === "photo" ? "photo" : "exam";
   app.innerHTML = `
     <div class="page">
       ${topbar('<h1 class="title title-bar">Défi UV2</h1>')}
+      ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
       <p class="lede">Entraîne-toi comme le jour de l’examen : tire des techniques ou reconnais-les sur photo.</p>
       <div class="segmented" role="tablist" aria-label="Mode d’entraînement">
         <button type="button" role="tab" data-mode="exam" aria-selected="${mode === "exam"}">Tirage d’examen</button>
@@ -575,7 +625,7 @@ function renderDefi() {
     </div>`;
   paintThemeToggles();
   const container = document.getElementById("mode");
-  (mode === "photo" ? renderPhotoMode : renderExamMode)(container);
+  (mode === "photo" ? renderPhotoMode : renderExamMode)(container, sc);
   app.querySelectorAll(".segmented [data-mode]").forEach((button) =>
     button.addEventListener("click", () => {
       store.set("challenge-mode", button.dataset.mode);

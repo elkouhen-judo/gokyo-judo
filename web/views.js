@@ -1,5 +1,5 @@
 // Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
-import { beltOf, extractYoutubeId, formatName, imagePath } from "./logic.js";
+import { GRADES, beltOf, extractYoutubeId, formatName, imagePath } from "./logic.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -127,4 +127,21 @@ export function routeKey(pathname) {
 
 export function plural(count, word) {
   return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+// The link to a technique on the Techniques page; the grade is written only beyond the 1er dan,
+// so links shared before grades existed keep their meaning.
+export function selectionUrl(category, name, dan = 1) {
+  const params = new URLSearchParams({ category, technique: name });
+  if (dan !== 1) params.set("dan", dan);
+  return `/?${params}`;
+}
+
+// The grade picker; nothing when the data holds a single grade.
+export function gradeSwitchHtml(grades, current) {
+  if (grades.length < 2) return "";
+  const buttons = grades
+    .map((dan) => `<button type="button" data-dan="${dan}" aria-pressed="${dan === current}">${esc(GRADES[dan].label)}</button>`)
+    .join("");
+  return `<div class="segmented grade-switch" role="group" aria-label="Grade">${buttons}</div>`;
 }
