@@ -1,21 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import {
-  GRADES, GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
-  extractYoutubeId, filterTechniques, gradesOf, hasPhoto, imagePath, newPhotoDeck, ofGrade,
-  ofDan, parseDan, revealPhoto, techniquesOf, upToGrade,
+  GRADES, GROUND_CATEGORIES, categoriesOf, drawByCategory,
+  extractYoutubeId, filterTechniques, gradesOf, ofGrade,
+  ofDan, parseDan, techniquesOf, upToGrade,
 } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
 const CATS = categoriesOf(TECHNIQUES);
-
-test("every technique has a photo and thumbnail, unless it says it has none", () => {
-  for (const t of TECHNIQUES.filter(hasPhoto)) {
-    assert.ok(existsSync("." + imagePath(t.name)), t.name);
-    assert.ok(existsSync("." + imagePath(t.name, true)), t.name);
-  }
-});
 
 test("youtube ids from watch, youtu.be and shorts", () => {
   assert.equal(extractYoutubeId("https://www.youtube.com/watch?v=abc123&t=3"), "abc123");
@@ -54,21 +47,6 @@ test("exam draw covers every family without duplicates", () => {
   assert.equal(new Set(two.map((t) => t.category)).size, 2);
 });
 
-test("photo deck flow", () => {
-  let deck = newPhotoDeck(TECHNIQUES);
-  assert.equal(deck.order.length, TECHNIQUES.length);
-  assert.equal(new Set(deck.order).size, TECHNIQUES.length);
-  const first = currentPhoto(deck);
-  deck = revealPhoto(deck);
-  assert.ok(deck.revealed);
-  deck = answerPhoto(deck, true);
-  assert.deepEqual(deck.known, [first]);
-  assert.equal(deck.revealed, false);
-  while (currentPhoto(deck) !== null) deck = answerPhoto(deck, false);
-  assert.equal(deck.review.length, TECHNIQUES.length - 1);
-  assert.equal(answerPhoto(deck, true), deck);
-});
-
 test("stepTechnique moves through the families as one sequence", async () => {
   const { stepTechnique } = await import("../logic.js");
   const first = techniquesOf(TECHNIQUES, CATS[0]);
@@ -84,7 +62,7 @@ test("stepTechnique moves through the families as one sequence", async () => {
 
 const FIX = [
   { name: "A", category: "Koshi waza", dan: 1 }, { name: "B", category: "Te waza", dan: 1 },
-  { name: "C", category: "Koshi waza", dan: 2, photo: false }, { name: "D", category: "Ashi waza", dan: 2 },
+  { name: "C", category: "Koshi waza", dan: 2 }, { name: "D", category: "Ashi waza", dan: 2 },
   { name: "E", category: "Sutemi waza", dan: 2 },
 ];
 
@@ -98,11 +76,6 @@ test("grades present in the data", () => {
 test("parseDan accepts only an available grade", () => {
   assert.equal(parseDan("2", [1, 2]), 2);
   for (const v of ["3", "9", "abc", "", null, "1.5", " 2"]) assert.equal(parseDan(v, [1, 2]), null, String(v));
-});
-
-test("hasPhoto is true unless photo is false", () => {
-  assert.equal(hasPhoto(FIX[0]), true);
-  assert.equal(hasPhoto(FIX[2]), false);
 });
 
 test("a draw smaller than the families takes distinct families", () => {

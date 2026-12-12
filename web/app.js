@@ -2,22 +2,16 @@ import {
   CATEGORY_DESCRIPTIONS,
   GRADES,
   GROUND_CATEGORIES,
-  answerPhoto,
   beltOf,
   categoriesOf,
-  currentPhoto,
   drawByCategory,
   extractYoutubeId,
   filterTechniques,
   formatName,
   gradesOf,
-  hasPhoto,
-  imagePath,
-  newPhotoDeck,
   ofDan,
   ofGrade,
   parseDan,
-  revealPhoto,
   stepTechnique,
   techniquesOf,
   upToGrade,
@@ -164,7 +158,7 @@ document.addEventListener("click", (event) => {
   const dan = Number(button.dataset.dan);
   if (dan === currentDan()) return;
   saveDan(dan);
-  // The draw and the photo deck carry their grade and are dropped wherever the grade changes.
+  // The draw carries its grade and is dropped wherever the grade changes.
   for (const key of ["selection", "search", "families"]) store.set(key, null);
   const home = routeKey(location.pathname) === "home";
   navigate(home ? (dan === 1 ? "/" : `/?dan=${dan}`) : location.pathname, { replace: true });
@@ -202,7 +196,7 @@ function play(player, video = player.dataset.video) {
   player.dataset.poster = player.innerHTML;
   player.classList.add("is-playing");
   if (!navigator.onLine) {
-    player.innerHTML = `<p class="player-offline">La vidéo a besoin d’internet. Les photos, les fiches et le défi marchent hors ligne.</p>
+    player.innerHTML = `<p class="player-offline">La vidéo a besoin d’internet. Les fiches et le défi marchent hors ligne.</p>
       <button type="button" class="player-back">${icon("back")}Retour</button>`;
     return;
   }
@@ -383,7 +377,7 @@ function renderHome() {
     </div>`;
 
   // A comparison chosen in the Référentiel: play it right away, then drop it from the URL
-  // so that going back or reloading shows the photo again.
+  // so that going back or reloading shows the poster again.
   const params = new URLSearchParams(location.search);
   const video = params.get("video");
   if (video) {
@@ -422,24 +416,15 @@ document.addEventListener("keydown", (event) => {
 /* ---------- Page: Référentiel ---------- */
 
 function techRowHtml(category, item, dan) {
-  const id = `zoom-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+  const id = `open-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
   const name = formatName(item.name);
-  if (!hasPhoto(item)) {
-    return `<div class="tech-row">
-    <span class="thumb thumb-seal" aria-hidden="true">${sealHtml(item.kanji, "s")}</span>
-    ${techComparisonsHtml(item, selectionUrl(category, item.name, dan))}
-    <a class="tech-link" href="${esc(selectionUrl(category, item.name, dan))}">
-      <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
-    </a>
-  </div>`;
-  }
   return `<div class="tech-row">
     <input type="checkbox" class="zoom-toggle" id="${id}">
-    <label class="thumb" for="${id}">
-      <img src="${esc(imagePath(item.name, true))}" alt="Agrandir la photo de ${esc(name)}" loading="lazy" width="44" height="44">
+    <label class="thumb thumb-seal" for="${id}" aria-label="${esc(`Description de ${name}`)}">
+      ${sealHtml(item.kanji, "s")}
       <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
     </label>
-    <label class="tech-big" for="${id}"><img src="${esc(imagePath(item.name))}" alt="Photo de ${esc(name)}" loading="lazy"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
+    <label class="tech-big" for="${id}"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
     ${techComparisonsHtml(item, selectionUrl(category, item.name, dan))}
     <a class="tech-link" href="${esc(selectionUrl(category, item.name, dan))}">
       <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
@@ -479,7 +464,7 @@ function referentielResultsHtml(query, { line, dan }) {
   if (!filtered.length) return '<p class="empty">Aucune technique ne porte ce nom. Essaie une partie du nom, par exemple « gari » ou « jime ».</p>';
   const cats = categoriesOf(filtered);
   const expand = Boolean(query.trim());
-  return `<p class="hint">${icon("zoom")}Touche une photo pour l’agrandir.</p>`
+  return `<p class="hint">${icon("zoom")}Touche un kanji pour lire la description.</p>`
     + groupHtml("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand, dan)
     + groupHtml("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand, dan);
 }
@@ -529,13 +514,7 @@ function renderReferentiel() {
 
 function drawItemHtml(index, technique) {
   const label = esc(formatName(technique.name));
-  if (!hasPhoto(technique)) {
-    return `<li class="draw-item" style="${beltStyle(technique.category)}"><div class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span></div></li>`;
-  }
-  return `<li class="draw-item" style="${beltStyle(technique.category)}"><details>
-    <summary class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span></summary>
-    <img class="draw-photo" src="${esc(imagePath(technique.name))}" alt="Photo de ${label}" loading="lazy">
-  </details></li>`;
+  return `<li class="draw-item" style="${beltStyle(technique.category)}"><div class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span></div></li>`;
 }
 
 function renderExamMode(container, sc) {
@@ -563,92 +542,18 @@ function renderExamMode(container, sc) {
   });
 }
 
-function renderPhotoMode(container, sc) {
-  const photos = sc.pool.filter(hasPhoto);
-  const names = new Set(photos.map((t) => t.name));
-  const freshDeck = () => ({ ...newPhotoDeck(photos), dan: sc.dan });
-  let deck = ofDan(store.get("photo-deck"), sc.dan);
-  if (!deck || deck.order.some((n) => !names.has(n))) deck = freshDeck();
-  const update = (next) => {
-    store.set("photo-deck", next);
-    renderPhotoMode(container, sc);
-  };
-  store.set("photo-deck", deck);
-  const intro = '<p class="note note-photo">Regarde la photo, dis le nom de la technique à voix haute, puis vérifie.</p>';
-  const name = currentPhoto(deck);
-  const total = deck.order.length;
-
-  if (name === null) {
-    const review = deck.review.length
-      ? `<ol class="draw-list">${deck.review.map((n, i) => drawItemHtml(i + 1, BY_NAME.get(n))).join("")}</ol>`
-      : '<p class="empty">Rien à revoir : tu as reconnu toutes les photos.</p>';
-    container.innerHTML = `
-      <section aria-labelledby="score-title">
-        <p class="score" id="score-title">${deck.known.length} sur ${total}</p>
-        <p class="lede">photos reconnues sur ce paquet.</p>
-      </section>
-      <section class="draw"><h2 class="section-title">À revoir<span class="count">${deck.review.length}</span></h2>${review}</section>
-      <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-restart">Mélanger et recommencer</button></div>`;
-    container.querySelector("#photo-restart").addEventListener("click", () => update(freshDeck()));
-    return;
-  }
-
-  const technique = BY_NAME.get(name);
-  const counter = `<span class="chip on-media quiz-counter">${deck.position + 1} sur ${total}</span>`;
-  if (!deck.revealed) {
-    container.innerHTML = `${intro}
-      <section class="quiz-stage" aria-label="Photo à reconnaître">
-        <img class="quiz-photo" src="${esc(imagePath(name))}" alt="Photo de la technique à reconnaître">
-        ${counter}
-      </section>
-      <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-reveal">Voir la réponse</button></div>`;
-    container.querySelector("#photo-reveal").addEventListener("click", () => update(revealPhoto(deck)));
-    return;
-  }
-
-  container.innerHTML = `${intro}
-    <section class="quiz-stage" aria-label="Réponse">
-      <div class="quiz-player">${posterHtml(technique, { withText: false })}</div>
-      ${counter}
-    </section>
-    <div class="quiz-answer">
-      ${sealHtml(technique.kanji, "m")}
-      <div class="quiz-answer-text">
-        <h2 class="quiz-name">${esc(formatName(name))}</h2>
-        <div class="quiz-meta"><span class="chip chip-belt" style="${beltStyle(technique.category)}">${beltHtml(technique.category)}${esc(technique.category)}</span><span class="count">${deck.known.length} reconnue${deck.known.length > 1 ? "s" : ""}</span></div>
-        <p class="quiz-desc">${descriptionHtml(technique.description)}</p>
-      </div>
-    </div>
-    <div class="quiz-actions">
-      <button type="button" class="btn" id="photo-review">À revoir</button>
-      <button type="button" class="btn btn-primary" id="photo-known">Je savais</button>
-    </div>`;
-  container.querySelector("#photo-known").addEventListener("click", () => update(answerPhoto(deck, true)));
-  container.querySelector("#photo-review").addEventListener("click", () => update(answerPhoto(deck, false)));
-}
-
 function renderDefi() {
   const sc = scope();
-  const mode = store.get("challenge-mode") === "photo" ? "photo" : "exam";
   app.innerHTML = `
     <div class="page">
       ${topbar('<h1 class="title title-bar">Défi UV2</h1>')}
       ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
-      <p class="lede">Entraîne-toi comme le jour de l’examen : tire des techniques ou reconnais-les sur photo.</p>
-      <div class="segmented" role="tablist" aria-label="Mode d’entraînement">
-        <button type="button" role="tab" data-mode="exam" aria-selected="${mode === "exam"}">Tirage d’examen</button>
-        <button type="button" role="tab" data-mode="photo" aria-selected="${mode === "photo"}">Quiz photo</button>
-      </div>
-      <div class="mode" id="mode" role="tabpanel"></div>
+      <p class="lede">Entraîne-toi comme le jour de l’examen : tire les techniques que le jury pourrait demander.</p>
+      <div class="mode" id="mode"></div>
     </div>`;
   paintThemeToggles();
   const container = document.getElementById("mode");
-  (mode === "photo" ? renderPhotoMode : renderExamMode)(container, sc);
-  app.querySelectorAll(".segmented [data-mode]").forEach((button) =>
-    button.addEventListener("click", () => {
-      store.set("challenge-mode", button.dataset.mode);
-      renderDefi();
-    }));
+  renderExamMode(container, sc);
 }
 
 /* ---------- Page: Design system ---------- */
@@ -695,15 +600,15 @@ function renderDesign() {
           <button type="button" class="btn btn-square" aria-label="Menu">${icon("menu")}</button>
           ${themeToggle()}
         </div>
-        <div class="ds-row" style="margin-top:var(--space-4)"><span class="chip">Koshi waza</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span><span class="count">6 techniques</span></div>
-        <div class="segmented" style="margin-top:var(--space-4)" role="tablist" aria-label="Exemple">
-          <button type="button" role="tab" aria-selected="true">Tirage d’examen</button><button type="button" role="tab" aria-selected="false">Quiz photo</button>
+        <div class="ds-row" style="margin-top:var(--space-4)"><span class="chip">Koshi waza</span><span class="count">6 techniques</span></div>
+        <div class="segmented" style="margin-top:var(--space-4)" role="group" aria-label="Exemple">
+          <button type="button" aria-pressed="true">1er dan</button><button type="button" aria-pressed="false">2e dan</button>
         </div>
         <p class="note" style="margin-top:var(--space-4)">Une note donne une consigne ou cite un texte officiel.</p>
       </section>
 
       <section class="ds-section"><h2 class="section-title">Média</h2>
-        <p>Photo bord à bord, texte posé sur un voile sombre identique dans les deux thèmes.</p>
+        <p>Vignette de la vidéo bord à bord, texte posé sur un voile sombre identique dans les deux thèmes.</p>
         <div class="quiz-player">${posterHtml(sample)}</div>
       </section>
     </div>`;

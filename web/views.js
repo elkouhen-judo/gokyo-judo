@@ -1,5 +1,5 @@
 // Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
-import { GRADES, beltOf, extractYoutubeId, formatName, imagePath } from "./logic.js";
+import { GRADES, beltOf, extractYoutubeId, formatName } from "./logic.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -68,7 +68,7 @@ export function posterHtml(technique, { withText = true, comparisons = false } =
     : "";
   return `<div class="player" data-video="${esc(id)}">
     <button type="button" class="poster" aria-label="${esc(`Lire la vidéo : ${name}`)}"
-      style="background-image:url('${esc(imagePath(technique.name))}'), url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
+      style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')">
       <span class="poster-play" aria-hidden="true"></span>${text}
     </button>${comparisons ? compareButtonsHtml(technique) : ""}
   </div>`;

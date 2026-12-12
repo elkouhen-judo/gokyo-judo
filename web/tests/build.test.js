@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { hasPhoto } from "../logic.js";
 
 execFileSync("node", ["scripts/build.mjs"]);
 const TECHNIQUES = JSON.parse(readFileSync("techniques.json", "utf8"));
@@ -15,16 +14,12 @@ test("build subsets the kanji font to the techniques' kanji", () => {
   assert.match(html, new RegExp(`text=[^"]*${encodeURIComponent("払")}`));
 });
 
-test("service worker precaches the shell, the data and every photo", () => {
+test("service worker precaches the shell and the data, and no technique photo", () => {
   assert.doesNotMatch(sw, /__VERSION__|__PRECACHE__/);
   for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest"]) {
     assert.ok(precache.includes(url), url);
   }
-  for (const t of TECHNIQUES.filter(hasPhoto)) {
-    const name = t.name.toLowerCase();
-    assert.ok(precache.includes(`/assets/techniques/${name}.jpg`), name);
-    assert.ok(precache.includes(`/assets/techniques/thumbs/${name}.jpg`), name);
-  }
+  assert.ok(!precache.some((url) => url.startsWith("/assets/techniques/")));
   assert.ok(!precache.includes("/sw.js"));
   for (const url of precache) assert.ok(existsSync("dist" + (url === "/" ? "/index.html" : url)), url);
 });

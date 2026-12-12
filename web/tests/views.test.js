@@ -12,11 +12,11 @@ test("segments mark done and current techniques", () => {
   assert.equal(segmentsHtml(1, 0).match(/is-current/g).length, 1);
 });
 
-test("poster shows name and escaped description over the photo", () => {
+test("poster shows name and escaped description over the video thumbnail", () => {
   const html = posterHtml(HARAI);
   assert.match(html, /data-video="abc123"/);
   assert.match(html, /Harai goshi/);
-  assert.match(html, /\/assets\/techniques\/harai-goshi\.jpg/);
+  assert.doesNotMatch(html, /assets\/techniques/);
   assert.match(html, /i\.ytimg\.com\/vi\/abc123\/hqdefault\.jpg/);
   assert.match(html, /Balaie &lt;la&gt; jambe/);
   assert.doesNotMatch(posterHtml(HARAI, { withText: false }), /poster-text/);

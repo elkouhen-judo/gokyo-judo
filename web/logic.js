@@ -74,13 +74,9 @@ export function parseDan(value, available) {
   return available.includes(dan) ? dan : null;
 }
 
-// A draw or a photo deck saved in the session belongs to the grade it was made in.
+// A draw saved in the session belongs to the grade it was made in.
 export function ofDan(saved, dan) {
   return saved && saved.dan === dan ? saved : null;
-}
-
-export function hasPhoto(technique) {
-  return technique.photo !== false;
 }
 
 export function beltOf(category) {
@@ -126,10 +122,6 @@ export function extractYoutubeId(url) {
   return parsed.searchParams.get("v") || url;
 }
 
-export function imagePath(name, thumb = false) {
-  return `/assets/techniques/${thumb ? "thumbs/" : ""}${name.toLowerCase()}.jpg`;
-}
-
 function sample(items, count, random) {
   const pool = [...items];
   for (let i = pool.length - 1; i > 0; i--) {
@@ -137,10 +129,6 @@ function sample(items, count, random) {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   return pool.slice(0, count);
-}
-
-export function shuffle(items, random = Math.random) {
-  return sample(items, items.length, random);
 }
 
 // Draws `count` techniques without duplicates, with at least one from each category.
@@ -155,26 +143,6 @@ export function drawByCategory(techniques, categories, count, random = Math.rand
   const draw = byCategory.map((items) => items[Math.floor(random() * items.length)]);
   const remaining = byCategory.flat().filter((t) => !draw.includes(t));
   return [...draw, ...sample(remaining, count - draw.length, random)];
-}
-
-export function newPhotoDeck(techniques, random = Math.random) {
-  if (!techniques.length) throw new Error("The photo deck needs at least one technique.");
-  return { order: shuffle(techniques.map((t) => t.name), random), position: 0, revealed: false, known: [], review: [] };
-}
-
-export function currentPhoto(deck) {
-  return deck.position < deck.order.length ? deck.order[deck.position] : null;
-}
-
-export function revealPhoto(deck) {
-  return { ...deck, revealed: true };
-}
-
-export function answerPhoto(deck, known) {
-  const name = currentPhoto(deck);
-  if (name === null) return deck;
-  const pile = known ? "known" : "review";
-  return { ...deck, [pile]: [...deck[pile], name], position: deck.position + 1, revealed: false };
 }
 
 // The technique `step` places away (-1 or +1) in one continuous sequence:

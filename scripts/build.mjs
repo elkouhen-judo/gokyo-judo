@@ -1,4 +1,4 @@
-// Builds the static site for Vercel: web/ + data + photos -> dist/
+// Builds the static site for Vercel: web/ + data + icons -> dist/
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, sep } from "node:path";

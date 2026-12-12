@@ -1,5 +1,5 @@
 // Gokyo service worker. The build replaces the two placeholders below.
-// Everything the app needs (shell, data, photos) is precached so it works offline at the dojo;
+// Everything the app needs (shell, data, icons) is precached so it works offline at the dojo;
 // only YouTube videos still need the network.
 const VERSION = "__VERSION__";
 const PRECACHE = __PRECACHE__;
@@ -15,7 +15,7 @@ async function storable(response) {
 async function precache() {
   const cache = await caches.open(SHELL);
   await Promise.all(PRECACHE.map(async (url) => {
-    // Bypass the HTTP cache: photos are cached for a week and could be stale.
+    // Bypass the HTTP cache: assets are cached for a week and could be stale.
     const response = await fetch(url, { cache: "reload" });
     if (!response.ok) throw new Error(`Precache failed for ${url}: ${response.status}`);
     await cache.put(url, await storable(response));
