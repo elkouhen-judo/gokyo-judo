@@ -35,7 +35,9 @@ self.addEventListener("activate", (event) => {
 });
 
 async function fromCacheThenNetwork(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  // This version's precache first: an older copy kept at runtime must not hide new data.
+  const cached = await (await caches.open(SHELL)).match(request, { ignoreSearch: true })
+    || await caches.match(request, { ignoreSearch: true });
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) (await caches.open(RUNTIME)).put(request, await storable(response.clone()));
