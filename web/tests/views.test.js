@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { descriptionHtml, techComparisonsHtml, embedUrl, esc, posterHtml, routeKey, sealHtml, segmentsHtml, tabBarHtml } from "../views.js";
+import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradeSwitchHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -96,4 +96,17 @@ test("description puts the translated name above the explanation", () => {
   assert.match(html, /<span class="desc-body">Tori &lt;charge&gt; uke\.<\/span>/);
   assert.equal(descriptionHtml("Sans titre."), '<span class="desc-body">Sans titre.</span>');
   assert.equal(descriptionHtml(""), "");
+});
+
+test("grade switch is hidden with a single grade and marks the current one", () => {
+  assert.equal(gradeSwitchHtml([1], 1), "");
+  const html = gradeSwitchHtml([1, 2], 2);
+  assert.equal(html.match(/data-dan=/g).length, 2);
+  assert.match(html, /data-dan="2" aria-pressed="true">2e dan</);
+  assert.match(html, /data-dan="1" aria-pressed="false">1er dan</);
+});
+
+test("selection links carry the grade only beyond the 1er dan", () => {
+  assert.equal(selectionUrl("Ashi waza", "O-soto-gari", 1), "/?category=Ashi+waza&technique=O-soto-gari");
+  assert.equal(selectionUrl("Ashi waza", "O-guruma", 2), "/?category=Ashi+waza&technique=O-guruma&dan=2");
 });
