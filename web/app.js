@@ -100,6 +100,7 @@ function paintThemeToggles() {
 }
 
 const themeToggle = (extra = "") => `<button type="button" class="icon-button theme-toggle ${extra}"></button>`;
+const aboutLink = (extra = "") => `<a class="icon-button ${extra}" href="/a-propos" aria-label="À propos de Gokyo">${icon("info")}</a>`;
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeToggles);
 
@@ -115,6 +116,7 @@ const ROUTES = {
   ref: { render: renderReferentiel, title: "Référentiel des techniques - Gokyo" },
   uv2: { render: renderDefi, title: "Défi UV2 - Gokyo" },
   design: { render: renderDesign, title: "Design system - Gokyo" },
+  about: { render: renderAbout, title: "À propos - Gokyo" },
 };
 
 function render() {
@@ -306,7 +308,7 @@ const installHtml = () => `<div class="install note"${installPrompt ? "" : " hid
 /* ---------- Shared chrome ---------- */
 
 function topbar(left = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${MARK_SVG}</span>Gokyo</a>`) {
-  return `<header class="topbar">${left}<span class="topbar-tools">${gradePickerHtml(GRADE_LIST, currentDan())}${themeToggle()}</span></header>`;
+  return `<header class="topbar">${left}<span class="topbar-tools">${gradePickerHtml(GRADE_LIST, currentDan())}${aboutLink()}${themeToggle()}</span></header>`;
 }
 
 /* ---------- Page: Techniques ---------- */
@@ -353,7 +355,7 @@ function renderHome() {
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
             <span class="stage-family"><b>${beltHtml(category)}${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
-            <span class="topbar-tools">${gradePickerHtml(GRADE_LIST, dan, "on-media")}${themeToggle("on-media")}</span>
+            <span class="topbar-tools">${gradePickerHtml(GRADE_LIST, dan, "on-media")}${aboutLink("on-media")}${themeToggle("on-media")}</span>
           </div>
         </header>
         <div class="stage-seal" aria-hidden="true">${sealHtml(technique.kanji, "l")}</div>
@@ -489,11 +491,6 @@ function renderReferentiel() {
         ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
-      <section class="contact" aria-labelledby="contact-title">
-        <h2 class="section-title" id="contact-title">Contact</h2>
-        <p>Une erreur, une suggestion ? Écris-moi.</p>
-        <p class="contact-email">${icon("mail")}<span>${CONTACT_EMAIL}</span></p>
-      </section>
     </div>`;
 
   // "toggle" does not bubble: listen in the capture phase.
@@ -551,6 +548,57 @@ function renderDefi() {
   paintThemeToggles();
   const container = document.getElementById("mode");
   renderExamMode(container, sc);
+}
+
+/* ---------- Page: À propos ---------- */
+
+function renderAbout() {
+  app.innerHTML = `
+    <div class="page about">
+      ${topbar()}
+      <h1 class="title">À propos</h1>
+      <p class="lede">Gokyo aide les judokas à préparer l’UV2, l’épreuve technique du passage de grade, du 1er au 3e dan : connaître les techniques du programme fédéral, leur nom, leur famille, et les revoir en vidéo sur son téléphone, même au dojo sans réseau.</p>
+
+      <section aria-labelledby="about-use">
+        <h2 class="section-title" id="about-use">Trois pages pour réviser</h2>
+        <ul>
+          <li><b>Techniques</b> : une technique par écran, avec son kanji, sa description et sa vidéo. Les flèches passent à la suivante.</li>
+          <li><b>Référentiel</b> : tout le programme du grade, rangé par famille, avec une recherche et les règles de l’épreuve.</li>
+          <li><b>Défi</b> : un tirage au sort comme le jour de l’examen, à démontrer dans l’ordre.</li>
+        </ul>
+        <p>Le grade se choisit en haut à droite de chaque page ; toutes les pages le suivent.</p>
+      </section>
+
+      <section aria-labelledby="about-sources">
+        <h2 class="section-title" id="about-sources">D’où viennent les contenus</h2>
+        <ul>
+          <li>La liste des techniques et leurs familles suivent le programme technique de l’UV2 et le règlement des grades de la FFJudo.</li>
+          <li>Les noms japonais et les kanji suivent la classification du Kodokan.</li>
+          <li>Les descriptions sont écrites pour Gokyo, d’après les définitions du Kodokan.</li>
+          <li>Les vidéos viennent surtout de la chaîne officielle du Kodokan, et de quelques chaînes d’enseignants ; elles sont lues par YouTube.</li>
+        </ul>
+        <div class="about-links">
+          <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
+          <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027${icon("external")}</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-not">
+        <h2 class="section-title" id="about-not">Ce que Gokyo n’est pas</h2>
+        <p>Gokyo n’est pas une application de la FFJudo. Elle ne remplace ni ton professeur ni les textes officiels, qui font foi en cas de différence.</p>
+      </section>
+
+      <section aria-labelledby="about-data">
+        <h2 class="section-title" id="about-data">Tes données</h2>
+        <p>Gokyo n’a ni compte ni statistiques. Le thème et le grade choisis restent dans ton navigateur. Les vidéos sont lues par YouTube, en mode sans cookie, et les polices viennent de Google Fonts.</p>
+      </section>
+
+      <section class="contact" aria-labelledby="contact-title">
+        <h2 class="section-title" id="contact-title">Contact</h2>
+        <p>Une erreur, une suggestion ? Écris-moi.</p>
+        <p class="contact-email">${icon("mail")}<span>${CONTACT_EMAIL}</span></p>
+      </section>
+    </div>`;
 }
 
 /* ---------- Page: Design system ---------- */

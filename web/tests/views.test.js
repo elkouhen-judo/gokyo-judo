@@ -79,6 +79,8 @@ test("routes, including the legacy Streamlit paths", () => {
   assert.equal(routeKey("/Referentiel/"), "ref");
   assert.equal(routeKey("/Defi_UV2"), "uv2");
   assert.equal(routeKey("/design"), "design");
+  assert.equal(routeKey("/a-propos"), "about");
+  assert.equal(routeKey("/A-propos/"), "about");
   assert.equal(routeKey("/nope"), "home");
 });
 

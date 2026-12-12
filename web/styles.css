@@ -352,6 +352,10 @@ body[data-page="uv2"] .lede { margin: 0 0 var(--space-5); }
 .quiz-player { position: relative; height: min(42vh, 26rem); overflow: hidden; border-radius: var(--radius-l); }
 
 /* ---------- Page: Design system ---------- */
+.about section { margin-top: var(--space-6); }
+.about ul { display: grid; gap: var(--space-2); padding-left: var(--space-5); line-height: 1.5; }
+.about section > p { margin-top: var(--space-3); line-height: 1.5; }
+.about-links { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .ds-section { margin-top: var(--space-7); }
 .ds-section > p { margin-bottom: var(--space-4); color: var(--color-text-muted); }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-3); }
