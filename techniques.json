@@ -409,7 +409,7 @@
     "name": "Kuchiki-taoshi",
     "kanji": "朽木倒",
     "youtube": "https://www.youtube.com/watch?v=ZNL47q1aJNY",
-    "description": "Renversement en poussant le tronc : tori saisit d'une main l'arrière du genou d'uke et le pousse en arrière de l'autre, comme on abat un arbre mort."
+    "description": "Chute de l'arbre mort : tori saisit d'une main la jambe d'uke derrière le genou, la soulève et le pousse en arrière de l'autre, comme on abat un arbre mort."
   },
   {
     "category": "Ashi waza",
@@ -475,7 +475,7 @@
     "name": "Yoko-guruma",
     "kanji": "横車",
     "youtube": "https://www.youtube.com/watch?v=MehP6I5cY2c",
-    "description": "Roue de côté : tori glisse le corps entre les jambes d'uke penché en avant et tombe sur le côté pour le faire tourner."
+    "description": "Roue de côté : tori entoure la taille d'uke penché en avant, glisse la jambe profondément entre les siennes et tombe sur le côté pour le faire tourner par-dessus lui."
   },
   {
     "category": "Sutemi waza",
@@ -483,7 +483,7 @@
     "name": "Uki-waza",
     "kanji": "浮技",
     "youtube": "https://www.youtube.com/watch?v=weVOpJ63gII",
-    "description": "Technique flottante : tori tend la jambe en travers des pieds d'uke et tombe sur le côté en le tirant par-dessus.",
+    "description": "Technique flottante : tori tend la jambe pour bloquer l'extérieur du pied d'uke et tombe aussitôt sur le côté en le tirant par-dessus lui.",
     "photo": false
   },
   {
@@ -510,7 +510,7 @@
     "name": "Ko-uchi-makikomi",
     "kanji": "小内巻込",
     "youtube": "https://www.youtube.com/watch?v=_1eygIXLD_w",
-    "description": "Enroulement par petit fauchage intérieur : tori fauche l'intérieur du talon d'uke en enroulant son bras et tombe avec lui.",
+    "description": "Enroulement par petit fauchage intérieur : tori bloque de l'intérieur la jambe d'uke avec la sienne, l'entoure de son bras et tombe en avant avec lui pour le renverser en arrière.",
     "photo": false
   },
   {
@@ -553,7 +553,7 @@
     "name": "Kata-ha-jime",
     "kanji": "片羽絞",
     "youtube": "https://www.youtube.com/watch?v=yaTGgRjnwB8",
-    "description": "Étranglement par contrôle d'un côté : derrière uke, tori tient le col d'une main, soulève son bras de l'autre et le pousse derrière la nuque."
+    "description": "Étranglement par contrôle d'un côté : derrière uke, tori tient le col d'une main et glisse l'autre sous son aisselle jusque derrière sa nuque, ce qui lève son bras, puis serre."
   },
   {
     "category": "Shime waza",
@@ -602,7 +602,7 @@
     "name": "Utsuri-goshi",
     "kanji": "移腰",
     "youtube": "https://www.youtube.com/watch?v=4pQd_bEnlf0",
-    "description": "Hanche déplacée : tori soulève uke contre son ventre puis glisse la hanche sous lui pour le projeter."
+    "description": "Hanche déplacée : en contre d'une attaque de hanche, tori soulève uke contre son ventre puis glisse sa hanche sous lui pour le projeter."
   },
   {
     "category": "Koshi waza",
@@ -610,7 +610,7 @@
     "name": "Ushiro-goshi",
     "kanji": "後腰",
     "youtube": "https://www.youtube.com/watch?v=ORIYstuxYT8",
-    "description": "Hanche arrière : tori soulève uke qui attaque à la hanche et le laisse retomber devant lui."
+    "description": "Hanche arrière : en contre d'une attaque de hanche, tori soulève uke par la taille et le fait retomber sur le dos devant lui."
   },
   {
     "category": "Te waza",
@@ -652,7 +652,7 @@
     "name": "Sukui-nage",
     "kanji": "掬投",
     "youtube": "https://www.youtube.com/watch?v=vU6aJ2kFxoI",
-    "description": "Projection en cuillère : tori passe derrière uke, le cueille sous les jambes et le renverse en arrière.",
+    "description": "Projection en cuillère : placé sur le côté d'uke, tori le cueille sous les cuisses à deux mains et le renverse en arrière.",
     "photo": false
   },
   {
@@ -687,7 +687,7 @@
     "name": "O-soto-gaeshi",
     "kanji": "大外返",
     "youtube": "https://www.youtube.com/watch?v=8ZjM3X_EANo",
-    "description": "Contre de grand fauchage extérieur : tori esquive le grand fauchage extérieur d'uke et le fauche en retour.",
+    "description": "Contre de grand fauchage extérieur : tori bloque le grand fauchage extérieur d'uke et le fauche en retour avant qu'il n'ait pris son équilibre.",
     "photo": false
   },
   {
@@ -696,7 +696,7 @@
     "name": "Tawara-gaeshi",
     "kanji": "俵返",
     "youtube": "https://www.youtube.com/watch?v=TmTWgrmViZc",
-    "description": "Retournement du ballot de riz : uke penché sur lui, tori enlace son buste et roule en arrière pour le faire passer par-dessus.",
+    "description": "Retournement du ballot de riz : uke penché en avant, tori se couche sur son dos, enlace son buste et roule en arrière pour le faire passer par-dessus sa tête.",
     "photo": false
   },
   {
@@ -722,7 +722,7 @@
     "name": "Yoko-otoshi",
     "kanji": "横落",
     "youtube": "https://www.youtube.com/watch?v=MnNG67pF_a0",
-    "description": "Chute de côté : tori glisse la jambe devant les pieds d'uke et se laisse tomber sur le côté pour l'entraîner.",
+    "description": "Chute de côté : tori glisse la jambe à l'extérieur du pied d'uke et se laisse tomber sur le côté pour l'entraîner.",
     "photo": false
   },
   {
