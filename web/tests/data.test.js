@@ -38,3 +38,12 @@ test("comparison videos name known techniques and appear on each page they compa
   }
   assert.equal(BY_NAME.get("De-ashi-harai").comparisons.length, 2);
 });
+
+test("every technique belongs to a grade, and only 2e and 3e dan may lack a photo", () => {
+  for (const t of TECHNIQUES) {
+    assert.ok([1, 2, 3].includes(t.dan), `${t.name}: dan`);
+    if (t.photo === false) assert.ok(t.dan >= 2, `${t.name}: a 1er dan technique needs its photo`);
+    else assert.equal(t.photo, undefined, `${t.name}: photo is either absent or false`);
+  }
+  assert.equal(TECHNIQUES.filter((t) => t.dan === 1).length, 35);
+});

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { hasPhoto } from "../logic.js";
 
 execFileSync("node", ["scripts/build.mjs"]);
 const TECHNIQUES = JSON.parse(readFileSync("techniques.json", "utf8"));
@@ -19,7 +20,7 @@ test("service worker precaches the shell, the data and every photo", () => {
   for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest"]) {
     assert.ok(precache.includes(url), url);
   }
-  for (const t of TECHNIQUES) {
+  for (const t of TECHNIQUES.filter(hasPhoto)) {
     const name = t.name.toLowerCase();
     assert.ok(precache.includes(`/assets/techniques/${name}.jpg`), name);
     assert.ok(precache.includes(`/assets/techniques/thumbs/${name}.jpg`), name);

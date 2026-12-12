@@ -10,8 +10,8 @@ import {
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
 const CATS = categoriesOf(TECHNIQUES);
 
-test("every technique has a photo and thumbnail", () => {
-  for (const t of TECHNIQUES) {
+test("every technique has a photo and thumbnail, unless it says it has none", () => {
+  for (const t of TECHNIQUES.filter(hasPhoto)) {
     assert.ok(existsSync("." + imagePath(t.name)), t.name);
     assert.ok(existsSync("." + imagePath(t.name, true)), t.name);
   }
