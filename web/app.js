@@ -14,6 +14,7 @@ import {
   hasPhoto,
   imagePath,
   newPhotoDeck,
+  ofDan,
   ofGrade,
   parseDan,
   revealPhoto,
@@ -161,8 +162,10 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".grade-switch [data-dan]");
   if (!button) return;
   const dan = Number(button.dataset.dan);
+  if (dan === currentDan()) return;
   saveDan(dan);
-  for (const key of ["selection", "search", "families", "exam-draw", "photo-deck"]) store.set(key, null);
+  // The draw and the photo deck carry their grade and are dropped wherever the grade changes.
+  for (const key of ["selection", "search", "families"]) store.set(key, null);
   const home = routeKey(location.pathname) === "home";
   navigate(home ? (dan === 1 ? "/" : `/?dan=${dan}`) : location.pathname, { replace: true });
 });
@@ -538,7 +541,7 @@ function drawItemHtml(index, technique) {
 function renderExamMode(container, sc) {
   const { pool, poolCategories } = sc;
   const { standing, ground, drawNote } = GRADES[sc.dan];
-  const draw = store.get("exam-draw");
+  const draw = ofDan(store.get("exam-draw"), sc.dan);
   const sections = draw
     ? [["Debout", "standing"], ["Au sol", "ground"]]
       .map(([title, key]) => `<section class="draw" aria-label="${title}">
@@ -552,6 +555,7 @@ function renderExamMode(container, sc) {
     ${sections}`;
   container.querySelector("#new-draw").addEventListener("click", () => {
     store.set("exam-draw", {
+      dan: sc.dan,
       standing: drawByCategory(pool, poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)), standing).map((t) => t.name),
       ground: drawByCategory(pool, poolCategories.filter((c) => GROUND_CATEGORIES.has(c)), ground).map((t) => t.name),
     });
@@ -562,8 +566,9 @@ function renderExamMode(container, sc) {
 function renderPhotoMode(container, sc) {
   const photos = sc.pool.filter(hasPhoto);
   const names = new Set(photos.map((t) => t.name));
-  let deck = store.get("photo-deck");
-  if (!deck || deck.order.some((n) => !names.has(n))) deck = newPhotoDeck(photos);
+  const freshDeck = () => ({ ...newPhotoDeck(photos), dan: sc.dan });
+  let deck = ofDan(store.get("photo-deck"), sc.dan);
+  if (!deck || deck.order.some((n) => !names.has(n))) deck = freshDeck();
   const update = (next) => {
     store.set("photo-deck", next);
     renderPhotoMode(container, sc);
@@ -584,7 +589,7 @@ function renderPhotoMode(container, sc) {
       </section>
       <section class="draw"><h2 class="section-title">À revoir<span class="count">${deck.review.length}</span></h2>${review}</section>
       <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-restart">Mélanger et recommencer</button></div>`;
-    container.querySelector("#photo-restart").addEventListener("click", () => update(newPhotoDeck(photos)));
+    container.querySelector("#photo-restart").addEventListener("click", () => update(freshDeck()));
     return;
   }
 

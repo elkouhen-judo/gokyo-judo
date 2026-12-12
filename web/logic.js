@@ -74,6 +74,11 @@ export function parseDan(value, available) {
   return available.includes(dan) ? dan : null;
 }
 
+// A draw or a photo deck saved in the session belongs to the grade it was made in.
+export function ofDan(saved, dan) {
+  return saved && saved.dan === dan ? saved : null;
+}
+
 export function hasPhoto(technique) {
   return technique.photo !== false;
 }
