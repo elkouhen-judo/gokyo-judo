@@ -1,6 +1,7 @@
 [
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "Uki-goshi",
     "kanji": "浮腰",
     "youtube": "https://www.youtube.com/watch?v=bPKwtB4lyOQ",
@@ -17,6 +18,7 @@
   },
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "O-goshi",
     "kanji": "大腰",
     "youtube": "https://www.youtube.com/watch?v=yhu1mfy2vJ4",
@@ -33,6 +35,7 @@
   },
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "Koshi-guruma",
     "kanji": "腰車",
     "youtube": "https://www.youtube.com/watch?v=SU7Id6uVJ44",
@@ -40,6 +43,7 @@
   },
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "Kubi-nage",
     "kanji": "首投",
     "youtube": "https://www.youtube.com/watch?v=F-4fyNwx52w",
@@ -48,6 +52,7 @@
   },
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "Tsurikomi-goshi",
     "kanji": "釣込腰",
     "youtube": "https://www.youtube.com/watch?v=McfzA0yRVt4",
@@ -55,6 +60,7 @@
   },
   {
     "category": "Koshi waza",
+    "dan": 1,
     "name": "Harai-goshi",
     "kanji": "払腰",
     "youtube": "https://www.youtube.com/watch?v=qTo8HlAAkOo",
@@ -62,6 +68,7 @@
   },
   {
     "category": "Te waza",
+    "dan": 1,
     "name": "Ippon-seoi-nage",
     "kanji": "一本背負投",
     "youtube": "https://www.youtube.com/watch?v=FQnOlCxo4oI",
@@ -69,6 +76,7 @@
   },
   {
     "category": "Te waza",
+    "dan": 1,
     "name": "Morote-seoi-nage",
     "kanji": "諸手背負投",
     "youtube": "https://www.youtube.com/watch?v=zIq0xI0ogxk",
@@ -76,6 +84,7 @@
   },
   {
     "category": "Te waza",
+    "dan": 1,
     "name": "Kata-guruma",
     "kanji": "肩車",
     "youtube": "https://www.youtube.com/watch?v=cnHRhSy8yi4",
@@ -84,6 +93,7 @@
   },
   {
     "category": "Te waza",
+    "dan": 1,
     "name": "Tai-otoshi",
     "kanji": "体落",
     "youtube": "https://www.youtube.com/watch?v=4x6S3Q-Ktv8",
@@ -91,6 +101,7 @@
   },
   {
     "category": "Te waza",
+    "dan": 1,
     "name": "Uki-otoshi",
     "kanji": "浮落",
     "youtube": "https://www.youtube.com/watch?v=6H5tmncOY4Q",
@@ -98,6 +109,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "O-soto-gari",
     "kanji": "大外刈",
     "youtube": "https://www.youtube.com/watch?v=c-A_nP7mKAc",
@@ -105,6 +117,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Ko-soto-gari",
     "kanji": "小外刈",
     "youtube": "https://www.youtube.com/watch?v=jeQ541ScLB4",
@@ -121,6 +134,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "O-uchi-gari",
     "kanji": "大内刈",
     "youtube": "https://www.youtube.com/watch?v=0itJFhV9pDQ",
@@ -128,6 +142,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Ko-uchi-gari",
     "kanji": "小内刈",
     "youtube": "https://www.youtube.com/watch?v=3Jb3tZvr9Ng",
@@ -135,6 +150,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "De-ashi-harai",
     "kanji": "出足払",
     "youtube": "https://www.youtube.com/watch?v=4BUUvqxi_Kk",
@@ -159,6 +175,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Okuri-ashi-barai",
     "kanji": "送足払",
     "youtube": "https://www.youtube.com/watch?v=nw1ZdRjrdRI",
@@ -176,6 +193,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Sasae-tsurikomi-ashi",
     "kanji": "支釣込足",
     "youtube": "https://www.youtube.com/watch?v=699i--pvYmE",
@@ -192,6 +210,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Hiza-guruma",
     "kanji": "膝車",
     "youtube": "https://www.youtube.com/watch?v=JPJx9-oAVns",
@@ -208,6 +227,7 @@
   },
   {
     "category": "Ashi waza",
+    "dan": 1,
     "name": "Uchi-mata",
     "kanji": "内股",
     "youtube": "https://www.youtube.com/watch?v=iUpSu5J-bgw",
@@ -215,6 +235,7 @@
   },
   {
     "category": "Sutemi waza",
+    "dan": 1,
     "name": "Tomoe-nage",
     "kanji": "巴投",
     "youtube": "https://www.youtube.com/watch?v=880WbHvHv6A",
@@ -222,6 +243,7 @@
   },
   {
     "category": "Sutemi waza",
+    "dan": 1,
     "name": "Sumi-gaeshi",
     "kanji": "隅返",
     "youtube": "https://www.youtube.com/watch?v=5VhduA5xkbA",
@@ -229,6 +251,7 @@
   },
   {
     "category": "Osaekomi",
+    "dan": 1,
     "name": "Hon-gesa-gatame",
     "kanji": "本袈裟固",
     "youtube": "https://www.youtube.com/watch?v=NDaQuJOFBYk",
@@ -236,6 +259,7 @@
   },
   {
     "category": "Osaekomi",
+    "dan": 1,
     "name": "Ushiro-gesa-gatame",
     "kanji": "後袈裟固",
     "youtube": "https://www.youtube.com/watch?v=SBapox2M2dE",
@@ -243,6 +267,7 @@
   },
   {
     "category": "Osaekomi",
+    "dan": 1,
     "name": "Yoko-shiho-gatame",
     "kanji": "横四方固",
     "youtube": "https://www.youtube.com/watch?v=TT7XJVSEQxA",
@@ -250,6 +275,7 @@
   },
   {
     "category": "Osaekomi",
+    "dan": 1,
     "name": "Kami-shiho-gatame",
     "kanji": "上四方固",
     "youtube": "https://www.youtube.com/watch?v=HFuMjOv0WN8",
@@ -257,6 +283,7 @@
   },
   {
     "category": "Osaekomi",
+    "dan": 1,
     "name": "Tate-shiho-gatame",
     "kanji": "縦四方固",
     "youtube": "https://www.youtube.com/watch?v=55-rFmBx53g",
@@ -264,6 +291,7 @@
   },
   {
     "category": "Shime waza",
+    "dan": 1,
     "name": "Nami-juji-jime",
     "kanji": "並十字絞",
     "youtube": "https://www.youtube.com/watch?v=k2cHry9HByQ",
@@ -271,6 +299,7 @@
   },
   {
     "category": "Shime waza",
+    "dan": 1,
     "name": "Gyaku-juji-jime",
     "kanji": "逆十字絞",
     "youtube": "https://www.youtube.com/watch?v=t3tQriIPdlI",
@@ -278,6 +307,7 @@
   },
   {
     "category": "Shime waza",
+    "dan": 1,
     "name": "Kata-juji-jime",
     "kanji": "片十字絞",
     "youtube": "https://www.youtube.com/watch?v=3VZVUAmiMD8",
@@ -285,6 +315,7 @@
   },
   {
     "category": "Shime waza",
+    "dan": 1,
     "name": "Okuri-eri-jime",
     "kanji": "送襟絞",
     "youtube": "https://www.youtube.com/watch?v=EiqyoVcIAi8",
@@ -292,6 +323,7 @@
   },
   {
     "category": "Shime waza",
+    "dan": 1,
     "name": "Hadaka-jime",
     "kanji": "裸絞",
     "youtube": "https://www.youtube.com/watch?v=9f0n8jez7iA",
@@ -299,6 +331,7 @@
   },
   {
     "category": "Kansetsu waza",
+    "dan": 1,
     "name": "Ude-hishigi-juji-gatame",
     "kanji": "腕挫十字固",
     "youtube": "https://www.youtube.com/watch?v=OWgSOlCuMXw",
@@ -306,6 +339,7 @@
   },
   {
     "category": "Kansetsu waza",
+    "dan": 1,
     "name": "Ude-hishigi-ude-gatame",
     "kanji": "腕挫腕固",
     "youtube": "https://www.youtube.com/watch?v=SBf0aTma1VI",
@@ -313,6 +347,7 @@
   },
   {
     "category": "Kansetsu waza",
+    "dan": 1,
     "name": "Ude-garami",
     "kanji": "腕緘",
     "youtube": "https://www.youtube.com/watch?v=AIlTvZb4RlE",
