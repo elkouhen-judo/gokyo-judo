@@ -57,7 +57,12 @@ La présente version formalise le comportement attendu à partir de l’applicat
 
 ### Partager une fiche
 
-La sélection de catégorie et de technique figure dans les paramètres `category` et `technique` de l’URL afin qu’un lien partagé ouvre la fiche correspondante.
+La sélection de catégorie et de technique figure dans les paramètres `category` et `technique` de l’URL afin qu’un lien partagé ouvre la fiche correspondante. Au-delà du 1er dan, le paramètre `dan` porte le grade.
+
+### Choisir son grade
+
+1. Le judoka choisit « 1er dan », « 2e dan » ou « 3e dan » en haut du Référentiel, du Défi ou dans le menu de la page Techniques.
+2. L’application s’en souvient. Techniques et Référentiel montrent les techniques que ce grade ajoute ; le Défi tire, selon les règles du grade, dans ce grade et ceux d’avant.
 
 ## 7. Exigences produit
 
@@ -72,7 +77,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 - La page Référentiel regroupe dynamiquement les techniques selon les catégories des données.
 - Le Référentiel propose une recherche instantanée par nom de technique ou famille, sans distinction de casse, d’accent ou de tiret.
 - Les familles et leurs techniques apparaissent avant le détail pédagogique de l’UV2.
-- La page « Défi UV2 » tire 6 techniques debout et 4 au sol, en couvrant chaque famille, sans chronomètre ni score.
+- La page « Défi UV2 » tire, sans chronomètre ni score, 6 techniques debout et 4 au sol au 1er dan, 6 et 3 au 2e dan, 3 et 2 au 3e dan (règlement des grades 2026-2027, § 3.3). Le tirage couvre chaque famille quand le nombre le permet, sinon il prend des familles différentes.
 - Chaque technique tirée propose un bouton « Aide » qui déplie une photo (extraite des feuilles d’évaluation FFJDA 1er dan UV2, `assets/techniques/`).
 - Un nouveau tirage reste affiché jusqu’à ce que le judoka en demande un autre.
 - Chaque technique du référentiel mène à sa fiche avec la catégorie et la technique sélectionnées.
@@ -97,7 +102,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 - Les commandes précédente et suivante changent la technique affichée.
 - La fiche indique la position de la technique dans sa catégorie.
 - La recherche du Référentiel filtre les techniques et affiche un état explicite lorsqu’aucun résultat ne correspond.
-- Le Défi UV2 produit 6 techniques debout et 4 au sol, couvre toutes les familles et ne répète aucune technique dans un tirage.
+- Le Défi UV2 produit le nombre de techniques du grade, couvre toutes les familles quand c’est possible et ne répète aucune technique dans un tirage.
 - Le référentiel reflète les catégories et techniques présentes dans `techniques.json` sans liste dupliquée dans le code HTML.
 - Un lien de technique dans le référentiel ouvre la fiche correspondante.
 - Le lien du document fédéral ouvre le PDF officiel.

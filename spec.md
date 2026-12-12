@@ -12,7 +12,7 @@ Ce document décrit les contraintes d’implémentation de Gokyo. Les objectifs 
 - Le routeur (`web/app.js`) sert `/` (Techniques), `/referentiel`, `/defi` et `/design`. Les anciennes adresses Streamlit (`/Referentiel`, `/Defi_UV2`) restent valides.
 - Application web progressive : `web/manifest.webmanifest` la rend installable, `web/sw.js` la fait marcher hors ligne. Le service worker précache toute l’appli, `techniques.json` et les photos, répond à toute navigation avec la coquille en cache, et garde les polices Google en cache. Les vidéos YouTube ne sont pas mises en cache ; hors ligne, le lecteur explique qu’elles ont besoin d’internet.
 - Pas de backend. La lecture des vidéos dépend de YouTube (`youtube-nocookie.com`). Les polices viennent de Google Fonts.
-- L’état de session (sélection, recherche, tirage, quiz) est gardé dans `sessionStorage`. Le thème choisi est gardé dans `localStorage`.
+- L’état de session (sélection, recherche, tirage, quiz) est gardé dans `sessionStorage`. Le thème et le grade choisis sont gardés dans `localStorage` (`gokyo-theme`, `gokyo-dan`). Le paramètre `dan` de l’URL l’emporte sur le grade gardé ; un lien sans `dan` qui nomme une technique ouvre le grade de cette technique ; sinon c’est le grade gardé, puis le 1er dan.
 
 ## Modèle de données
 
@@ -20,12 +20,13 @@ Chaque entrée de `techniques.json` comporte :
 
 - `category` : famille de la technique ;
 - `name` : nom de la technique, avec tirets ;
+- `dan` : le grade dont la ligne de l’annexe 1 contient la technique (1, 2 ou 3) ;
 - `kanji` : écriture japonaise ;
 - `youtube` : URL YouTube ;
 - `description` : résumé pédagogique ;
 - `comparisons` (facultatif) : vidéos du Kodokan qui comparent la technique à des techniques proches de l’UV2, chacune avec `youtube` et `techniques`, les techniques comparées dans l’ordre du titre Kodokan. Une comparaison figure sur la page de chacune des techniques comparées ; les tests le vérifient.
 
-Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `assets/techniques/thumbs/<nom>.jpg`. Les tests le vérifient.
+Chaque technique a une photo `assets/techniques/<nom>.jpg` et une vignette `assets/techniques/thumbs/<nom>.jpg`, sauf une technique du 2e ou du 3e dan marquée `"photo": false` : elle montre alors son sceau kanji et ne figure pas dans le quiz photo. Les tests le vérifient. Les règles de chaque grade (nombre de techniques tirées, texte de l’épreuve) sont dans `GRADES` (`web/logic.js`). Un grade sans technique dans les données n’est pas proposé.
 
 ## Règles d’affichage
 
