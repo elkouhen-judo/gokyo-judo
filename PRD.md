@@ -61,7 +61,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 
 ### Choisir son grade
 
-1. Le judoka choisit « 1er dan », « 2e dan » ou « 3e dan » en haut du Référentiel, du Défi ou dans le menu de la page Techniques.
+1. Le judoka choisit « 1er dan », « 2e dan » ou « 3e dan » dans le sélecteur de grade, en haut à droite de chaque page, à côté du bouton de thème.
 2. L’application s’en souvient. Techniques et Référentiel montrent les techniques que ce grade ajoute ; le Défi tire, selon les règles du grade, dans ce grade et ceux d’avant.
 
 ## 7. Exigences produit

@@ -22,6 +22,7 @@ const ICON_PATHS = {
   zoom: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M11 5l-7 7 7 7M4 12h16"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
 };
 
 export function icon(name, className = "icon") {
@@ -138,10 +139,11 @@ export function selectionUrl(category, name, dan = 1) {
 }
 
 // The grade picker; nothing when the data holds a single grade.
-export function gradeSwitchHtml(grades, current) {
+// The one grade control, in the same corner of every page.
+export function gradePickerHtml(grades, current, extra = "") {
   if (grades.length < 2) return "";
-  const buttons = grades
-    .map((dan) => `<button type="button" data-dan="${dan}" aria-pressed="${dan === current}">${esc(GRADES[dan].label)}</button>`)
+  const options = grades
+    .map((dan) => `<option value="${dan}"${dan === current ? " selected" : ""}>${esc(GRADES[dan].label)}</option>`)
     .join("");
-  return `<div class="segmented grade-switch" role="group" aria-label="Grade">${buttons}</div>`;
+  return `<label class="grade-pick${extra ? ` ${extra}` : ""}"><select data-grade-pick aria-label="Grade">${options}</select>${icon("chevronDown", "icon grade-pick-chevron")}</label>`;
 }

@@ -16,7 +16,7 @@ import {
   techniquesOf,
   upToGrade,
 } from "./logic.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradeSwitchHtml, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -152,10 +152,10 @@ document.addEventListener("click", (event) => {
 window.addEventListener("popstate", render);
 
 // Switching grade starts the pages afresh: a draw or a selection belongs to the grade it was made in.
-document.addEventListener("click", (event) => {
-  const button = event.target.closest(".grade-switch [data-dan]");
-  if (!button) return;
-  const dan = Number(button.dataset.dan);
+document.addEventListener("change", (event) => {
+  const select = event.target.closest("[data-grade-pick]");
+  if (!select) return;
+  const dan = Number(select.value);
   if (dan === currentDan()) return;
   saveDan(dan);
   // The draw carries its grade and is dropped wherever the grade changes.
@@ -306,7 +306,7 @@ const installHtml = () => `<div class="install note"${installPrompt ? "" : " hid
 /* ---------- Shared chrome ---------- */
 
 function topbar(left = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${MARK_SVG}</span>Gokyo</a>`) {
-  return `<header class="topbar">${left}${themeToggle()}</header>`;
+  return `<header class="topbar">${left}<span class="topbar-tools">${gradePickerHtml(GRADE_LIST, currentDan())}${themeToggle()}</span></header>`;
 }
 
 /* ---------- Page: Techniques ---------- */
@@ -353,7 +353,7 @@ function renderHome() {
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
             <span class="stage-family"><b>${beltHtml(category)}${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
-            ${themeToggle("on-media")}
+            <span class="topbar-tools">${gradePickerHtml(GRADE_LIST, dan, "on-media")}${themeToggle("on-media")}</span>
           </div>
         </header>
         <div class="stage-seal" aria-hidden="true">${sealHtml(technique.kanji, "l")}</div>
@@ -368,7 +368,6 @@ function renderHome() {
       <dialog class="menu-sheet" id="menu" aria-labelledby="menu-title">
         <form method="dialog">
           <h2 id="menu-title" tabindex="-1" autofocus>Aller à une technique</h2>
-          ${gradeSwitchHtml(GRADE_LIST, dan)}
           <label class="field">Famille<select id="pick-family">${familyOptions}</select></label>
           <label class="field">Technique<select id="pick-technique">${techniqueOptions}</select></label>
           <button class="btn" value="close">Fermer</button>
@@ -476,7 +475,6 @@ function renderReferentiel() {
     <div class="page">
       ${topbar()}
       <h1 class="title">Référentiel UV2</h1>
-      ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
       <p class="lede">Les ${sc.line.length} techniques du programme du ${GRADES[sc.dan].label}, rangées par famille.</p>
       <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
       ${installHtml()}
@@ -547,7 +545,6 @@ function renderDefi() {
   app.innerHTML = `
     <div class="page">
       ${topbar('<h1 class="title title-bar">Défi UV2</h1>')}
-      ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
       <p class="lede">Entraîne-toi comme le jour de l’examen : tire les techniques que le jury pourrait demander.</p>
       <div class="mode" id="mode"></div>
     </div>`;

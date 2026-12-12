@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradeSwitchHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
+import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -98,12 +98,16 @@ test("description puts the translated name above the explanation", () => {
   assert.equal(descriptionHtml(""), "");
 });
 
-test("grade switch is hidden with a single grade and marks the current one", () => {
-  assert.equal(gradeSwitchHtml([1], 1), "");
-  const html = gradeSwitchHtml([1, 2], 2);
-  assert.equal(html.match(/data-dan=/g).length, 2);
-  assert.match(html, /data-dan="2" aria-pressed="true">2e dan</);
-  assert.match(html, /data-dan="1" aria-pressed="false">1er dan</);
+test("grade picker is one select, hidden with a single grade, on the current grade", () => {
+  assert.equal(gradePickerHtml([1], 1), "");
+  const html = gradePickerHtml([1, 2, 3], 2);
+  assert.equal(html.match(/<select/g).length, 1);
+  assert.match(html, /data-grade-pick/);
+  assert.match(html, /aria-label="Grade"/);
+  assert.equal(html.match(/<option/g).length, 3);
+  assert.match(html, /<option value="2" selected>2e dan<\/option>/);
+  assert.match(html, /<option value="1">1er dan<\/option>/);
+  assert.match(gradePickerHtml([1, 2], 1, "on-media"), /class="grade-pick on-media"/);
 });
 
 test("selection links carry the grade only beyond the 1er dan", () => {
