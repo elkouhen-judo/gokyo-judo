@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { GROUND_CATEGORIES } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
 const BY_NAME = new Map(TECHNIQUES.map((t) => [t.name, t]));
@@ -46,4 +47,25 @@ test("every technique belongs to a grade, and only 2e and 3e dan may lack a phot
     else assert.equal(t.photo, undefined, `${t.name}: photo is either absent or false`);
   }
   assert.equal(TECHNIQUES.filter((t) => t.dan === 1).length, 35);
+});
+
+test("the 2e dan line has its 29 techniques", () => {
+  const line = TECHNIQUES.filter((t) => t.dan === 2);
+  assert.equal(line.length, 29);
+  assert.equal(line.filter((t) => !GROUND_CATEGORIES.has(t.category)).length, 19);
+  assert.equal(BY_NAME.get("Tsuri-goshi").kanji, "釣腰");
+  assert.equal(BY_NAME.get("O-guruma").kanji, "大車");
+});
+
+test("the 3e dan line has its 26 techniques", () => {
+  const line = TECHNIQUES.filter((t) => t.dan === 3);
+  assert.equal(line.length, 26);
+  assert.equal(line.filter((t) => !GROUND_CATEGORIES.has(t.category)).length, 17);
+  assert.equal(BY_NAME.get("Yama-arashi").kanji, "山嵐");
+});
+
+test("every grade covers all seven families", () => {
+  for (const dan of [1, 2, 3]) {
+    assert.equal(new Set(TECHNIQUES.filter((t) => t.dan === dan).map((t) => t.category)).size, 7, `dan ${dan}`);
+  }
 });
