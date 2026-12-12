@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import {
-  GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
-  extractYoutubeId, filterTechniques, imagePath, newPhotoDeck, revealPhoto, techniquesOf,
+  GRADES, GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
+  extractYoutubeId, filterTechniques, gradesOf, hasPhoto, imagePath, newPhotoDeck, ofGrade,
+  parseDan, revealPhoto, techniquesOf, upToGrade,
 } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
@@ -48,7 +49,9 @@ test("exam draw covers every family without duplicates", () => {
       for (const c of cats) assert.ok(draw.some((t) => t.category === c));
     }
   }
-  assert.throws(() => drawByCategory(TECHNIQUES, standing, 2));
+  const two = drawByCategory(TECHNIQUES, standing, 2);
+  assert.equal(two.length, 2);
+  assert.equal(new Set(two.map((t) => t.category)).size, 2);
 });
 
 test("photo deck flow", () => {
@@ -78,3 +81,40 @@ test("stepTechnique moves through the families as one sequence", async () => {
   assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, -1), { category: CATS.at(-1), name: last.at(-1).name });
 });
 
+
+const FIX = [
+  { name: "A", category: "Koshi waza", dan: 1 }, { name: "B", category: "Te waza", dan: 1 },
+  { name: "C", category: "Koshi waza", dan: 2, photo: false }, { name: "D", category: "Ashi waza", dan: 2 },
+  { name: "E", category: "Sutemi waza", dan: 2 },
+];
+
+test("grades present in the data", () => {
+  assert.deepEqual(gradesOf(FIX), [1, 2]);
+  assert.deepEqual(ofGrade(FIX, 2).map((t) => t.name), ["C", "D", "E"]);
+  assert.deepEqual(upToGrade(FIX, 2).map((t) => t.name), ["A", "B", "C", "D", "E"]);
+  assert.deepEqual(upToGrade(FIX, 1).map((t) => t.name), ["A", "B"]);
+});
+
+test("parseDan accepts only an available grade", () => {
+  assert.equal(parseDan("2", [1, 2]), 2);
+  for (const v of ["3", "9", "abc", "", null, "1.5", " 2"]) assert.equal(parseDan(v, [1, 2]), null, String(v));
+});
+
+test("hasPhoto is true unless photo is false", () => {
+  assert.equal(hasPhoto(FIX[0]), true);
+  assert.equal(hasPhoto(FIX[2]), false);
+});
+
+test("a draw smaller than the families takes distinct families", () => {
+  const cats = ["Koshi waza", "Te waza", "Ashi waza", "Sutemi waza"];
+  for (let i = 0; i < 100; i++) {
+    const draw = drawByCategory(FIX, cats, 3);
+    assert.equal(draw.length, 3);
+    assert.equal(new Set(draw.map((t) => t.category)).size, 3);
+  }
+});
+
+test("grade table matches the 2026-2027 rules", () => {
+  assert.deepEqual([1, 2, 3].map((d) => [GRADES[d].standing, GRADES[d].ground]), [[6, 4], [6, 3], [3, 2]]);
+  assert.deepEqual([1, 2, 3].map((d) => GRADES[d].label), ["1er dan", "2e dan", "3e dan"]);
+});
