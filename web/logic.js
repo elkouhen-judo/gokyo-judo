@@ -23,6 +23,61 @@ export const FAMILY_BELTS = {
   "Kansetsu waza": "red",
 };
 
+// The UV2 of each grade, from the 2026-2027 official texts (§ 3.3): what the jury draws, and how the exam goes.
+export const GRADES = {
+  1: {
+    label: "1er dan", standing: 6, ground: 4,
+    exam: [
+      "Le jury demande 6 techniques debout (nage-waza) et 4 au sol (ne-waza), une par une, en couvrant toutes les familles.",
+      "Montre les projections en déplacement et les techniques au sol en situation d’étude (renversement ou position quadrupédique).",
+      "Une méconnaissance est admise dans chacun des deux domaines. L’épreuve dure 5 minutes au maximum.",
+    ],
+    drawNote: "Comme le jour de l’examen : 6 techniques debout et 4 au sol, toutes les familles représentées. Réalise-les dans l’ordre, sans chrono.",
+  },
+  2: {
+    label: "2e dan", standing: 6, ground: 3,
+    exam: [
+      "Tu commences par 1 technique debout et 1 au sol de ton choix, pendant 3 à 4 minutes.",
+      "Le jury demande ensuite 6 techniques debout (nage-waza) et 3 au sol (ne-waza), différentes des tiennes.",
+      "Montre les projections dans un contexte dynamique (déplacements, enchaînements) et les techniques au sol en situation d’étude. L’épreuve du jury dure 5 minutes au maximum.",
+    ],
+    drawNote: "Comme la partie du jury : 6 techniques debout et 3 au sol, tirées dans les programmes du 1er et du 2e dan. Réalise-les dans l’ordre, sans chrono.",
+  },
+  3: {
+    label: "3e dan", standing: 3, ground: 2,
+    exam: [
+      "Tu commences par 3 techniques debout de ton choix, dans des directions différentes, et 2 au sol à partir de situations de combat : 8 minutes au maximum.",
+      "Le jury demande ensuite 3 techniques debout et 2 au sol, en 5 minutes au maximum.",
+    ],
+    drawNote: "Comme la partie du jury : 3 techniques debout et 2 au sol, de familles différentes, tirées dans les programmes du 1er au 3e dan. Réalise-les dans l’ordre, sans chrono.",
+  },
+};
+
+// The grades that have techniques in the data, ascending.
+export function gradesOf(techniques) {
+  return [...new Set(techniques.map((t) => t.dan))].sort((a, b) => a - b);
+}
+
+// The techniques a grade adds (its line of the official annex).
+export function ofGrade(techniques, dan) {
+  return techniques.filter((t) => t.dan === dan);
+}
+
+// Everything the jury of a grade may ask: its line and the lines of the grades below.
+export function upToGrade(techniques, dan) {
+  return techniques.filter((t) => t.dan <= dan);
+}
+
+export function parseDan(value, available) {
+  if (!/^\d+$/.test(value ?? "")) return null;
+  const dan = Number(value);
+  return available.includes(dan) ? dan : null;
+}
+
+export function hasPhoto(technique) {
+  return technique.photo !== false;
+}
+
 export function beltOf(category) {
   return FAMILY_BELTS[category] || "black";
 }
@@ -83,9 +138,10 @@ export function shuffle(items, random = Math.random) {
   return sample(items, items.length, random);
 }
 
-// Draws `count` techniques with at least one from each category, without duplicates.
+// Draws `count` techniques without duplicates, with at least one from each category.
+// When there are fewer techniques to draw than categories, they come from distinct categories.
 export function drawByCategory(techniques, categories, count, random = Math.random) {
-  if (count < categories.length) throw new Error("The draw count must cover every requested category.");
+  if (count < categories.length) categories = sample(categories, count, random);
   const byCategory = categories.map((c) => techniques.filter((t) => t.category === c));
   if (byCategory.some((items) => items.length === 0)) throw new Error("Every requested category must contain techniques.");
   const total = byCategory.reduce((n, items) => n + items.length, 0);
