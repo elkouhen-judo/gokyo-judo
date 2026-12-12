@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import {
   GRADES, GROUND_CATEGORIES, answerPhoto, categoriesOf, currentPhoto, drawByCategory,
   extractYoutubeId, filterTechniques, gradesOf, hasPhoto, imagePath, newPhotoDeck, ofGrade,
-  parseDan, revealPhoto, techniquesOf, upToGrade,
+  ofDan, parseDan, revealPhoto, techniquesOf, upToGrade,
 } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
@@ -117,4 +117,12 @@ test("a draw smaller than the families takes distinct families", () => {
 test("grade table matches the 2026-2027 rules", () => {
   assert.deepEqual([1, 2, 3].map((d) => [GRADES[d].standing, GRADES[d].ground]), [[6, 4], [6, 3], [3, 2]]);
   assert.deepEqual([1, 2, 3].map((d) => GRADES[d].label), ["1er dan", "2e dan", "3e dan"]);
+});
+
+test("a saved draw or deck counts only for the grade it was made in", () => {
+  const draw = { dan: 2, standing: ["A"], ground: ["B"] };
+  assert.equal(ofDan(draw, 2), draw);
+  assert.equal(ofDan(draw, 1), null);
+  assert.equal(ofDan({ standing: [], ground: [] }, 1), null, "saved before grades existed");
+  assert.equal(ofDan(null, 1), null);
 });
