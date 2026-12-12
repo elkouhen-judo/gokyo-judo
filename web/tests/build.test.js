@@ -39,3 +39,42 @@ test("manifest makes the app installable", () => {
   assert.match(html, /<link rel="manifest" href="\/manifest.webmanifest">/);
   assert.match(html, /apple-touch-icon/);
 });
+
+// Runs the built service worker against in-memory caches.
+function loadWorker(cacheContents) {
+  const stores = new Map(Object.entries(cacheContents).map(([name, entries]) => [name, new Map(Object.entries(entries))]));
+  const open = async (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name);
+    return {
+      match: async (req) => store.get(new URL(typeof req === "string" ? req : req.url, "http://app.test").pathname),
+      put: async (req, res) => store.set(new URL(req.url).pathname, res),
+      delete: async (req) => store.delete(new URL(typeof req === "string" ? req : req.url, "http://app.test").pathname),
+      keys: async () => [...store.keys()].map((path) => ({ url: `http://app.test${path}` })),
+    };
+  };
+  const caches = {
+    open,
+    keys: async () => [...stores.keys()],
+    delete: async (name) => stores.delete(name),
+    match: async (req) => {
+      for (const name of stores.keys()) { const hit = await (await open(name)).match(req); if (hit) return hit; }
+      return undefined;
+    },
+  };
+  const listeners = {};
+  const self = { location: new URL("http://app.test/sw.js"), addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } };
+  new Function("self", "caches", "fetch", "Response", sw)(self, caches, async () => { throw new Error("offline"); }, Response);
+  return { listeners, stores };
+}
+
+test("the current version's files win over an older copy kept at runtime", async () => {
+  const version = sw.match(/const VERSION = "(\w+)"/)[1];
+  const { listeners } = loadWorker({
+    "gokyo-runtime": { "/techniques.json": "old" },
+    [`gokyo-shell-${version}`]: { "/techniques.json": "new" },
+  });
+  let answer;
+  listeners.fetch({ request: { method: "GET", url: "http://app.test/techniques.json", mode: "cors" }, respondWith: (p) => { answer = p; } });
+  assert.equal(await answer, "new");
+});
