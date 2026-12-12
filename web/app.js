@@ -1,5 +1,6 @@
 import {
   CATEGORY_DESCRIPTIONS,
+  GRADES,
   GROUND_CATEGORIES,
   answerPhoto,
   beltOf,
@@ -10,6 +11,7 @@ import {
   filterTechniques,
   formatName,
   gradesOf,
+  hasPhoto,
   imagePath,
   newPhotoDeck,
   ofGrade,
@@ -419,6 +421,15 @@ document.addEventListener("keydown", (event) => {
 function techRowHtml(category, item, dan) {
   const id = `zoom-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
   const name = formatName(item.name);
+  if (!hasPhoto(item)) {
+    return `<div class="tech-row">
+    <span class="thumb thumb-seal" aria-hidden="true">${sealHtml(item.kanji, "s")}</span>
+    ${techComparisonsHtml(item, selectionUrl(category, item.name, dan))}
+    <a class="tech-link" href="${esc(selectionUrl(category, item.name, dan))}">
+      <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
+    </a>
+  </div>`;
+  }
   return `<div class="tech-row">
     <input type="checkbox" class="zoom-toggle" id="${id}">
     <label class="thumb" for="${id}">
@@ -478,7 +489,7 @@ function renderReferentiel() {
       ${topbar()}
       <h1 class="title">Référentiel UV2</h1>
       ${gradeSwitchHtml(GRADE_LIST, sc.dan)}
-      <p class="lede">Les ${TECHNIQUES.length} techniques du programme du 1er dan, rangées par famille.</p>
+      <p class="lede">Les ${sc.line.length} techniques du programme du ${GRADES[sc.dan].label}, rangées par famille.</p>
       <a class="link-out" href="${esc(OFFICIAL_PDF_URL)}" target="_blank" rel="noopener noreferrer">Annexe technique officielle (PDF)${icon("external")}</a>
       ${installHtml()}
       <label class="search">${icon("search")}
@@ -488,12 +499,8 @@ function renderReferentiel() {
       <div id="results">${referentielResultsHtml(query, sc)}</div>
       <section class="exam" aria-labelledby="exam-title">
         <h2 class="section-title" id="exam-title">Le jour de l’UV2</h2>
-        <ul>
-          <li>Le jury demande 6 techniques debout (nage-waza) et 4 au sol (ne-waza), une par une, en couvrant toutes les familles.</li>
-          <li>Montre les projections en déplacement et les techniques au sol en situation d’étude (renversement ou position quadrupédique).</li>
-          <li>Une méconnaissance est admise dans chacun des deux domaines. L’épreuve dure 5 minutes au maximum.</li>
-        </ul>
-        <blockquote class="note"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>
+        <ul>${GRADES[sc.dan].exam.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+        ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
       <section class="contact" aria-labelledby="contact-title">
@@ -519,6 +526,9 @@ function renderReferentiel() {
 
 function drawItemHtml(index, technique) {
   const label = esc(formatName(technique.name));
+  if (!hasPhoto(technique)) {
+    return `<li class="draw-item" style="${beltStyle(technique.category)}"><div class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span></div></li>`;
+  }
   return `<li class="draw-item" style="${beltStyle(technique.category)}"><details>
     <summary class="draw-row"><span class="draw-number">${index}</span>${beltHtml(technique.category)}<span class="draw-name">${label}</span><span class="chip"><span class="when-closed">Voir la photo</span><span class="when-open">Masquer</span></span></summary>
     <img class="draw-photo" src="${esc(imagePath(technique.name))}" alt="Photo de ${label}" loading="lazy">
@@ -527,6 +537,7 @@ function drawItemHtml(index, technique) {
 
 function renderExamMode(container, sc) {
   const { pool, poolCategories } = sc;
+  const { standing, ground, drawNote } = GRADES[sc.dan];
   const draw = store.get("exam-draw");
   const sections = draw
     ? [["Debout", "standing"], ["Au sol", "ground"]]
@@ -536,21 +547,23 @@ function renderExamMode(container, sc) {
       .join("")
     : "";
   container.innerHTML = `
-    <p class="note">Comme le jour de l’examen : 6 techniques debout et 4 au sol, toutes les familles représentées. Réalise-les dans l’ordre, sans chrono.</p>
-    <button type="button" class="btn btn-primary" id="new-draw">${draw ? "Refaire un tirage" : "Tirer 10 techniques"}</button>
+    <p class="note">${esc(drawNote)}</p>
+    <button type="button" class="btn btn-primary" id="new-draw">${draw ? "Refaire un tirage" : `Tirer ${standing + ground} techniques`}</button>
     ${sections}`;
   container.querySelector("#new-draw").addEventListener("click", () => {
     store.set("exam-draw", {
-      standing: drawByCategory(pool, poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)), 6).map((t) => t.name),
-      ground: drawByCategory(pool, poolCategories.filter((c) => GROUND_CATEGORIES.has(c)), 4).map((t) => t.name),
+      standing: drawByCategory(pool, poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)), standing).map((t) => t.name),
+      ground: drawByCategory(pool, poolCategories.filter((c) => GROUND_CATEGORIES.has(c)), ground).map((t) => t.name),
     });
     renderExamMode(container, sc);
   });
 }
 
 function renderPhotoMode(container, sc) {
+  const photos = sc.pool.filter(hasPhoto);
+  const names = new Set(photos.map((t) => t.name));
   let deck = store.get("photo-deck");
-  if (!deck || deck.order.some((n) => !BY_NAME.has(n))) deck = newPhotoDeck(TECHNIQUES);
+  if (!deck || deck.order.some((n) => !names.has(n))) deck = newPhotoDeck(photos);
   const update = (next) => {
     store.set("photo-deck", next);
     renderPhotoMode(container, sc);
@@ -571,7 +584,7 @@ function renderPhotoMode(container, sc) {
       </section>
       <section class="draw"><h2 class="section-title">À revoir<span class="count">${deck.review.length}</span></h2>${review}</section>
       <div class="quiz-actions single"><button type="button" class="btn btn-primary" id="photo-restart">Mélanger et recommencer</button></div>`;
-    container.querySelector("#photo-restart").addEventListener("click", () => update(newPhotoDeck(TECHNIQUES)));
+    container.querySelector("#photo-restart").addEventListener("click", () => update(newPhotoDeck(photos)));
     return;
   }
 

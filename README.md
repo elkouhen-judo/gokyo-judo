@@ -1,10 +1,11 @@
 # gokyo
 
-Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV2 (programme du 1er dan). C’est une application web statique, sans backend, déployée sur Vercel.
+Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV2, du 1er au 3e dan. C’est une application web statique, sans backend, déployée sur Vercel.
 
 - **Techniques** : une technique par écran, avec sa photo, son kanji, sa description et sa vidéo.
-- **Référentiel** : les 35 techniques rangées par famille, avec une recherche et le lien vers l’annexe officielle de la FFJudo.
-- **Défi UV2** : un tirage de 10 techniques comme le jour de l’examen, ou un quiz pour reconnaître les techniques en photo.
+- **Grade** : le judoka choisit son grade (1er, 2e ou 3e dan) ; toutes les pages le suivent.
+- **Référentiel** : les techniques du grade rangées par famille, avec une recherche et le lien vers l’annexe officielle de la FFJudo.
+- **Défi UV2** : un tirage comme le jour de l’examen, selon le grade (6 + 4 au 1er dan, 6 + 3 au 2e, 3 + 2 au 3e), ou un quiz pour reconnaître les techniques en photo.
 
 Le [PRD](PRD.md) décrit les utilisateurs et les parcours. La [spécification technique](spec.md) décrit les données et l’architecture. Le [design system « Tatami »](docs/design-system.md) décrit les couleurs, la typographie et les composants.
 
