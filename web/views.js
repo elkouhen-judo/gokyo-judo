@@ -157,16 +157,26 @@ function lexiconIntro(dan) {
   return `Les mots japonais que le ${GRADES[dan].label} ajoute aux noms des techniques ; ${below}.`;
 }
 
+// A lexicon sense's example: a link to the technique, or the family when only a family name uses the word.
+function lexiconExampleHtml(example) {
+  if (!example) return "";
+  const { technique, family } = example;
+  const body = technique
+    ? `<a href="${esc(selectionUrl(technique.category, technique.name, technique.dan))}">${esc(formatName(technique.name))}</a>`
+    : `famille ${esc(family)}`;
+  return `<span class="lexicon-example">ex. ${body}</span>`;
+}
+
 // The Référentiel's lexicon: the words the grade adds to the names (from lexiconOf), then the judo terms.
 export function lexiconHtml(entries, dan) {
   const row = (term, kanji, fr) => `<div class="lexicon-row"><dt><span class="lexicon-word">${term}</span>`
-    + `<span class="lexicon-kanji" lang="ja">${esc(kanji)}</span></dt><dd>${esc(fr)}</dd></div>`;
+    + `<span class="lexicon-kanji" lang="ja">${esc(kanji)}</span></dt><dd>${fr}</dd></div>`;
   const words = entries.map((e) => row(
     e.forms.map(esc).join(" · "),
     e.senses.map((s) => s.kanji).join(" "),
-    [...new Set(e.senses.map((s) => s.fr))].join(" ; "),
+    e.senses.map((s) => `<span class="lexicon-sense">${esc(s.fr)}${lexiconExampleHtml(s.example)}</span>`).join(""),
   )).join("");
-  const terms = JUDO_TERMS.map((t) => row(esc(t.word), t.kanji, t.fr)).join("");
+  const terms = JUDO_TERMS.map((t) => row(esc(t.word), t.kanji, esc(t.fr))).join("");
   return `<section class="lexicon" aria-labelledby="lexicon-title">
     <h2 class="section-title" id="lexicon-title">Lexique<span class="count">${plural(entries.length, "mot")}</span></h2>
     <p class="hint">${esc(lexiconIntro(dan))} Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>

@@ -56,3 +56,25 @@ test("past the 1er dan, the lexicon keeps only the words, or kanji, the grades b
   const all = new Set([1, 2, 3].flatMap((d) => lexiconOf(ofGrade(TECHNIQUES, d), TECHNIQUES.filter((t) => t.dan < d)).map((e) => e.word)));
   for (const t of TECHNIQUES) for (const w of words(t.name)) assert.ok(all.has(baseOf(w)), w);
 });
+
+test("each sense shows an example: a technique that writes it, or the family when no technique does", () => {
+  for (const d of [1, 2, 3]) {
+    const line = ofGrade(TECHNIQUES, d);
+    for (const e of lexiconOf(line, TECHNIQUES.filter((t) => t.dan < d))) {
+      for (const s of e.senses) {
+        const { technique, family } = s.example;
+        if (technique) {
+          assert.ok(line.includes(technique), `${e.word}: the example belongs to the ${d}e dan`);
+          assert.ok(words(technique.name).some((w) => baseOf(w) === e.word), `${e.word} is not in ${technique.name}`);
+          assert.ok(technique.kanji.includes(s.kanji), `${s.kanji} is not in ${technique.kanji}`);
+        } else {
+          assert.ok(words(family).some((w) => baseOf(w) === e.word), `${e.word} is not in ${family}`);
+          assert.ok(!line.some((t) => words(t.name).some((w) => baseOf(w) === e.word)), `${e.word} has a technique to show`);
+        }
+      }
+    }
+  }
+  const first = lexiconOf(ofGrade(TECHNIQUES, 1));
+  assert.deepEqual(first.find((e) => e.word === "kata").senses.map((s) => s.example.technique.name), ["Kata-guruma", "Kata-juji-jime"]);
+  assert.equal(first.find((e) => e.word === "waza").senses[0].example.family, "Koshi waza");
+});

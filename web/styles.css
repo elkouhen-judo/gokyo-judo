@@ -339,7 +339,9 @@ h1, h2, h3, p { margin: 0; }
 .lexicon-row dt { display: flex; align-items: baseline; gap: var(--space-2); }
 .lexicon-word { font-weight: 700; }
 .lexicon-kanji { color: var(--color-text-muted); }
-.lexicon-row dd { margin: 0; color: var(--color-text-muted); font-size: var(--step--1); }
+.lexicon-row dd { display: grid; gap: 2px; margin: 0; color: var(--color-text-muted); font-size: var(--step--1); }
+.lexicon-example { margin-left: var(--space-2); }
+.lexicon-example a { color: var(--color-text); font-weight: 600; text-underline-offset: 3px; }
 .lexicon-subtitle { margin: var(--space-5) 0 var(--space-2); font-size: var(--step-1); font-weight: 750; }
 .contact { margin-top: var(--space-7); }
 .contact p { margin: 0 0 var(--space-2); color: var(--color-text-muted); }

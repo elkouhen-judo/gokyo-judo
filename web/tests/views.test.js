@@ -119,12 +119,16 @@ test("selection links carry the grade only beyond the 1er dan", () => {
 
 test("the lexicon shows each word with its forms, kanji and meaning, then the judo terms", () => {
   const html = lexiconHtml([
-    { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche" }] },
-    { word: "kata", forms: ["kata"], senses: [{ kanji: "肩", fr: "épaule" }, { kanji: "片", fr: "<un> seul" }] },
+    { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche", example: { technique: { name: "Hane-goshi", category: "Koshi waza", dan: 2 } } }] },
+    { word: "kata", forms: ["kata"], senses: [
+      { kanji: "肩", fr: "épaule", example: { technique: { name: "Kata-guruma", category: "Te waza", dan: 1 } } },
+      { kanji: "片", fr: "<un> seul", example: { family: "Shime <waza>" } },
+    ] },
   ], 1);
   assert.match(html, /<h2 class="section-title" id="lexicon-title">Lexique<span class="count">2 mots<\/span>/);
-  assert.match(html, /koshi · goshi<\/span><span class="lexicon-kanji" lang="ja">腰<\/span><\/dt><dd>hanche<\/dd>/);
-  assert.match(html, /肩 片<\/span><\/dt><dd>épaule ; &lt;un&gt; seul<\/dd>/);
+  assert.match(html, /koshi · goshi<\/span><span class="lexicon-kanji" lang="ja">腰<\/span><\/dt><dd><span class="lexicon-sense">hanche<span class="lexicon-example">ex\. <a href="\/\?category=Koshi\+waza&amp;technique=Hane-goshi&amp;dan=2">Hane goshi<\/a><\/span><\/span><\/dd>/);
+  assert.match(html, /肩 片<\/span><\/dt><dd><span class="lexicon-sense">épaule<span class="lexicon-example">ex\. <a href="\/\?category=Te\+waza&amp;technique=Kata-guruma">Kata guruma<\/a>/);
+  assert.match(html, /&lt;un&gt; seul<span class="lexicon-example">ex\. famille Shime &lt;waza&gt;<\/span>/, "a family example is text, escaped");
   assert.match(html, /des techniques et des familles du 1er dan/);
   assert.match(html, /Les autres mots de la page/);
   assert.match(html, />tori<\/span>/);
