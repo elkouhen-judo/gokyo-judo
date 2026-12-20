@@ -16,7 +16,8 @@ import {
   techniquesOf,
   upToGrade,
 } from "./logic.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
+import { lexiconOf } from "./lexicon.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -491,6 +492,7 @@ function renderReferentiel() {
         ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
+      ${lexiconHtml(lexiconOf(sc.line), GRADES[sc.dan].label)}
     </div>`;
 
   // "toggle" does not bubble: listen in the capture phase.

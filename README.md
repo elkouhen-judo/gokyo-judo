@@ -4,7 +4,7 @@ Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV
 
 - **Techniques** : une technique par écran, avec son kanji, sa description et sa vidéo.
 - **Grade** : le judoka choisit son grade (1er, 2e ou 3e dan) ; toutes les pages le suivent.
-- **Référentiel** : les techniques du grade rangées par famille, avec une recherche et le lien vers l’annexe officielle de la FFJudo.
+- **Référentiel** : les techniques du grade rangées par famille, avec une recherche, le lien vers l’annexe officielle de la FFJudo et un lexique des mots japonais des noms.
 - **Défi UV2** : un tirage comme le jour de l’examen, selon le grade (6 + 4 au 1er dan, 6 + 3 au 2e, 3 + 2 au 3e).
 - **À propos** (`/a-propos`, bouton ⓘ en haut de chaque page) : l’objectif de l’appli, l’origine des contenus, les données et le contact.
 

@@ -1,5 +1,6 @@
 // Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
 import { GRADES, beltOf, extractYoutubeId, formatName } from "./logic.js";
+import { JUDO_TERMS } from "./lexicon.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -148,4 +149,23 @@ export function gradePickerHtml(grades, current, extra = "") {
     .map((dan) => `<option value="${dan}"${dan === current ? " selected" : ""}>${esc(GRADES[dan].label)}</option>`)
     .join("");
   return `<label class="grade-pick${extra ? ` ${extra}` : ""}"><select data-grade-pick aria-label="Grade">${options}</select>${icon("chevronDown", "icon grade-pick-chevron")}</label>`;
+}
+
+// The Référentiel's lexicon: the words of the grade's names (from lexiconOf), then the judo terms.
+export function lexiconHtml(entries, gradeLabel) {
+  const row = (term, kanji, fr) => `<div class="lexicon-row"><dt><span class="lexicon-word">${term}</span>`
+    + `<span class="lexicon-kanji" lang="ja">${esc(kanji)}</span></dt><dd>${esc(fr)}</dd></div>`;
+  const words = entries.map((e) => row(
+    e.forms.map(esc).join(" · "),
+    e.senses.map((s) => s.kanji).join(" "),
+    [...new Set(e.senses.map((s) => s.fr))].join(" ; "),
+  )).join("");
+  const terms = JUDO_TERMS.map((t) => row(esc(t.word), t.kanji, t.fr)).join("");
+  return `<section class="lexicon" aria-labelledby="lexicon-title">
+    <h2 class="section-title" id="lexicon-title">Lexique<span class="count">${plural(entries.length, "mot")}</span></h2>
+    <p class="hint">Les mots japonais qui composent les noms des techniques et des familles du ${esc(gradeLabel)}. Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>
+    <dl class="lexicon-list">${words}</dl>
+    <h3 class="lexicon-subtitle">Les autres mots de la page</h3>
+    <dl class="lexicon-list">${terms}</dl>
+  </section>`;
 }

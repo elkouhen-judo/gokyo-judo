@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
+import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, lexiconHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -115,4 +115,18 @@ test("grade picker is one select, hidden with a single grade, on the current gra
 test("selection links carry the grade only beyond the 1er dan", () => {
   assert.equal(selectionUrl("Ashi waza", "O-soto-gari", 1), "/?category=Ashi+waza&technique=O-soto-gari");
   assert.equal(selectionUrl("Ashi waza", "O-guruma", 2), "/?category=Ashi+waza&technique=O-guruma&dan=2");
+});
+
+test("the lexicon shows each word with its forms, kanji and meaning, then the judo terms", () => {
+  const html = lexiconHtml([
+    { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche" }] },
+    { word: "kata", forms: ["kata"], senses: [{ kanji: "肩", fr: "épaule" }, { kanji: "片", fr: "<un> seul" }] },
+  ], "1er dan");
+  assert.match(html, /<h2 class="section-title" id="lexicon-title">Lexique<span class="count">2 mots<\/span>/);
+  assert.match(html, /koshi · goshi<\/span><span class="lexicon-kanji" lang="ja">腰<\/span><\/dt><dd>hanche<\/dd>/);
+  assert.match(html, /肩 片<\/span><\/dt><dd>épaule ; &lt;un&gt; seul<\/dd>/);
+  assert.match(html, /des techniques et des familles du 1er dan/);
+  assert.match(html, /Les autres mots de la page/);
+  assert.match(html, />tori<\/span>/);
+  assert.match(html, />uke<\/span>/);
 });

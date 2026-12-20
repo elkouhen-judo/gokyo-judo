@@ -12,11 +12,12 @@ const precache = JSON.parse(sw.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1]);
 test("build subsets the kanji font to the techniques' kanji", () => {
   assert.doesNotMatch(html, /KANJI_SUBSET/);
   assert.match(html, new RegExp(`text=[^"]*${encodeURIComponent("払")}`));
+  assert.match(html, new RegExp(`text=[^"]*${encodeURIComponent("寝")}`), "the lexicon's kanji are in the subset");
 });
 
 test("service worker precaches the shell and the data, and no technique photo", () => {
   assert.doesNotMatch(sw, /__VERSION__|__PRECACHE__/);
-  for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest"]) {
+  for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/lexicon.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest"]) {
     assert.ok(precache.includes(url), url);
   }
   assert.ok(!precache.some((url) => url.startsWith("/assets/techniques/")));

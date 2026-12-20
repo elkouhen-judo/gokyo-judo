@@ -2,6 +2,7 @@
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, sep } from "node:path";
+import { JUDO_TERMS, LEXICON } from "../web/lexicon.js";
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
@@ -9,9 +10,10 @@ cpSync("web", "dist", { recursive: true, filter: (src) => !src.startsWith("web/t
 cpSync("techniques.json", "dist/techniques.json");
 cpSync("assets", "dist/assets", { recursive: true });
 
-// Subset the kanji font to the characters the app actually shows.
+// Subset the kanji font to the characters the app actually shows: the techniques' and the lexicon's.
 const techniques = JSON.parse(readFileSync("techniques.json", "utf8"));
-const kanji = [...new Set(techniques.map((t) => t.kanji || "").join(""))].join("");
+const lexiconKanji = [...Object.values(LEXICON).flatMap((e) => e.senses), ...JUDO_TERMS].map((s) => s.kanji);
+const kanji = [...new Set([...techniques.map((t) => t.kanji || ""), ...lexiconKanji].join(""))].join("");
 const html = readFileSync("dist/index.html", "utf8").replaceAll("KANJI_SUBSET", encodeURIComponent(kanji));
 writeFileSync("dist/index.html", html);
 

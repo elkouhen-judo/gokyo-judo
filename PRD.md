@@ -81,6 +81,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 - Un nouveau tirage reste affiché jusqu’à ce que le judoka en demande un autre.
 - Chaque technique du référentiel mène à sa fiche avec la catégorie et la technique sélectionnées.
 - Un lien vers le document officiel FFJudo est visible sur la page Référentiel.
+- Le Référentiel se termine par un lexique : chaque mot japonais des noms de techniques et de familles du grade, avec son kanji et son sens, puis les termes tori, uke, nage-waza et ne-waza.
 - Chaque page donne accès aux deux autres vues depuis son en-tête.
 - Les boutons restent visibles, compréhensibles et faciles à toucher sur petit écran.
 - Le titre et le lien vers la source officielle laissent apparaître rapidement les premières catégories du référentiel.
