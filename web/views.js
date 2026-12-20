@@ -151,8 +151,14 @@ export function gradePickerHtml(grades, current, extra = "") {
   return `<label class="grade-pick${extra ? ` ${extra}` : ""}"><select data-grade-pick aria-label="Grade">${options}</select>${icon("chevronDown", "icon grade-pick-chevron")}</label>`;
 }
 
-// The Référentiel's lexicon: the words of the grade's names (from lexiconOf), then the judo terms.
-export function lexiconHtml(entries, gradeLabel) {
+function lexiconIntro(dan) {
+  if (dan === 1) return `Les mots japonais qui composent les noms des techniques et des familles du ${GRADES[1].label}.`;
+  const below = dan === 2 ? `ceux du ${GRADES[1].label} sont dans son lexique` : "ceux des grades précédents sont dans leurs lexiques";
+  return `Les mots japonais que le ${GRADES[dan].label} ajoute aux noms des techniques ; ${below}.`;
+}
+
+// The Référentiel's lexicon: the words the grade adds to the names (from lexiconOf), then the judo terms.
+export function lexiconHtml(entries, dan) {
   const row = (term, kanji, fr) => `<div class="lexicon-row"><dt><span class="lexicon-word">${term}</span>`
     + `<span class="lexicon-kanji" lang="ja">${esc(kanji)}</span></dt><dd>${esc(fr)}</dd></div>`;
   const words = entries.map((e) => row(
@@ -163,7 +169,7 @@ export function lexiconHtml(entries, gradeLabel) {
   const terms = JUDO_TERMS.map((t) => row(esc(t.word), t.kanji, t.fr)).join("");
   return `<section class="lexicon" aria-labelledby="lexicon-title">
     <h2 class="section-title" id="lexicon-title">Lexique<span class="count">${plural(entries.length, "mot")}</span></h2>
-    <p class="hint">Les mots japonais qui composent les noms des techniques et des familles du ${esc(gradeLabel)}. Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>
+    <p class="hint">${esc(lexiconIntro(dan))} Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>
     <dl class="lexicon-list">${words}</dl>
     <h3 class="lexicon-subtitle">Les autres mots de la page</h3>
     <dl class="lexicon-list">${terms}</dl>

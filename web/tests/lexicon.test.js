@@ -42,3 +42,17 @@ test("a word written two ways keeps only the kanji of the grade's techniques", (
   const ashi1 = lexiconOf(ofGrade(TECHNIQUES, 1)).find((e) => e.word === "ashi");
   assert.deepEqual(ashi1.senses.map((s) => s.kanji), ["足"]);
 });
+
+test("past the 1er dan, the lexicon keeps only the words, or kanji, the grades below lack", () => {
+  const second = lexiconOf(ofGrade(TECHNIQUES, 2), ofGrade(TECHNIQUES, 1));
+  const added = second.map((e) => e.word);
+  assert.ok(added.includes("tsubame") && added.includes("kuzure"));
+  assert.ok(!added.includes("koshi") && !added.includes("kari") && !added.includes("waza"), "1er dan words stay in its lexicon");
+  const third = lexiconOf(ofGrade(TECHNIQUES, 3), TECHNIQUES.filter((t) => t.dan < 3));
+  const ashi = third.find((e) => e.word === "ashi");
+  assert.deepEqual(ashi.senses.map((s) => s.kanji), ["脚"], "a known word comes back only with its new kanji");
+  assert.ok(!third.some((e) => e.word === "kata"), "kata adds no kanji at the 3e dan");
+  // Each grade's lexicon, together, covers every word of every name.
+  const all = new Set([1, 2, 3].flatMap((d) => lexiconOf(ofGrade(TECHNIQUES, d), TECHNIQUES.filter((t) => t.dan < d)).map((e) => e.word)));
+  for (const t of TECHNIQUES) for (const w of words(t.name)) assert.ok(all.has(baseOf(w)), w);
+});

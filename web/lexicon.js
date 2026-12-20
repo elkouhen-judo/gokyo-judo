@@ -101,8 +101,9 @@ export function baseOf(form) {
 }
 
 // The words of these techniques' names and families, alphabetical by the form shown first. Each keeps the forms the names use
-// and, for a word with several kanji, only the senses these techniques write.
-export function lexiconOf(techniques) {
+// and, for a word with several kanji, only the senses these techniques write. Given the techniques of the grades below,
+// it keeps only what they lack: a new word, or a known word with a new kanji (ashi written 脚 at the 3e dan).
+export function lexiconOf(techniques, known = []) {
   const found = new Map(); // base -> { forms: Set, kanji: Set }
   const add = (form, kanji) => {
     const base = baseOf(form);
@@ -118,11 +119,13 @@ export function lexiconOf(techniques) {
     for (const form of wordsOf(t.name)) add(form, t.kanji || "");
     for (const form of wordsOf(t.category)) add(form, null);
   }
+  const seen = new Set(known.length ? lexiconOf(known).flatMap((e) => e.senses.map((s) => `${e.word} ${s.kanji}`)) : []);
   return [...found.entries()]
     .map(([base, { forms, kanji }]) => ({
       word: base,
       forms: (LEXICON[base].forms || [base]).filter((f) => forms.has(f)),
-      senses: LEXICON[base].senses.filter((s) => kanji.has(s.kanji)),
+      senses: LEXICON[base].senses.filter((s) => kanji.has(s.kanji) && !seen.has(`${base} ${s.kanji}`)),
     }))
+    .filter((e) => e.senses.length)
     .sort((a, b) => a.forms[0].localeCompare(b.forms[0])); // in the order a reader looks them up
 }

@@ -121,7 +121,7 @@ test("the lexicon shows each word with its forms, kanji and meaning, then the ju
   const html = lexiconHtml([
     { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche" }] },
     { word: "kata", forms: ["kata"], senses: [{ kanji: "肩", fr: "épaule" }, { kanji: "片", fr: "<un> seul" }] },
-  ], "1er dan");
+  ], 1);
   assert.match(html, /<h2 class="section-title" id="lexicon-title">Lexique<span class="count">2 mots<\/span>/);
   assert.match(html, /koshi · goshi<\/span><span class="lexicon-kanji" lang="ja">腰<\/span><\/dt><dd>hanche<\/dd>/);
   assert.match(html, /肩 片<\/span><\/dt><dd>épaule ; &lt;un&gt; seul<\/dd>/);
@@ -129,4 +129,9 @@ test("the lexicon shows each word with its forms, kanji and meaning, then the ju
   assert.match(html, /Les autres mots de la page/);
   assert.match(html, />tori<\/span>/);
   assert.match(html, />uke<\/span>/);
+});
+
+test("past the 1er dan, the lexicon says it lists only the words the grade adds", () => {
+  assert.match(lexiconHtml([], 2), /que le 2e dan ajoute aux noms des techniques ; ceux du 1er dan sont dans son lexique\./);
+  assert.match(lexiconHtml([], 3), /que le 3e dan ajoute .* ceux des grades précédents sont dans leurs lexiques\./);
 });

@@ -492,7 +492,7 @@ function renderReferentiel() {
         ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
-      ${lexiconHtml(lexiconOf(sc.line), GRADES[sc.dan].label)}
+      ${lexiconHtml(lexiconOf(sc.line, sc.pool.filter((t) => t.dan < sc.dan)), sc.dan)}
     </div>`;
 
   // "toggle" does not bubble: listen in the capture phase.
