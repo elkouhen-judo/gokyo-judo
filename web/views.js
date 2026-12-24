@@ -1,6 +1,6 @@
 // Pure HTML builders shared by the pages. No DOM access: tested with `node --test`.
 import { GRADES, beltOf, extractYoutubeId, formatName } from "./logic.js";
-import { JUDO_TERMS } from "./lexicon.js";
+import { JUDO_TERMS, filterLexicon } from "./lexicon.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -9,6 +9,7 @@ export const esc = (value) =>
 const ICON_PATHS = {
   techniques: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/>',
   referentiel: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
+  lexique: '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
   defi: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
   arrowLeft: '<path d="M11 5l-7 7 7 7M4 12h16"/>',
   arrowRight: '<path d="M13 5l7 7-7 7M20 12H4"/>',
@@ -110,6 +111,7 @@ export function embedUrl(id, origin) {
 export const TABS = [
   { key: "home", href: "/", label: "Techniques", icon: "techniques" },
   { key: "ref", href: "/referentiel", label: "Référentiel", icon: "referentiel" },
+  { key: "lexicon", href: "/lexique", label: "Lexique", icon: "lexique" },
   { key: "uv2", href: "/defi", label: "Défi", icon: "defi" },
 ];
 
@@ -123,6 +125,7 @@ export function tabBarHtml(current) {
 export function routeKey(pathname) {
   const path = pathname.replace(/\/+$/, "").toLowerCase() || "/";
   if (path === "/referentiel") return "ref";
+  if (path === "/lexique") return "lexicon";
   if (path === "/defi" || path === "/defi_uv2") return "uv2";
   if (path === "/design") return "design";
   if (path === "/a-propos") return "about";
@@ -151,7 +154,7 @@ export function gradePickerHtml(grades, current, extra = "") {
   return `<label class="grade-pick${extra ? ` ${extra}` : ""}"><select data-grade-pick aria-label="Grade">${options}</select>${icon("chevronDown", "icon grade-pick-chevron")}</label>`;
 }
 
-function lexiconIntro(dan) {
+export function lexiconIntro(dan) {
   if (dan === 1) return `Les mots japonais qui composent les noms des techniques et des familles du ${GRADES[1].label}.`;
   const below = dan === 2 ? `ceux du ${GRADES[1].label} sont dans son lexique` : "ceux des grades précédents sont dans leurs lexiques";
   return `Les mots japonais que le ${GRADES[dan].label} ajoute aux noms des techniques ; ${below}.`;
@@ -167,21 +170,32 @@ function lexiconExampleHtml(example) {
   return `<span class="lexicon-example">ex. ${body}</span>`;
 }
 
-// The Référentiel's lexicon: the words the grade adds to the names (from lexiconOf), then the judo terms.
-export function lexiconHtml(entries, dan) {
-  const row = (term, kanji, fr) => `<div class="lexicon-row"><dt><span class="lexicon-word">${term}</span>`
+function lexiconRowHtml(term, kanji, fr) {
+  return `<div class="lexicon-row"><dt><span class="lexicon-word">${term}</span>`
     + `<span class="lexicon-kanji" lang="ja">${esc(kanji)}</span></dt><dd>${fr}</dd></div>`;
-  const words = entries.map((e) => row(
-    e.forms.map(esc).join(" · "),
-    e.senses.map((s) => s.kanji).join(" "),
-    e.senses.map((s) => `<span class="lexicon-sense">${esc(s.fr)}${lexiconExampleHtml(s.example)}</span>`).join(""),
-  )).join("");
-  const terms = JUDO_TERMS.map((t) => row(esc(t.word), t.kanji, esc(t.fr))).join("");
-  return `<section class="lexicon" aria-labelledby="lexicon-title">
-    <h2 class="section-title" id="lexicon-title">Lexique<span class="count">${plural(entries.length, "mot")}</span></h2>
-    <p class="hint">${esc(lexiconIntro(dan))} Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>
-    <dl class="lexicon-list">${words}</dl>
-    <h3 class="lexicon-subtitle">Les autres mots de la page</h3>
-    <dl class="lexicon-list">${terms}</dl>
-  </section>`;
+}
+
+function lexiconSectionHtml(title, rows, count = "") {
+  return `<section class="lexicon"><h2 class="section-title">${esc(title)}${count && `<span class="count">${count}</span>`}</h2>
+    <dl class="lexicon-list">${rows.join("")}</dl></section>`;
+}
+
+// The Lexique page's words: those the grade adds to the names, then the judo terms. `lexicons` maps each
+// grade to its entries (from lexiconOf). A search also shows the other grades' matches, after the current grade's.
+export function lexiconHtml(lexicons, dan, query = "") {
+  const searching = Boolean(query.trim());
+  const grades = searching ? [dan, ...[...lexicons.keys()].filter((d) => d !== dan)] : [dan];
+  const sections = grades.map((d) => [d, filterLexicon(lexicons.get(d), query)])
+    .filter(([, entries]) => entries.length)
+    .map(([d, entries]) => lexiconSectionHtml(GRADES[d].label, entries.map((e) => lexiconRowHtml(
+      e.forms.map(esc).join(" · "),
+      e.senses.map((s) => s.kanji).join(" "),
+      e.senses.map((s) => `<span class="lexicon-sense">${esc(s.fr)}${lexiconExampleHtml(s.example)}</span>`).join(""),
+    )), plural(entries.length, "mot")));
+  const terms = filterLexicon(JUDO_TERMS, query);
+  if (terms.length) {
+    sections.push(lexiconSectionHtml("Autres mots à connaître", terms.map((t) => lexiconRowHtml(esc(t.word), t.kanji, esc(t.fr)))));
+  }
+  return sections.join("")
+    || '<p class="empty">Aucun mot ne correspond. Essaie un mot japonais, par exemple « gari », ou français, par exemple « hanche ».</p>';
 }

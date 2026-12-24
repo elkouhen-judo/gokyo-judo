@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, lexiconHtml, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
+import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, lexiconHtml, lexiconIntro, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -69,7 +69,7 @@ test("seal writes the kanji, and nothing without kanji", () => {
 
 test("tab bar has three tabs with the current one marked", () => {
   const html = tabBarHtml("ref");
-  assert.equal(html.match(/class="tab-link/g).length, 3);
+  assert.equal(html.match(/class="tab-link/g).length, 4);
   assert.equal(html.match(/aria-current="page"/g).length, 1);
   assert.match(html, /<a class="tab-link is-current" href="\/referentiel"/);
 });
@@ -77,6 +77,7 @@ test("tab bar has three tabs with the current one marked", () => {
 test("routes, including the legacy Streamlit paths", () => {
   assert.equal(routeKey("/"), "home");
   assert.equal(routeKey("/Referentiel/"), "ref");
+  assert.equal(routeKey("/lexique"), "lexicon");
   assert.equal(routeKey("/Defi_UV2"), "uv2");
   assert.equal(routeKey("/design"), "design");
   assert.equal(routeKey("/a-propos"), "about");
@@ -117,25 +118,36 @@ test("selection links carry the grade only beyond the 1er dan", () => {
   assert.equal(selectionUrl("Ashi waza", "O-guruma", 2), "/?category=Ashi+waza&technique=O-guruma&dan=2");
 });
 
+const KOSHI = { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche", example: { technique: { name: "Hane-goshi", category: "Koshi waza", dan: 2 } } }] };
+const KATA = { word: "kata", forms: ["kata"], senses: [
+  { kanji: "肩", fr: "épaule", example: { technique: { name: "Kata-guruma", category: "Te waza", dan: 1 } } },
+  { kanji: "片", fr: "<un> seul", example: { family: "Shime <waza>" } },
+] };
+
 test("the lexicon shows each word with its forms, kanji and meaning, then the judo terms", () => {
-  const html = lexiconHtml([
-    { word: "koshi", forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche", example: { technique: { name: "Hane-goshi", category: "Koshi waza", dan: 2 } } }] },
-    { word: "kata", forms: ["kata"], senses: [
-      { kanji: "肩", fr: "épaule", example: { technique: { name: "Kata-guruma", category: "Te waza", dan: 1 } } },
-      { kanji: "片", fr: "<un> seul", example: { family: "Shime <waza>" } },
-    ] },
-  ], 1);
-  assert.match(html, /<h2 class="section-title" id="lexicon-title">Lexique<span class="count">2 mots<\/span>/);
+  const html = lexiconHtml(new Map([[1, [KOSHI, KATA]], [2, []]]), 1);
+  assert.match(html, /1er dan<span class="count">2 mots<\/span>/);
   assert.match(html, /koshi · goshi<\/span><span class="lexicon-kanji" lang="ja">腰<\/span><\/dt><dd><span class="lexicon-sense">hanche<span class="lexicon-example">ex\. <a href="\/\?category=Koshi\+waza&amp;technique=Hane-goshi&amp;dan=2">Hane goshi<\/a><\/span><\/span><\/dd>/);
   assert.match(html, /肩 片<\/span><\/dt><dd><span class="lexicon-sense">épaule<span class="lexicon-example">ex\. <a href="\/\?category=Te\+waza&amp;technique=Kata-guruma">Kata guruma<\/a>/);
   assert.match(html, /&lt;un&gt; seul<span class="lexicon-example">ex\. famille Shime &lt;waza&gt;<\/span>/, "a family example is text, escaped");
-  assert.match(html, /des techniques et des familles du 1er dan/);
-  assert.match(html, /Les autres mots de la page/);
+  assert.match(html, /Autres mots à connaître/);
   assert.match(html, />tori<\/span>/);
   assert.match(html, />uke<\/span>/);
 });
 
+test("without a search the lexicon keeps to the grade; a search also shows the other grades' words, named", () => {
+  const lexicons = new Map([[1, [KOSHI]], [2, [KATA]]]);
+  assert.doesNotMatch(lexiconHtml(lexicons, 2), /hanche/);
+  const found = lexiconHtml(lexicons, 2, "Goshi");
+  assert.match(found, /1er dan<span class="count">1 mot<\/span>/);
+  assert.match(found, /hanche/);
+  assert.doesNotMatch(found, /2e dan<span|>tori<|Autres mots/);
+  assert.match(lexiconHtml(lexicons, 1, "tori"), />tori<\/span>/);
+  assert.match(lexiconHtml(lexicons, 1, "zzz"), /class="empty"/);
+});
+
 test("past the 1er dan, the lexicon says it lists only the words the grade adds", () => {
-  assert.match(lexiconHtml([], 2), /que le 2e dan ajoute aux noms des techniques ; ceux du 1er dan sont dans son lexique\./);
-  assert.match(lexiconHtml([], 3), /que le 3e dan ajoute .* ceux des grades précédents sont dans leurs lexiques\./);
+  assert.match(lexiconIntro(1), /des techniques et des familles du 1er dan/);
+  assert.match(lexiconIntro(2), /que le 2e dan ajoute aux noms des techniques ; ceux du 1er dan sont dans son lexique\./);
+  assert.match(lexiconIntro(3), /que le 3e dan ajoute .* ceux des grades précédents sont dans leurs lexiques\./);
 });

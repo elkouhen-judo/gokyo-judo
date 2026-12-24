@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEXICON, baseOf, lexiconOf } from "../lexicon.js";
+import { LEXICON, baseOf, filterLexicon, lexiconOf } from "../lexicon.js";
 import { ofGrade } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
@@ -77,4 +77,16 @@ test("each sense shows an example: a technique that writes it, or the family whe
   const first = lexiconOf(ofGrade(TECHNIQUES, 1));
   assert.deepEqual(first.find((e) => e.word === "kata").senses.map((s) => s.example.technique.name), ["Kata-guruma", "Kata-juji-jime"]);
   assert.equal(first.find((e) => e.word === "waza").senses[0].example.family, "Koshi waza");
+});
+
+test("the lexicon search finds a word by any form, kanji or meaning, ignoring case and accents", () => {
+  const first = lexiconOf(ofGrade(TECHNIQUES, 1));
+  const found = (query) => filterLexicon(first, query).map((e) => e.word);
+  assert.ok(found("GARI").includes("kari"));
+  assert.ok(found("koshi").includes("koshi"));
+  assert.ok(found("goshi").includes("koshi"));
+  assert.ok(found("epaule").includes("kata"));
+  assert.ok(found("腰").includes("koshi"));
+  assert.deepEqual(found("zzz"), []);
+  assert.equal(filterLexicon(first, "  ").length, first.length);
 });

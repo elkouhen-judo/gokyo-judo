@@ -1,6 +1,7 @@
 // The Japanese words the technique and family names are made of. No DOM access: tested with `node --test`.
 // A word keyed by its plain form lists the forms it takes inside a name (koshi becomes goshi after
 // another word); a word written with two kanji has a sense for each, and a technique keeps the one in its kanji.
+import { normalizeSearchText } from "./logic.js";
 
 export const LEXICON = {
   arashi: { senses: [{ kanji: "嵐", fr: "tempête" }] },
@@ -135,4 +136,15 @@ export function lexiconOf(techniques, known = []) {
     }))
     .filter((e) => e.senses.length)
     .sort((a, b) => a.forms[0].localeCompare(b.forms[0])); // in the order a reader looks them up
+}
+
+// The entries, or judo terms, a search matches: by any form of the word, its kanji or its meaning.
+export function filterLexicon(entries, query) {
+  const q = normalizeSearchText(query.trim());
+  if (!q) return entries;
+  return entries.filter((e) => {
+    const senses = e.senses || [e];
+    const texts = [e.word, ...(LEXICON[e.word]?.forms || []), ...senses.flatMap((s) => [s.kanji, s.fr])];
+    return texts.some((text) => normalizeSearchText(text).includes(q));
+  });
 }

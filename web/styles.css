@@ -332,8 +332,7 @@ h1, h2, h3, p { margin: 0; }
 .exam li + li { margin-top: var(--space-2); }
 .exam blockquote { margin: 0; color: var(--color-text-muted); font-style: italic; }
 .exam .link-out { font-size: var(--step--1); }
-.lexicon { margin-top: var(--space-7); }
-.lexicon .hint { margin-bottom: var(--space-4); }
+.lexicon { margin-top: var(--space-5); }
 .lexicon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); column-gap: var(--space-5); margin: 0; }
 .lexicon-row { display: grid; gap: 2px; padding: var(--space-2) 0; border-bottom: var(--border-w) solid var(--color-border); break-inside: avoid; }
 .lexicon-row dt { display: flex; align-items: baseline; gap: var(--space-2); }
@@ -342,7 +341,6 @@ h1, h2, h3, p { margin: 0; }
 .lexicon-row dd { display: grid; gap: 2px; margin: 0; color: var(--color-text-muted); font-size: var(--step--1); }
 .lexicon-example { margin-left: var(--space-2); }
 .lexicon-example a { color: var(--color-text); font-weight: 600; text-underline-offset: 3px; }
-.lexicon-subtitle { margin: var(--space-5) 0 var(--space-2); font-size: var(--step-1); font-weight: 750; }
 .contact { margin-top: var(--space-7); }
 .contact p { margin: 0 0 var(--space-2); color: var(--color-text-muted); }
 .contact .contact-email { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text); font-weight: 650; user-select: all; -webkit-user-select: all; }

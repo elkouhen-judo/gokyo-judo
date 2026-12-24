@@ -6,7 +6,7 @@ Gokyo aide les judokas à réviser les techniques de judo sur leur téléphone. 
 
 ## 2. Contexte et références
 
-Le dépôt contient une application web statique (`web/`), déployée sur Vercel, et un fichier `techniques.json`. Elle a trois pages : Techniques pour réviser avec les vidéos, Référentiel pour parcourir le programme, et Défi UV2 pour s’entraîner à l’examen. Une page À propos, ouverte depuis le bouton ⓘ en haut de chaque page, explique l’objectif de l’appli, l’origine des contenus et donne le contact.
+Le dépôt contient une application web statique (`web/`), déployée sur Vercel, et un fichier `techniques.json`. Elle a quatre pages : Techniques pour réviser avec les vidéos, Référentiel pour parcourir le programme, Lexique pour comprendre les mots japonais des noms, et Défi UV2 pour s’entraîner à l’examen. Une page À propos, ouverte depuis le bouton ⓘ en haut de chaque page, explique l’objectif de l’appli, l’origine des contenus et donne le contact.
 
 Le programme fédéral est accessible depuis la page Référentiel : [document officiel FFJudo](https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf).
 
@@ -81,8 +81,8 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 - Un nouveau tirage reste affiché jusqu’à ce que le judoka en demande un autre.
 - Chaque technique du référentiel mène à sa fiche avec la catégorie et la technique sélectionnées.
 - Un lien vers le document officiel FFJudo est visible sur la page Référentiel.
-- Le Référentiel se termine par un lexique par dan : les mots japonais que le grade ajoute aux noms des techniques (au 1er dan, tous ceux des techniques et des familles ; ensuite, seulement les nouveaux mots ou les nouveaux kanji), avec leur kanji et leur sens, puis les termes tori, uke, nage-waza et ne-waza.
-- Chaque page donne accès aux deux autres vues depuis son en-tête.
+- La page Lexique, ouverte depuis la barre d’onglets, donne un lexique par dan : les mots japonais que le grade ajoute aux noms des techniques (au 1er dan, tous ceux des techniques et des familles ; ensuite, seulement les nouveaux mots ou les nouveaux kanji), avec leur kanji et leur sens, puis les termes tori, uke, nage-waza et ne-waza. Sa recherche accepte un mot japonais, sa variante, son kanji ou son sens français, et montre aussi les mots des autres grades, sous le nom de leur grade.
+- Chaque page donne accès aux autres pages depuis la barre d’onglets.
 - Les boutons restent visibles, compréhensibles et faciles à toucher sur petit écran.
 - Le titre et le lien vers la source officielle laissent apparaître rapidement les premières catégories du référentiel.
 

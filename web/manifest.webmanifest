@@ -18,6 +18,7 @@
   ],
   "shortcuts": [
     { "name": "Référentiel", "url": "/referentiel", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lexique", "url": "/lexique", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Défi UV2", "url": "/defi", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

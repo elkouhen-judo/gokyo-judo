@@ -17,7 +17,7 @@ import {
   upToGrade,
 } from "./logic.js";
 import { lexiconOf } from "./lexicon.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
+import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, lexiconIntro, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -115,6 +115,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintTheme
 const ROUTES = {
   home: { render: renderHome, title: "Gokyo - nomenclature judo" },
   ref: { render: renderReferentiel, title: "Référentiel des techniques - Gokyo" },
+  lexicon: { render: renderLexicon, title: "Lexique japonais - Gokyo" },
   uv2: { render: renderDefi, title: "Défi UV2 - Gokyo" },
   design: { render: renderDesign, title: "Design system - Gokyo" },
   about: { render: renderAbout, title: "À propos - Gokyo" },
@@ -162,7 +163,7 @@ document.addEventListener("change", (event) => {
   if (dan === currentDan()) return;
   saveDan(dan);
   // The draw carries its grade and is dropped wherever the grade changes.
-  for (const key of ["selection", "search", "families"]) store.set(key, null);
+  for (const key of ["selection", "search", "families", "lexicon-search"]) store.set(key, null);
   const home = routeKey(location.pathname) === "home";
   navigate(home ? (dan === 1 ? "/" : `/?dan=${dan}`) : location.pathname, { replace: true });
 });
@@ -492,7 +493,6 @@ function renderReferentiel() {
         ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
-      ${lexiconHtml(lexiconOf(sc.line, sc.pool.filter((t) => t.dan < sc.dan)), sc.dan)}
     </div>`;
 
   // "toggle" does not bubble: listen in the capture phase.
@@ -504,6 +504,31 @@ function renderReferentiel() {
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);
     document.getElementById("results").innerHTML = referentielResultsHtml(e.target.value, sc);
+  });
+}
+
+/* ---------- Page: Lexique ---------- */
+
+function renderLexicon() {
+  const dan = currentDan();
+  const lexicons = new Map(GRADE_LIST.map((d) => [d, lexiconOf(ofGrade(TECHNIQUES, d), TECHNIQUES.filter((t) => t.dan < d))]));
+  const query = store.get("lexicon-search") || "";
+  app.innerHTML = `
+    <div class="page">
+      ${topbar()}
+      <h1 class="title">Lexique</h1>
+      <p class="lede">${esc(lexiconIntro(dan))}</p>
+      <label class="search">${icon("search")}
+        <span class="sr-only">Rechercher un mot japonais ou français</span>
+        <input type="search" id="lexicon-search" placeholder="Rechercher, par exemple gari ou hanche" autocomplete="off" value="${esc(query)}">
+      </label>
+      <p class="hint">Après un autre mot, certains changent de première lettre : koshi devient goshi, shime devient jime.</p>
+      <div id="lexicon-results">${lexiconHtml(lexicons, dan, query)}</div>
+    </div>`;
+
+  document.getElementById("lexicon-search").addEventListener("input", (e) => {
+    store.set("lexicon-search", e.target.value);
+    document.getElementById("lexicon-results").innerHTML = lexiconHtml(lexicons, dan, e.target.value);
   });
 }
 
@@ -562,10 +587,11 @@ function renderAbout() {
       <p class="lede">Gokyo aide les judokas à préparer l’UV2, l’épreuve technique du passage de grade, du 1er au 3e dan : connaître les techniques du programme fédéral, leur nom, leur famille, et les revoir en vidéo sur son téléphone, même au dojo sans réseau.</p>
 
       <section aria-labelledby="about-use">
-        <h2 class="section-title" id="about-use">Trois pages pour réviser</h2>
+        <h2 class="section-title" id="about-use">Quatre pages pour réviser</h2>
         <ul>
           <li><b>Techniques</b> : une technique par écran, avec son kanji, sa description et sa vidéo. Les flèches passent à la suivante.</li>
           <li><b>Référentiel</b> : tout le programme du grade, rangé par famille, avec une recherche et les règles de l’épreuve.</li>
+          <li><b>Lexique</b> : le sens des mots japonais qui composent les noms, avec une recherche en japonais ou en français.</li>
           <li><b>Défi</b> : un tirage au sort comme le jour de l’examen, à démontrer dans l’ordre.</li>
         </ul>
         <p>Le grade se choisit en haut à droite de chaque page ; toutes les pages le suivent.</p>
