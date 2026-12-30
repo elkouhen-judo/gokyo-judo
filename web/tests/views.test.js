@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { descriptionHtml, techComparisonsHtml, embedUrl, esc, gradePickerHtml, lexiconHtml, lexiconIntro, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml } from "../views.js";
+import { splitDescription, techComparisonsHtml, embedUrl, esc, gradePickerHtml, lexiconHtml, lexiconIntro, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techCardHtml } from "../views.js";
 
 const HARAI = { name: "Harai-goshi", kanji: "払腰", youtube: "https://www.youtube.com/watch?v=abc123", description: "Balaie <la> jambe" };
 
@@ -93,12 +93,10 @@ test("each family wears its own belt colour", async () => {
   assert.match(beltHtml("Famille inconnue"), /--belt-black/);
 });
 
-test("description puts the translated name above the explanation", () => {
-  const html = descriptionHtml("Hanche balayée : tori <charge> uke.");
-  assert.match(html, /<b class="desc-lead">Hanche balayée<\/b>/);
-  assert.match(html, /<span class="desc-body">Tori &lt;charge&gt; uke\.<\/span>/);
-  assert.equal(descriptionHtml("Sans titre."), '<span class="desc-body">Sans titre.</span>');
-  assert.equal(descriptionHtml(""), "");
+test("splitDescription separates the translated name from the explanation", () => {
+  assert.deepEqual(splitDescription("Hanche balayée : tori charge uke."), { lead: "Hanche balayée", body: "Tori charge uke." });
+  assert.deepEqual(splitDescription("Sans titre."), { lead: "", body: "Sans titre." });
+  assert.deepEqual(splitDescription(""), { lead: "", body: "" });
 });
 
 test("grade picker is one select, hidden with a single grade, on the current grade", () => {
@@ -150,4 +148,23 @@ test("past the 1er dan, the lexicon says it lists only the words the grade adds"
   assert.match(lexiconIntro(1), /des techniques et des familles du 1er dan/);
   assert.match(lexiconIntro(2), /que le 2e dan ajoute aux noms des techniques ; ceux du 1er dan sont dans son lexique\./);
   assert.match(lexiconIntro(3), /que le 3e dan ajoute .* ceux des grades précédents sont dans leurs lexiques\./);
+});
+
+test("a technique card shows the seal, name, translation and family, and keeps its two gestures", () => {
+  const item = { ...HARAI, category: "Koshi waza", description: "Hanche balayée : tori balaie <la> jambe." };
+  const html = techCardHtml(item, 2);
+  assert.match(html, /<label class="thumb" for="open-haraigoshi" aria-label="Description de Harai goshi" data-kanji="2">/);
+  assert.match(html, /class="seal seal-m" lang="ja">払腰</);
+  assert.ok(html.includes(`<a class="tech-link" href="${esc(selectionUrl("Koshi waza", "Harai-goshi", 2))}">`));
+  assert.match(html, /class="tech-name">Harai goshi</);
+  assert.match(html, /class="tech-lead">Hanche balayée</);
+  assert.match(html, /class="tech-family"><span class="belt"[^>]*><\/span>Koshi waza</);
+  assert.match(html, /Tori balaie &lt;la&gt; jambe\./);
+  // The translation is on the card already: the open description does not repeat it.
+  assert.equal(html.match(/Hanche balayée/g).length, 1);
+  assert.equal(html.match(/払腰/g).length, 1);
+});
+
+test("a technique card without a translated name has no empty line", () => {
+  assert.doesNotMatch(techCardHtml({ ...HARAI, category: "Koshi waza" }, 1), /tech-lead/);
 });

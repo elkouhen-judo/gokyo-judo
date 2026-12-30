@@ -17,7 +17,7 @@ import {
   upToGrade,
 } from "./logic.js";
 import { lexiconOf } from "./lexicon.js";
-import { beltHtml, beltStyle, descriptionHtml, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, lexiconIntro, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techComparisonsHtml } from "./views.js";
+import { beltHtml, beltStyle, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, lexiconIntro, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techCardHtml } from "./views.js";
 
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
@@ -418,23 +418,6 @@ document.addEventListener("keydown", (event) => {
 
 /* ---------- Page: Référentiel ---------- */
 
-function techRowHtml(category, item, dan) {
-  const id = `open-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
-  const name = formatName(item.name);
-  return `<div class="tech-row">
-    <input type="checkbox" class="zoom-toggle" id="${id}">
-    <label class="thumb thumb-seal" for="${id}" aria-label="${esc(`Description de ${name}`)}">
-      ${sealHtml(item.kanji, "s")}
-      <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
-    </label>
-    <label class="tech-big" for="${id}"><span class="tech-desc">${descriptionHtml(item.description)}</span></label>
-    ${techComparisonsHtml(item, selectionUrl(category, item.name, dan))}
-    <a class="tech-link" href="${esc(selectionUrl(category, item.name, dan))}">
-      <span class="tech-name">${esc(name)}</span><span class="tech-kanji" lang="ja">${esc(item.kanji || "")}</span>
-    </a>
-  </div>`;
-}
-
 function familyHtml(category, items, open, dan) {
   return `<details class="family" data-category="${esc(category)}" style="${beltStyle(category)}"${open ? " open" : ""}>
     <summary>
@@ -446,7 +429,7 @@ function familyHtml(category, items, open, dan) {
       <span class="count">${items.length}</span>
       ${icon("next", "family-chevron")}
     </summary>
-    <div class="family-body">${items.map((item) => techRowHtml(category, item, dan)).join("")}</div>
+    <div class="family-body">${items.map((item) => techCardHtml(item, dan)).join("")}</div>
   </details>`;
 }
 
@@ -663,6 +646,11 @@ function renderDesign() {
       <section class="ds-section"><h2 class="section-title">Sceau</h2>
         <p>Le seul élément rouge : le kanji de la technique, écrit de haut en bas. Trois tailles.</p>
         <div class="ds-row">${sealHtml(sample.kanji, "l")}${sealHtml(sample.kanji, "m")}${sealHtml(sample.kanji, "s")}</div>
+      </section>
+
+      <section class="ds-section"><h2 class="section-title">Carte de technique</h2>
+        <p>Le sceau ouvre la description, le texte mène à la vidéo. Ouverte, la carte prend la couleur de ceinture de sa famille.</p>
+        ${techCardHtml(sample)}
       </section>
 
       <section class="ds-section"><h2 class="section-title">Actions</h2>

@@ -76,7 +76,7 @@ Le thème sombre redéfinit les mêmes tokens deux fois : pour `data-theme="dark
 | `.note` | consigne ou citation, bordée de vert à gauche |
 | `.player`, `.poster` | affiche photo et lecteur vidéo |
 | `.stage`, `.seams` | scène plein écran de la page Techniques et barre de progression |
-| `.family`, `.tech-row` | famille dépliable et ligne de technique du Référentiel |
+| `.family`, `.tech-card` | famille dépliable et carte de technique du Référentiel : sceau, nom, traduction, famille ; contour à la couleur de ceinture quand elle est ouverte |
 | `.tab-bar`, `.tab-link` | barre d’onglets ancrée |
 
 Les icônes sont des SVG au trait, dessinés sur une grille de 24 px dans `web/views.js` (`icon(name)`). Elles prennent la couleur du texte.

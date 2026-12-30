@@ -54,14 +54,11 @@ export function segmentsHtml(total, index) {
     `<i class="seam ${i < index ? "is-done" : i === index ? "is-current" : ""}"></i>`).join("");
 }
 
-// "Hanche balayée : tori charge…" -> the translated name as a title, then the explanation.
-export function descriptionHtml(text = "") {
+// "Hanche balayée : tori charge…" -> the translated name, and the explanation as a sentence.
+export function splitDescription(text = "") {
   const at = text.indexOf(" : ");
-  const lead = at > 0 ? text.slice(0, at) : "";
   const body = at > 0 ? text.slice(at + 3) : text;
-  if (!body) return "";
-  const sentence = body.charAt(0).toUpperCase() + body.slice(1);
-  return (lead ? `<b class="desc-lead">${esc(lead)}</b>` : "") + `<span class="desc-body">${esc(sentence)}</span>`;
+  return { lead: at > 0 ? text.slice(0, at) : "", body: body.charAt(0).toUpperCase() + body.slice(1) };
 }
 
 export function posterHtml(technique, { withText = true, comparisons = false } = {}) {
@@ -102,6 +99,27 @@ export function techComparisonsHtml(technique, techniqueUrl) {
     </a>`;
   }).join("");
   return `<div class="tech-compares"><p class="compares-title">Comparer avec</p>${links}</div>`;
+}
+
+// One card per technique in the Référentiel: the seal opens the description, the text leads to the video.
+export function techCardHtml(item, dan = 1) {
+  const id = `open-${item.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+  const name = formatName(item.name);
+  const url = selectionUrl(item.category, item.name, dan);
+  const { lead, body } = splitDescription(item.description);
+  return `<div class="tech-card" style="${beltStyle(item.category)}">
+    <input type="checkbox" class="zoom-toggle" id="${id}">
+    <label class="thumb" for="${id}" aria-label="${esc(`Description de ${name}`)}" data-kanji="${[...(item.kanji || "")].length}">
+      ${sealHtml(item.kanji, "m")}
+      <span class="thumb-badge" aria-hidden="true">${icon("zoom", "icon when-closed")}${icon("close", "icon when-open")}</span>
+    </label>
+    <label class="tech-big" for="${id}"><span class="tech-desc">${esc(body)}</span></label>
+    ${techComparisonsHtml(item, url)}
+    <a class="tech-link" href="${esc(url)}">
+      <span class="tech-name">${esc(name)}</span>${lead ? `<span class="tech-lead">${esc(lead)}</span>` : ""}
+      <span class="tech-family">${beltHtml(item.category)}${esc(item.category)}</span>
+    </a>
+  </div>`;
 }
 
 export function embedUrl(id, origin) {
