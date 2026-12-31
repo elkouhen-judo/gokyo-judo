@@ -12,7 +12,7 @@ Ce document décrit les contraintes d’implémentation de Gokyo. Les objectifs 
 - Le routeur (`web/app.js`) sert `/` (Techniques), `/referentiel`, `/defi` et `/design`. Les anciennes adresses Streamlit (`/Referentiel`, `/Defi_UV2`) restent valides.
 - Application web progressive : `web/manifest.webmanifest` la rend installable, `web/sw.js` la fait marcher hors ligne. Le service worker précache toute l’appli et `techniques.json`, répond à toute navigation avec la coquille en cache, et garde les polices Google en cache. Les vidéos YouTube ne sont pas mises en cache ; hors ligne, le lecteur explique qu’elles ont besoin d’internet.
 - Pas de backend. La lecture des vidéos dépend de YouTube (`youtube-nocookie.com`). Les polices viennent de Google Fonts.
-- L’état de session (sélection, recherche, tirage) est gardé dans `sessionStorage`. Le thème et le grade choisis sont gardés dans `localStorage` (`gokyo-theme`, `gokyo-dan`). Le paramètre `dan` de l’URL l’emporte sur le grade gardé ; un lien sans `dan` qui nomme une technique ouvre le grade de cette technique ; sinon c’est le grade gardé, puis le 1er dan.
+- L’état de session (sélection, recherche, tirage) est gardé dans `sessionStorage`. Le grade choisi est gardé dans `localStorage` (`gokyo-dan`). Le paramètre `dan` de l’URL l’emporte sur le grade gardé ; un lien sans `dan` qui nomme une technique ouvre le grade de cette technique ; sinon c’est le grade gardé, puis le 1er dan.
 
 ## Modèle de données
 
@@ -38,7 +38,7 @@ L’appli ne publie aucune photo de technique : les photos des fiches FFJudo ne 
 - Sur la page Techniques, un bouton « Comparer avec … » par vidéo de comparaison, sous la description, lance la vidéo dans le même lecteur.
 - Dans le Référentiel, la carte dépliée d’une technique liste ses comparaisons. Chacune ouvre la page Techniques avec le paramètre `video`, qui lance la comparaison puis disparaît de l’URL.
 - Le lecteur accepte les formats YouTube `watch`, `youtu.be` et `shorts`. Au toucher, il passe en plein écran et en paysage quand le navigateur le permet, sinon il joue sur place. Un bouton « Retour » et la fin de la vidéo ramènent à l’affiche sans perdre l’état de la page.
-- Chaque page propose un bouton de thème clair ou sombre. Le thème suit la préférence système tant que rien n’est choisi.
+- L’appli a un seul thème, de nuit, quelle que soit la préférence du téléphone.
 
 ## Mise en page responsive
 

@@ -6,8 +6,7 @@
   <meta name="description" content="Gokyo : réviser les techniques de judo de l’UV2, du 1er au 3e dan, sur mobile.">
   <!-- Show the contact address as text: iOS must not turn it into a mail link. -->
   <meta name="format-detection" content="email=no">
-  <meta name="theme-color" content="#FFFDF7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101A15" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0A0C14">
   <title>Gokyo - nomenclature judo</title>
   <link rel="icon" href="/assets/judo_mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -15,18 +14,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gokyo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script>
-    try {
-      var t = localStorage.getItem("gokyo-theme");
-      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-    } catch (e) {}
     // Chrome may offer installation before app.js has loaded: keep the offer for it.
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.gokyoInstallPrompt = e; });
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+  <link rel="preload" href="/assets/fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- The build fills the text= parameter below with the kanji of techniques.json so only those glyphs are downloaded. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700&display=swap&text=KANJI_SUBSET">
   <link rel="stylesheet" href="/tokens.css">

@@ -32,11 +32,33 @@ test("components never reach for primitives", () => {
   assert.deepEqual(STYLES.match(/var\(--p-/g), null);
 });
 
-test("the dark theme overrides the same tokens in both places", () => {
-  const block = (re) => [...TOKENS.match(re)[1].matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]).sort();
-  const forced = block(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/);
-  const system = block(/:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
-  assert.deepEqual(forced, system);
+test("there is one night theme, whatever the phone's preference", () => {
+  assert.doesNotMatch(TOKENS + STYLES + APP + read("../index.html"), /data-theme|dataset\.theme|prefers-color-scheme/);
+  assert.match(TOKENS, /color-scheme: dark;/);
+});
+
+// Resolves a token to its hex value, then compares luminances (WCAG 2).
+const hex = (token) => {
+  const value = TOKENS.match(new RegExp(`${token}:\\s*([^;]+);`))[1];
+  return value.startsWith("var(") ? hex(value.slice(4, -1)) : value;
+};
+const luminance = (token) => hex(token).match(/[0-9a-f]{2}/gi)
+  .map((c) => parseInt(c, 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test("texts and belts stay readable on the night backgrounds", () => {
+  for (const bg of ["--color-bg", "--color-surface", "--color-raised", "--color-control"]) {
+    for (const text of ["--color-text", "--color-text-muted"]) assert.ok(contrast(text, bg) >= 4.5, `${text} on ${bg}`);
+  }
+  assert.ok(contrast("--color-on-primary", "--color-primary") >= 4.5);
+  for (const belt of ["yellow", "orange", "green", "blue", "brown", "black", "red"]) {
+    assert.ok(contrast(`--belt-${belt}`, "--color-surface") >= 3, belt);
+  }
 });
 
 test("labels avoid shouty caps", () => {

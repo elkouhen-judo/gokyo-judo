@@ -17,7 +17,7 @@ test("build subsets the kanji font to the techniques' kanji", () => {
 
 test("service worker precaches the shell and the data, and no technique photo", () => {
   assert.doesNotMatch(sw, /__VERSION__|__PRECACHE__/);
-  for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/lexicon.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest"]) {
+  for (const url of ["/", "/app.js", "/logic.js", "/views.js", "/lexicon.js", "/tokens.css", "/styles.css", "/techniques.json", "/manifest.webmanifest", "/assets/fonts/sofia-sans-latin-wght-normal.woff2"]) {
     assert.ok(precache.includes(url), url);
   }
   assert.ok(!precache.some((url) => url.startsWith("/assets/techniques/")));

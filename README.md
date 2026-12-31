@@ -47,7 +47,7 @@ web/
   manifest.webmanifest  nom, icônes et couleurs de l’appli installée
   tests/          tests node --test
 techniques.json   les techniques : famille, nom, kanji, vidéo YouTube, description
-assets/           logo et icônes de l’appli
+assets/           logo, icônes et police de l’appli
 scripts/build.mjs copie web/, les données et les icônes dans dist/
 ```
 

@@ -22,7 +22,6 @@ import { beltHtml, beltStyle, embedUrl, esc, gradePickerHtml, icon, lexiconHtml,
 const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
 const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
 const CONTACT_EMAIL = "m-judo.elkouhen@proton.me";
-const THEME_KEY = "gokyo-theme";
 const DAN_KEY = "gokyo-dan";
 
 const app = document.getElementById("app");
@@ -74,41 +73,7 @@ function scope(dan = currentDan()) {
   return { dan, line, pool, categories: categoriesOf(line), poolCategories: categoriesOf(pool) };
 }
 
-/* ---------- Theme ---------- */
-
-function effectiveTheme() {
-  const forced = document.documentElement.dataset.theme;
-  if (forced) return forced;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
-  paintThemeToggles();
-}
-
-function paintThemeToggles() {
-  // The status bar follows the app's theme, not only the phone's.
-  const bg = getComputedStyle(document.body).backgroundColor;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = bg; });
-  const next = effectiveTheme() === "dark" ? "light" : "dark";
-  document.querySelectorAll(".theme-toggle").forEach((button) => {
-    button.dataset.next = next;
-    button.setAttribute("aria-label", next === "light" ? "Passer au thème clair" : "Passer au thème sombre");
-    button.innerHTML = icon(next === "light" ? "sun" : "moon");
-  });
-}
-
-const themeToggle = (extra = "") => `<button type="button" class="icon-button theme-toggle ${extra}"></button>`;
 const aboutLink = (extra = "") => `<a class="icon-button ${extra}" href="/a-propos" aria-label="À propos de Gokyo">${icon("info")}</a>`;
-
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeToggles);
-
-{
-  const requested = new URLSearchParams(location.search).get("theme");
-  if (requested === "light" || requested === "dark") setTheme(requested);
-}
 
 /* ---------- Router ---------- */
 
@@ -128,7 +93,6 @@ function render() {
   document.body.dataset.page = key;
   tabBar.innerHTML = tabBarHtml(key);
   ROUTES[key].render();
-  paintThemeToggles();
 }
 
 function navigate(url, { replace = false } = {}) {
@@ -140,11 +104,6 @@ function navigate(url, { replace = false } = {}) {
 }
 
 document.addEventListener("click", (event) => {
-  const toggle = event.target.closest(".theme-toggle");
-  if (toggle) {
-    setTheme(toggle.dataset.next);
-    return;
-  }
   const link = event.target.closest("a[href]");
   if (!link || link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey) return;
   const url = new URL(link.href);
@@ -309,8 +268,8 @@ const installHtml = () => `<div class="install note"${installPrompt ? "" : " hid
 
 /* ---------- Shared chrome ---------- */
 
-function topbar(left = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${MARK_SVG}</span>Gokyo</a>`) {
-  return `<header class="topbar">${left}<span class="topbar-tools">${gradePickerHtml(GRADE_LIST, currentDan())}${aboutLink()}${themeToggle()}</span></header>`;
+function topbar() {
+  return `<header class="topbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${MARK_SVG}</span>Gokyo</a><span class="topbar-tools">${gradePickerHtml(GRADE_LIST, currentDan())}${aboutLink()}</span></header>`;
 }
 
 /* ---------- Page: Techniques ---------- */
@@ -357,7 +316,7 @@ function renderHome() {
           <div class="seams" aria-hidden="true">${segmentsHtml(total, index)}</div>
           <div class="stage-line">
             <span class="stage-family"><b>${beltHtml(category)}${esc(category)}</b><span>${index + 1} sur ${total}</span></span>
-            <span class="topbar-tools">${gradePickerHtml(GRADE_LIST, dan, "on-media")}${aboutLink("on-media")}${themeToggle("on-media")}</span>
+            <span class="topbar-tools">${gradePickerHtml(GRADE_LIST, dan, "on-media")}${aboutLink("on-media")}</span>
           </div>
         </header>
         <div class="stage-seal" aria-hidden="true">${sealHtml(technique.kanji, "l")}</div>
@@ -551,11 +510,11 @@ function renderDefi() {
   const sc = scope();
   app.innerHTML = `
     <div class="page">
-      ${topbar('<h1 class="title title-bar">Défi UV2</h1>')}
+      ${topbar()}
+      <h1 class="title">Défi UV2</h1>
       <p class="lede">Entraîne-toi comme le jour de l’examen : tire les techniques que le jury pourrait demander.</p>
       <div class="mode" id="mode"></div>
     </div>`;
-  paintThemeToggles();
   const container = document.getElementById("mode");
   renderExamMode(container, sc);
 }
@@ -601,7 +560,7 @@ function renderAbout() {
 
       <section aria-labelledby="about-data">
         <h2 class="section-title" id="about-data">Tes données</h2>
-        <p>Gokyo n’a ni compte ni statistiques. Le thème et le grade choisis restent dans ton navigateur. Les vidéos sont lues par YouTube, en mode sans cookie, et les polices viennent de Google Fonts.</p>
+        <p>Gokyo n’a ni compte ni statistiques. Le grade choisi reste dans ton navigateur. Les vidéos sont lues par YouTube, en mode sans cookie, et la police des kanji vient de Google Fonts.</p>
       </section>
 
       <section class="contact" aria-labelledby="contact-title">
@@ -622,12 +581,12 @@ function renderDesign() {
     <div class="page">
       ${topbar()}
       <h1 class="title">Tatami</h1>
-      <p class="lede">Le design system de Gokyo. Deux thèmes : « Ceintures », clair et coloré, et « Tatami », le dojo de nuit. Chaque famille porte la couleur d’une ceinture, le rouge du sceau est réservé au kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
+      <p class="lede">Le design system de Gokyo. Un thème nuit, commun avec les applis Ayumi et Muscu, et la couleur paille du tatami pour les actions. Chaque famille porte la couleur d’une ceinture, le rouge du sceau est réservé au kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
 
       <section class="ds-section"><h2 class="section-title">Couleurs</h2>
-        <p>Thème actif. Le bouton en haut à droite bascule les tokens sémantiques.</p>
+        <p>Les composants n’utilisent que ces tokens sémantiques.</p>
         <div class="swatches">
-          ${swatch("--color-bg", "Fond")}${swatch("--color-surface", "Surface")}${swatch("--color-sunken", "Creux")}
+          ${swatch("--color-bg", "Fond")}${swatch("--color-surface", "Surface")}${swatch("--color-raised", "Menu et fenêtres")}${swatch("--color-control", "Bouton secondaire")}
           ${swatch("--color-text", "Texte")}${swatch("--color-text-muted", "Texte discret")}${swatch("--color-primary", "Action")}
           ${swatch("--color-primary-soft", "Action douce")}${swatch("--color-seal", "Sceau")}${swatch("--color-media-bg", "Fond média")}
         </div>
@@ -639,8 +598,8 @@ function renderDesign() {
       </section>
 
       <section class="ds-section"><h2 class="section-title">Typographie</h2>
-        <p>Archivo, étroite et grasse pour les noms, normale pour le texte. Shippori Mincho pour les kanji. Échelle en tierce majeure sur 16 px.</p>
-        ${types.map(([t, label]) => `<div class="type-row"><code>${t}</code><span style="font-size:var(${t});font-weight:${t === "--step-0" || t === "--step--1" ? 500 : 850};font-stretch:${t === "--step-0" || t === "--step--1" ? "100%" : "75%"};line-height:1.1">${label}</span></div>`).join("")}
+        <p>Sofia Sans, très grasse pour les noms, normale pour le texte. Shippori Mincho pour les kanji. Échelle en tierce majeure sur 16 px.</p>
+        ${types.map(([t, label]) => `<div class="type-row"><code>${t}</code><span style="font-size:var(${t});font-weight:${t === "--step-0" || t === "--step--1" ? 500 : 850};line-height:1.1">${label}</span></div>`).join("")}
       </section>
 
       <section class="ds-section"><h2 class="section-title">Sceau</h2>
@@ -659,7 +618,6 @@ function renderDesign() {
           <button type="button" class="btn btn-primary">Technique suivante</button>
           <button type="button" class="btn">À revoir</button>
           <button type="button" class="btn btn-square" aria-label="Menu">${icon("menu")}</button>
-          ${themeToggle()}
         </div>
         <div class="ds-row" style="margin-top:var(--space-4)"><span class="chip">Koshi waza</span><span class="count">6 techniques</span></div>
         <div class="segmented" style="margin-top:var(--space-4)" role="group" aria-label="Exemple">
@@ -669,7 +627,7 @@ function renderDesign() {
       </section>
 
       <section class="ds-section"><h2 class="section-title">Média</h2>
-        <p>Vignette de la vidéo bord à bord, texte posé sur un voile sombre identique dans les deux thèmes.</p>
+        <p>Vignette de la vidéo bord à bord, texte posé sur un voile sombre.</p>
         <div class="quiz-player">${posterHtml(sample)}</div>
       </section>
     </div>`;
