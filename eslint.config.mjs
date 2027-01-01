@@ -4,7 +4,7 @@ import globals from "globals";
 const inutilises = ["error", { caughtErrors: "all", caughtErrorsIgnorePattern: "^_" }];
 
 export default [
-  { ignores: ["dist/**"] },
+  { ignores: ["dist/**", ".venv/**", ".superpowers/**", ".idea/**"] },
   js.configs.recommended,
   { rules: { "no-unused-vars": inutilises } },
   { files: ["web/*.js"], languageOptions: { globals: globals.browser } },
