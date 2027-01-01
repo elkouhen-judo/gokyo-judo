@@ -586,7 +586,7 @@ function renderDesign() {
     <div class="page">
       ${topbar()}
       <h1 class="title">Tatami</h1>
-      <p class="lede">Le design system de Gokyo. Un thème nuit, commun avec les applis Ayumi et Muscu, et la couleur paille du tatami pour les actions. Chaque famille porte la couleur d’une ceinture, le rouge du sceau est réservé au kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
+      <p class="lede">Le design system de Gokyo. Un thème nuit, commun avec les applis Ayumi et Tanren, et la couleur paille du tatami pour les actions. Chaque famille porte la couleur d’une ceinture, le rouge du sceau est réservé au kanji. Toutes les valeurs viennent de <code>web/tokens.css</code>.</p>
 
       <section class="ds-section"><h2 class="section-title">Couleurs</h2>
         <p>Les composants n’utilisent que ces tokens sémantiques.</p>

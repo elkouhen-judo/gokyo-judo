@@ -89,7 +89,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 ## 8. Principes d’interface
 
 - Concevoir d’abord pour le téléphone, y compris les petits écrans.
-- Utiliser le thème nuit commun avec les applis Ayumi et Muscu, avec la couleur paille pour les actions et une typographie lisible.
+- Utiliser le thème nuit commun avec les applis Ayumi et Tanren, avec la couleur paille pour les actions et une typographie lisible.
 - Garder un contraste suffisant entre le texte, les fonds et les commandes.
 - Ne pas utiliser la couleur seule pour indiquer l’état actif ou l’action.
 - Donner aux commandes tactiles une zone d’interaction confortable.
@@ -114,6 +114,6 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 
 **Pourquoi :** l’interface précédente utilisait une palette discrète rouge et beige. Le besoin exprimé est une apparence plus jeune et plus sportive, adaptée aux judokas de 15 à 18 ans.
 
-**Choix :** adopter un thème nuit unique, commun avec les applis Ayumi et Muscu, avec la paille du tatami comme accent. Les états actifs s’appuient aussi sur des libellés, des icônes ou des formes.
+**Choix :** adopter un thème nuit unique, commun avec les applis Ayumi et Tanren, avec la paille du tatami comme accent. Les états actifs s’appuient aussi sur des libellés, des icônes ou des formes.
 
 **Coût :** les deux pages doivent conserver les mêmes couleurs et états d’interaction. Le contraste doit être vérifié lors de tout changement ultérieur de palette.

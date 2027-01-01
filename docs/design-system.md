@@ -1,6 +1,6 @@
 # Design system « Tatami »
 
-Gokyo se révise au dojo, téléphone posé au bord du tapis. Un seul thème, de nuit, commun avec les applis Ayumi et Muscu : mêmes fonds, même police, même en-tête, même menu du bas. Gokyo garde trois signes à lui : la paille du tatami pour les actions, les ceintures pour les familles, le vermillon des sceaux japonais (*shu*) pour les kanji. La page vivante est sur `/design`.
+Gokyo se révise au dojo, téléphone posé au bord du tapis. Un seul thème, de nuit, commun avec les applis Ayumi et Tanren : mêmes fonds, même police, même en-tête, même menu du bas. Gokyo garde trois signes à lui : la paille du tatami pour les actions, les ceintures pour les familles, le vermillon des sceaux japonais (*shu*) pour les kanji. La page vivante est sur `/design`.
 
 ## Principes
 
@@ -50,7 +50,7 @@ Le bleu, le marron, le noir et le rouge sont éclaircis pour rester visibles la 
 
 - **Sofia Sans**, servie par l’appli (`assets/fonts/`) : elle s’affiche aussi sans réseau. Très grasse pour les noms et les titres, normale pour le texte.
 - **Shippori Mincho B1** pour les kanji. Le build ne télécharge que les caractères présents dans `techniques.json`.
-- Échelle en tierce majeure sur 16 px : `--step--2` à `--step-5`. Deux tailles communes avec Ayumi et Muscu s’y ajoutent : `--step-title` (32 px) et `--step-tab` (13 px).
+- Échelle en tierce majeure sur 16 px : `--step--2` à `--step-5`. Deux tailles communes avec Ayumi et Tanren s’y ajoutent : `--step-title` (32 px) et `--step-tab` (13 px).
 
 ### Espace, formes et mouvement
 
