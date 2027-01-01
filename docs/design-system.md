@@ -25,7 +25,7 @@ Tous les tokens sont dans `web/tokens.css`. Les composants (`web/styles.css`) n�
 | `--color-text` | `#FFFFFF` | texte |
 | `--color-text-muted` | `#B4BAC9` | légendes, compteurs |
 | `--color-border-strong` | `#6D7488` | contour des champs |
-| `--color-primary` | paille `#D8CE9A` | action principale, onglet actif |
+| `--color-primary` | paille `#D8CE9A` | action principale |
 | `--color-seal` | `#D9482D` | sceau du kanji |
 | `--color-on-media` | coton `#FBFAF4` | texte posé sur une photo |
 | `--color-scrim` | nuit translucide | voile sous le texte des photos |
@@ -50,13 +50,14 @@ Le bleu, le marron, le noir et le rouge sont éclaircis pour rester visibles la 
 
 - **Sofia Sans**, servie par l’appli (`assets/fonts/`) : elle s’affiche aussi sans réseau. Très grasse pour les noms et les titres, normale pour le texte.
 - **Shippori Mincho B1** pour les kanji. Le build ne télécharge que les caractères présents dans `techniques.json`.
-- Échelle en tierce majeure sur 16 px : `--step--2` à `--step-5`.
+- Échelle en tierce majeure sur 16 px : `--step--2` à `--step-5`. Deux tailles communes avec Ayumi et Muscu s’y ajoutent : `--step-title` (32 px) et `--step-tab` (13 px).
 
 ### Espace, formes et mouvement
 
 - Grille de 4 px : `--space-1` (4 px) à `--space-7` (48 px).
 - Trois rayons hiérarchisés : `--radius-s` (6 px) pour les marques (sceau, puces, vignettes), `--radius-m` (12 px) pour les contrôles, `--radius-l` (16 px) pour les médias et les familles, plus `--radius-pill` pour l’en-tête et l’onglet actif.
-- Cible tactile minimale : `--tap` (48 px).
+- Cible tactile minimale : `--tap` (48 px) ; boutons : `--control-h` (52 px).
+- Les cartes n’ont pas de bordure ; une carte ouverte prend le contour de sa ceinture.
 - Durées `--dur-fast` et `--dur-base`, ramenées à zéro si l’utilisateur réduit les animations.
 
 ## Composants
@@ -75,7 +76,7 @@ Le bleu, le marron, le noir et le rouge sont éclaircis pour rester visibles la 
 | `.stage`, `.seams` | scène plein écran de la page Techniques et barre de progression |
 | `.family`, `.tech-card` | famille dépliable et carte de technique du Référentiel : sceau, nom, traduction, famille ; contour à la couleur de ceinture quand elle est ouverte |
 | `.topbar`, `.brand` | en-tête commun : logo de 36 px, nom, commandes rondes |
-| `.tab-bar`, `.tab-link` | menu du bas commun : onglets de 60 px, pastille sous l’icône active |
+| `.tab-bar`, `.tab-link` | menu du bas commun : onglets de 60 px, pastille blanche sous l’icône active |
 
 Les icônes sont des SVG au trait, dessinés sur une grille de 24 px dans `web/views.js` (`icon(name)`). Elles prennent la couleur du texte.
 

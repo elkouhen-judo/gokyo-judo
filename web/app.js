@@ -576,7 +576,7 @@ function renderAbout() {
 function renderDesign() {
   const sample = BY_NAME.get("Harai-goshi") || TECHNIQUES[0];
   const swatch = (token, label) => `<div class="swatch"><i style="background:var(${token})"></i><span><b>${label}</b><br><code>${token}</code></span></div>`;
-  const types = [["--step-5", "Score"], ["--step-4", "Nom de technique"], ["--step-3", "Titre de page"], ["--step-2", "Titre de section"], ["--step-1", "Famille"], ["--step-0", "Texte courant"], ["--step--1", "Légende et compteur"]];
+  const types = [["--step-5", "Score"], ["--step-4", "Nom de technique"], ["--step-title", "Titre de page"], ["--step-2", "Titre de section"], ["--step-1", "Famille"], ["--step-0", "Texte courant"], ["--step--1", "Légende et compteur"], ["--step-tab", "Onglet"]];
   app.innerHTML = `
     <div class="page">
       ${topbar()}

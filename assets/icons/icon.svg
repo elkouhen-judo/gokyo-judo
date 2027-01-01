@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Full-bleed background so the icon also works as a maskable icon. -->
-  <rect width="512" height="512" fill="#2F6FD6"/>
+  <rect width="512" height="512" fill="#0A0C14"/>
   <!-- The Gokyo mark, kept inside the maskable safe zone (central 80 %). -->
   <g transform="translate(256 256) scale(15) translate(-12 -12)">
     <polygon points="12,2.2 16.9,4.2 21.8,9.1 21.8,14.9 16.9,19.8 12,21.8 7.1,19.8 2.2,14.9 2.2,9.1 7.1,4.2"

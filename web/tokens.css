@@ -51,6 +51,8 @@
   --font-kanji: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
   /* Major third scale on a 16px base. */
   --step--2: .64rem;
+  --step-tab: .8125rem;      /* tab bar, shared with Ayumi and Muscu */
+  --step-title: 2rem;        /* page titles, shared with Ayumi and Muscu */
   --step--1: .8rem;
   --step-0:  1rem;
   --step-1:  1.25rem;
@@ -79,6 +81,7 @@
 
   /* ---------- Sizes ---------- */
   --tap: 3rem;               /* smallest touch target */
+  --control-h: 3.25rem;      /* buttons, shared with Ayumi and Muscu */
   --tab-h: 3.75rem;
   --tab-bar-h: 4.25rem;       /* a tab and its 4px margins */
   --round: 2.75rem;           /* round header buttons */

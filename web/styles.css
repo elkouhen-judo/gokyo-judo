@@ -10,7 +10,7 @@ body {
   margin: 0; min-height: 100dvh;
   background: var(--color-bg); color: var(--color-text);
   font-family: var(--font-ui); font-size: var(--step-0); line-height: var(--leading-body);
-  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
@@ -36,24 +36,24 @@ h1, h2, h3, p { margin: 0; }
 .tab-link {
   display: flex; flex: 0 1 8.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   height: var(--tab-h); border-radius: var(--radius-m); color: var(--color-text-muted);
-  font-size: var(--step--1); font-weight: 600; line-height: 1.1; text-decoration: none;
+  font-size: var(--step-tab); font-weight: 600; line-height: 1.1; text-decoration: none;
 }
 .tab-link:focus-visible { outline-offset: -3px; }
-.tab-icon { width: 3.25rem; height: 1.875rem; padding: var(--space-1) 0; border-radius: var(--radius-pill); }
+.tab-icon { stroke-width: 2; width: 3.25rem; height: 1.875rem; padding: var(--space-1) 0; border-radius: var(--radius-pill); }
 .tab-link.is-current { color: var(--color-text); font-weight: 800; }
-.tab-link.is-current .tab-icon { background: var(--color-primary); color: var(--color-on-primary); }
+.tab-link.is-current .tab-icon { background: var(--color-text); color: var(--color-bg); }
 
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-4);
+  width: 100%; min-height: var(--control-h); padding: var(--space-2) var(--space-4);
   border: 0; border-radius: var(--radius-m);
   background: var(--color-control); color: var(--color-text);
   font-size: var(--step-0); font-weight: 700; text-decoration: none; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
-.btn-square { width: var(--tap); padding: 0; }
+.btn-square { width: var(--control-h); padding: 0; }
 .btn:active { transform: scale(.97); }
 
 .icon-button {
@@ -143,8 +143,8 @@ h1, h2, h3, p { margin: 0; }
 .brand-mark polygon { fill: var(--color-on-seal); stroke: var(--color-on-seal); }
 .brand-mark circle { fill: var(--color-seal); }
 .title {
-  font-size: clamp(var(--step-3), 9vw, var(--step-5)); font-weight: 850;
-  line-height: var(--leading-tight); letter-spacing: -.01em;
+  font-size: var(--step-title); font-weight: 800;
+  line-height: var(--leading-tight); letter-spacing: -.02em;
 }
 .lede { max-width: 34rem; margin-top: var(--space-2); color: var(--color-text-muted); }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); font-size: var(--step-2); font-weight: 800; line-height: 1.15; }
@@ -223,7 +223,7 @@ h1, h2, h3, p { margin: 0; }
 .stage-seal { position: absolute; z-index: 2; top: 6.5rem; right: var(--space-4); pointer-events: none; }
 .stage:has(.player.is-playing) .stage-top, .stage:has(.player.is-playing) .stage-seal { display: none; }
 
-.controls { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); gap: var(--space-3); margin-top: var(--space-3); }
+.controls { display: grid; grid-template-columns: var(--control-h) 1fr var(--control-h); gap: var(--space-3); margin-top: var(--space-3); }
 .landscape-arrow { display: none; }
 
 .menu-sheet {
@@ -279,7 +279,7 @@ h1, h2, h3, p { margin: 0; }
 
 .group { margin-top: var(--space-6); }
 .families { display: grid; gap: var(--space-3); }
-.family > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 4rem; padding: var(--space-3) var(--space-4); border: var(--border-w) solid var(--color-border); border-radius: var(--radius-l); cursor: pointer; list-style: none; }
+.family > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 4rem; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-l); cursor: pointer; list-style: none; }
 .family > summary::-webkit-details-marker { display: none; }
 .family-text { display: grid; min-width: 0; flex: 1; }
 .family-name { font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
@@ -291,7 +291,7 @@ h1, h2, h3, p { margin: 0; }
 /* One card per technique: seal, then name, translation and family. The open card wears the family's belt colour. */
 .tech-card {
   position: relative; display: flex; flex-wrap: wrap; align-items: stretch; overflow: hidden;
-  border: var(--border-w) solid var(--color-border); border-radius: var(--radius-l); background: var(--color-surface);
+  border: var(--border-w) solid transparent; border-radius: var(--radius-l); background: var(--color-surface);
 }
 .tech-card:has(> .zoom-toggle:checked) { border-color: var(--belt); box-shadow: inset 0 0 0 1px var(--belt); }
 .zoom-toggle { position: absolute; opacity: 0; pointer-events: none; }
@@ -354,7 +354,7 @@ h1, h2, h3, p { margin: 0; }
 body[data-page="uv2"] .lede { margin: 0 0 var(--space-5); }
 .draw { margin-top: var(--space-6); }
 .draw-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.draw-item { border: var(--border-w) solid color-mix(in srgb, var(--belt) 30%, var(--color-border)); border-radius: var(--radius-m); overflow: hidden; }
+.draw-item { border-radius: var(--radius-l); overflow: hidden; }
 .draw-row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: var(--space-2) var(--space-3); cursor: pointer; list-style: none; font-weight: 650; }
 .draw-row::-webkit-details-marker { display: none; }
 .draw-number { flex: none; width: 1.5rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
@@ -394,7 +394,7 @@ body[data-page="uv2"] .lede { margin: 0 0 var(--space-5); }
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
   body:not([data-page="home"]) #app { padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-4)); }
-  .topbar { margin-bottom: var(--space-3); }
+  .topbar { margin-bottom: var(--space-5); }
   body[data-page="uv2"] .lede { display: none; }
   body[data-page="uv2"] .mode { margin-top: var(--space-3); }
   .quiz-player { height: max(13rem, calc(100dvh - 27rem - env(safe-area-inset-bottom, 0px))); }
