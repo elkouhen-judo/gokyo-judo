@@ -144,9 +144,10 @@ export function embedUrl(id, origin) {
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
 }
 
+// The order follows how a judoka works: see the programme, revise, look a word up, then test oneself.
 export const TABS = [
-  { key: "home", href: "/", label: "Techniques", icon: "techniques" },
   { key: "ref", href: "/referentiel", label: "Référentiel", icon: "referentiel" },
+  { key: "home", href: "/", label: "Techniques", icon: "techniques" },
   { key: "lexicon", href: "/lexique", label: "Lexique", icon: "lexique" },
   { key: "uv2", href: "/defi", label: "Défi", icon: "defi" }
 ];

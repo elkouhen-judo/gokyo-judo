@@ -107,9 +107,10 @@ test("seal writes the kanji, and nothing without kanji", () => {
   assert.equal(esc(null), "");
 });
 
-test("tab bar has three tabs with the current one marked", () => {
+test("tab bar follows the revision path, with the current tab marked", () => {
   const html = tabBarHtml("ref");
-  assert.equal(html.match(/class="tab-link/g).length, 4);
+  const labels = [...html.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ["Référentiel", "Techniques", "Lexique", "Défi"]);
   assert.equal(html.match(/aria-current="page"/g).length, 1);
   assert.match(html, /<a class="tab-link is-current" href="\/referentiel"/);
 });
