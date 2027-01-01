@@ -134,7 +134,13 @@ function render() {
 function navigate(url, { replace = false } = {}) {
   const target = new URL(url, location.href);
   if (target.href === location.href && !replace) return;
-  if (!replace) history.replaceState({ top: app.scrollTop }, "");
+  // Kept for the back button: the scroll position and the open families of the page being left.
+  if (!replace) {
+    const families = [...document.querySelectorAll("details.family[open]")].map(
+      (d) => d.dataset.category
+    );
+    history.replaceState({ top: app.scrollTop, families }, "");
+  }
   history[replace ? "replaceState" : "pushState"](null, "", target.pathname + target.search);
   render();
   window.scrollTo(0, 0);
@@ -163,7 +169,7 @@ document.addEventListener("change", (event) => {
   if (dan === currentDan()) return;
   saveDan(dan);
   // The draw carries its grade and is dropped wherever the grade changes.
-  for (const key of ["selection", "search", "families", "lexicon-search"]) store.set(key, null);
+  for (const key of ["selection", "search", "lexicon-search"]) store.set(key, null);
   const home = routeKey(location.pathname) === "home";
   navigate(home ? (dan === 1 ? "/" : `/?dan=${dan}`) : location.pathname, { replace: true });
 });
@@ -478,11 +484,11 @@ function familyHtml(category, items, open, dan) {
 function groupHtml(title, categories, techniques, expandAll, dan) {
   if (!categories.length) return "";
   const count = techniques.filter((t) => categories.includes(t.category)).length;
-  // Families the user opened stay open when they come back from a technique.
-  const opened = store.get("families");
-  const isOpen = (c, i) => expandAll || (Array.isArray(opened) ? opened.includes(c) : i === 0);
+  // Every family starts closed; the back button finds again those that were open.
+  const opened = history.state?.families ?? [];
+  const isOpen = (c) => expandAll || opened.includes(c);
   const families = categories
-    .map((c, i) => familyHtml(c, techniquesOf(techniques, c), isOpen(c, i), dan))
+    .map((c) => familyHtml(c, techniquesOf(techniques, c), isOpen(c), dan))
     .join("");
   return `<section class="group"><h2 class="section-title">${esc(title)}<span class="count">${plural(count, "technique")}</span></h2><div class="families">${families}</div></section>`;
 }
@@ -534,21 +540,6 @@ function renderReferentiel() {
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
     </div>`;
-
-  // "toggle" does not bubble: listen in the capture phase.
-  document.getElementById("results").addEventListener(
-    "toggle",
-    () => {
-      if ((store.get("search") || "").trim()) return; // a search opens every family: not the user's choice
-      store.set(
-        "families",
-        [...document.querySelectorAll("#results details.family[open]")].map(
-          (d) => d.dataset.category
-        )
-      );
-    },
-    true
-  );
 
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);

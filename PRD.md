@@ -74,7 +74,7 @@ La sélection de catégorie et de technique figure dans les paramètres `categor
 - Les sélecteurs de catégorie et de technique conservent leurs libellés visibles.
 - Les sélecteurs restent utilisables au clavier ; la suppression du clavier tactile ne retire pas leur focus ni leur ordre de tabulation.
 - Les commandes précédente et suivante permettent de naviguer dans les techniques.
-- La page Référentiel regroupe dynamiquement les techniques selon les catégories des données.
+- La page Référentiel regroupe dynamiquement les techniques selon les catégories des données. Les familles sont fermées à l’ouverture de la page ; une recherche les ouvre, et le retour arrière depuis une technique retrouve celles qui étaient ouvertes.
 - Le Référentiel propose une recherche instantanée par nom de technique ou famille, sans distinction de casse, d’accent ou de tiret.
 - Les familles et leurs techniques apparaissent avant le détail pédagogique de l’UV2.
 - La page « Défi UV2 » tire, sans chronomètre ni score, 6 techniques debout et 4 au sol au 1er dan, 6 et 3 au 2e dan, 3 et 2 au 3e dan (règlement des grades 2026-2027, § 3.3). Le tirage couvre chaque famille quand le nombre le permet, sinon il prend des familles différentes.
