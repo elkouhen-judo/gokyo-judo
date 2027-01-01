@@ -32,8 +32,12 @@ test("comparison videos name known techniques and appear on each page they compa
       for (const name of c.techniques) {
         const other = BY_NAME.get(name);
         assert.ok(other, `${t.name}: unknown technique ${name}`);
-        assert.ok((other.comparisons || []).some((p) => p.youtube === c.youtube && p.techniques.join() === c.techniques.join()),
-          `${name} lacks the same comparison as ${t.name}`);
+        assert.ok(
+          (other.comparisons || []).some(
+            (p) => p.youtube === c.youtube && p.techniques.join() === c.techniques.join()
+          ),
+          `${name} lacks the same comparison as ${t.name}`
+        );
       }
     }
   }
@@ -67,6 +71,10 @@ test("the 3e dan line has its 26 techniques", () => {
 
 test("every grade covers all seven families", () => {
   for (const dan of [1, 2, 3]) {
-    assert.equal(new Set(TECHNIQUES.filter((t) => t.dan === dan).map((t) => t.category)).size, 7, `dan ${dan}`);
+    assert.equal(
+      new Set(TECHNIQUES.filter((t) => t.dan === dan).map((t) => t.category)).size,
+      7,
+      `dan ${dan}`
+    );
   }
 });

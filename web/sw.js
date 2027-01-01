@@ -9,17 +9,21 @@ const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 
 // A redirected response cannot answer a navigation, so store its body under the requested URL.
 async function storable(response) {
-  return response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response;
+  return response.redirected
+    ? new Response(await response.blob(), { headers: response.headers })
+    : response;
 }
 
 async function precache() {
   const cache = await caches.open(SHELL);
-  await Promise.all(PRECACHE.map(async (url) => {
-    // Bypass the HTTP cache: assets are cached for a week and could be stale.
-    const response = await fetch(url, { cache: "reload" });
-    if (!response.ok) throw new Error(`Precache failed for ${url}: ${response.status}`);
-    await cache.put(url, await storable(response));
-  }));
+  await Promise.all(
+    PRECACHE.map(async (url) => {
+      // Bypass the HTTP cache: assets are cached for a week and could be stale.
+      const response = await fetch(url, { cache: "reload" });
+      if (!response.ok) throw new Error(`Precache failed for ${url}: ${response.status}`);
+      await cache.put(url, await storable(response));
+    })
+  );
 }
 
 self.addEventListener("install", (event) => {
@@ -28,16 +32,24 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("gokyo-shell-") && k !== SHELL).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("gokyo-shell-") && k !== SHELL)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
 async function fromCacheThenNetwork(request) {
   // This version's precache first: an older copy kept at runtime must not hide new data.
-  const cached = await (await caches.open(SHELL)).match(request, { ignoreSearch: true })
-    || await caches.match(request, { ignoreSearch: true });
+  const cached =
+    (await (await caches.open(SHELL)).match(request, { ignoreSearch: true })) ||
+    (await caches.match(request, { ignoreSearch: true }));
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) (await caches.open(RUNTIME)).put(request, await storable(response.clone()));

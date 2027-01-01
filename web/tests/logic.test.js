@@ -2,9 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  GRADES, GROUND_CATEGORIES, categoriesOf, drawByCategory,
-  extractYoutubeId, filterTechniques, gradesOf, ofGrade,
-  ofDan, parseDan, techniquesOf, upToGrade,
+  GRADES,
+  GROUND_CATEGORIES,
+  categoriesOf,
+  drawByCategory,
+  extractYoutubeId,
+  filterTechniques,
+  gradesOf,
+  ofGrade,
+  ofDan,
+  parseDan,
+  techniquesOf,
+  upToGrade
 } from "../logic.js";
 
 const TECHNIQUES = JSON.parse(readFileSync(new URL("../../techniques.json", import.meta.url)));
@@ -26,7 +35,12 @@ test("search ignores case, accents and dashes", () => {
 
 test("similar techniques sit next to each other", () => {
   const list = techniquesOf(TECHNIQUES, "Ashi waza").map((t) => t.name);
-  assert.deepEqual(list.slice(0, 4), ["O-soto-gari", "Ko-soto-gari", "O-uchi-gari", "Ko-uchi-gari"]);
+  assert.deepEqual(list.slice(0, 4), [
+    "O-soto-gari",
+    "Ko-soto-gari",
+    "O-uchi-gari",
+    "Ko-uchi-gari"
+  ]);
   const shime = techniquesOf(TECHNIQUES, "Shime waza").map((t) => t.name);
   assert.deepEqual(shime.slice(0, 3), ["Nami-juji-jime", "Gyaku-juji-jime", "Kata-juji-jime"]);
 });
@@ -35,7 +49,10 @@ test("exam draw covers every family without duplicates", () => {
   const standing = CATS.filter((c) => !GROUND_CATEGORIES.has(c));
   const ground = CATS.filter((c) => GROUND_CATEGORIES.has(c));
   for (let i = 0; i < 200; i++) {
-    for (const [cats, n] of [[standing, 6], [ground, 4]]) {
+    for (const [cats, n] of [
+      [standing, 6],
+      [ground, 4]
+    ]) {
       const draw = drawByCategory(TECHNIQUES, cats, n);
       assert.equal(draw.length, n);
       assert.equal(new Set(draw).size, n);
@@ -52,30 +69,56 @@ test("stepTechnique moves through the families as one sequence", async () => {
   const first = techniquesOf(TECHNIQUES, CATS[0]);
   const second = techniquesOf(TECHNIQUES, CATS[1]);
   const last = techniquesOf(TECHNIQUES, CATS.at(-1));
-  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, 1), { category: CATS[0], name: first[1].name });
-  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first.at(-1).name, 1), { category: CATS[1], name: second[0].name });
-  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[1], second[0].name, -1), { category: CATS[0], name: first.at(-1).name });
-  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS.at(-1), last.at(-1).name, 1), { category: CATS[0], name: first[0].name });
-  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, -1), { category: CATS.at(-1), name: last.at(-1).name });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, 1), {
+    category: CATS[0],
+    name: first[1].name
+  });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first.at(-1).name, 1), {
+    category: CATS[1],
+    name: second[0].name
+  });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[1], second[0].name, -1), {
+    category: CATS[0],
+    name: first.at(-1).name
+  });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS.at(-1), last.at(-1).name, 1), {
+    category: CATS[0],
+    name: first[0].name
+  });
+  assert.deepEqual(stepTechnique(TECHNIQUES, CATS, CATS[0], first[0].name, -1), {
+    category: CATS.at(-1),
+    name: last.at(-1).name
+  });
 });
 
-
 const FIX = [
-  { name: "A", category: "Koshi waza", dan: 1 }, { name: "B", category: "Te waza", dan: 1 },
-  { name: "C", category: "Koshi waza", dan: 2 }, { name: "D", category: "Ashi waza", dan: 2 },
-  { name: "E", category: "Sutemi waza", dan: 2 },
+  { name: "A", category: "Koshi waza", dan: 1 },
+  { name: "B", category: "Te waza", dan: 1 },
+  { name: "C", category: "Koshi waza", dan: 2 },
+  { name: "D", category: "Ashi waza", dan: 2 },
+  { name: "E", category: "Sutemi waza", dan: 2 }
 ];
 
 test("grades present in the data", () => {
   assert.deepEqual(gradesOf(FIX), [1, 2]);
-  assert.deepEqual(ofGrade(FIX, 2).map((t) => t.name), ["C", "D", "E"]);
-  assert.deepEqual(upToGrade(FIX, 2).map((t) => t.name), ["A", "B", "C", "D", "E"]);
-  assert.deepEqual(upToGrade(FIX, 1).map((t) => t.name), ["A", "B"]);
+  assert.deepEqual(
+    ofGrade(FIX, 2).map((t) => t.name),
+    ["C", "D", "E"]
+  );
+  assert.deepEqual(
+    upToGrade(FIX, 2).map((t) => t.name),
+    ["A", "B", "C", "D", "E"]
+  );
+  assert.deepEqual(
+    upToGrade(FIX, 1).map((t) => t.name),
+    ["A", "B"]
+  );
 });
 
 test("parseDan accepts only an available grade", () => {
   assert.equal(parseDan("2", [1, 2]), 2);
-  for (const v of ["3", "9", "abc", "", null, "1.5", " 2"]) assert.equal(parseDan(v, [1, 2]), null, String(v));
+  for (const v of ["3", "9", "abc", "", null, "1.5", " 2"])
+    assert.equal(parseDan(v, [1, 2]), null, String(v));
 });
 
 test("a draw smaller than the families takes distinct families", () => {
@@ -88,8 +131,18 @@ test("a draw smaller than the families takes distinct families", () => {
 });
 
 test("grade table matches the 2026-2027 rules", () => {
-  assert.deepEqual([1, 2, 3].map((d) => [GRADES[d].standing, GRADES[d].ground]), [[6, 4], [6, 3], [3, 2]]);
-  assert.deepEqual([1, 2, 3].map((d) => GRADES[d].label), ["1er dan", "2e dan", "3e dan"]);
+  assert.deepEqual(
+    [1, 2, 3].map((d) => [GRADES[d].standing, GRADES[d].ground]),
+    [
+      [6, 4],
+      [6, 3],
+      [3, 2]
+    ]
+  );
+  assert.deepEqual(
+    [1, 2, 3].map((d) => GRADES[d].label),
+    ["1er dan", "2e dan", "3e dan"]
+  );
 });
 
 test("a saved draw or deck counts only for the grade it was made in", () => {

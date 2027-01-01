@@ -14,13 +14,32 @@ import {
   parseDan,
   stepTechnique,
   techniquesOf,
-  upToGrade,
+  upToGrade
 } from "./logic.js";
 import { lexiconOf } from "./lexicon.js";
-import { beltHtml, beltStyle, embedUrl, esc, gradePickerHtml, icon, lexiconHtml, lexiconIntro, plural, posterHtml, routeKey, sealHtml, segmentsHtml, selectionUrl, tabBarHtml, techCardHtml } from "./views.js";
+import {
+  beltHtml,
+  beltStyle,
+  embedUrl,
+  esc,
+  gradePickerHtml,
+  icon,
+  lexiconHtml,
+  lexiconIntro,
+  plural,
+  posterHtml,
+  routeKey,
+  sealHtml,
+  segmentsHtml,
+  selectionUrl,
+  tabBarHtml,
+  techCardHtml
+} from "./views.js";
 
-const OFFICIAL_PDF_URL = "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
-const OFFICIAL_RULES_URL = "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
+const OFFICIAL_PDF_URL =
+  "https://www.ffjudo.com/resource-file/document/1789035361_068de2d2976847c37f5a.pdf";
+const OFFICIAL_RULES_URL =
+  "https://www.ffjudo.com/resource-file/document/1790927392_ff301db31bacdcbb3b21.pdf";
 const CONTACT_EMAIL = "m-judo.elkouhen@proton.me";
 const DAN_KEY = "gokyo-dan";
 
@@ -36,17 +55,29 @@ const MARK_SVG = await (await fetch("/assets/judo_mark.svg")).text();
 
 const store = {
   get(key) {
-    try { return JSON.parse(sessionStorage.getItem(`gokyo-${key}`)); } catch { return null; }
+    try {
+      return JSON.parse(sessionStorage.getItem(`gokyo-${key}`));
+    } catch {
+      return null;
+    }
   },
   set(key, value) {
-    try { sessionStorage.setItem(`gokyo-${key}`, JSON.stringify(value)); } catch { /* private mode */ }
-  },
+    try {
+      sessionStorage.setItem(`gokyo-${key}`, JSON.stringify(value));
+    } catch {
+      /* private mode */
+    }
+  }
 };
 
 /* ---------- Grade ---------- */
 
 function saveDan(dan) {
-  try { localStorage.setItem(DAN_KEY, String(dan)); } catch { /* private mode */ }
+  try {
+    localStorage.setItem(DAN_KEY, String(dan));
+  } catch {
+    /* private mode */
+  }
 }
 
 // The grade the pages show: the URL's, else the grade of the technique an older link names,
@@ -62,7 +93,11 @@ function currentDan() {
     return dan;
   }
   let saved = null;
-  try { saved = localStorage.getItem(DAN_KEY); } catch { /* private mode */ }
+  try {
+    saved = localStorage.getItem(DAN_KEY);
+  } catch {
+    /* private mode */
+  }
   return parseDan(saved, GRADE_LIST) || GRADE_LIST[0];
 }
 
@@ -73,7 +108,8 @@ function scope(dan = currentDan()) {
   return { dan, line, pool, categories: categoriesOf(line), poolCategories: categoriesOf(pool) };
 }
 
-const aboutLink = (extra = "") => `<a class="icon-button ${extra}" href="/a-propos" aria-label="À propos de Gokyo">${icon("info")}</a>`;
+const aboutLink = (extra = "") =>
+  `<a class="icon-button ${extra}" href="/a-propos" aria-label="À propos de Gokyo">${icon("info")}</a>`;
 
 /* ---------- Router ---------- */
 
@@ -83,7 +119,7 @@ const ROUTES = {
   lexicon: { render: renderLexicon, title: "Lexique japonais - Gokyo" },
   uv2: { render: renderDefi, title: "Défi UV2 - Gokyo" },
   design: { render: renderDesign, title: "Design system - Gokyo" },
-  about: { render: renderAbout, title: "À propos - Gokyo" },
+  about: { render: renderAbout, title: "À propos - Gokyo" }
 };
 
 function render() {
@@ -144,7 +180,11 @@ function stopPlayers() {
 
 function restorePoster(player) {
   if (!player.dataset.poster) return;
-  try { screen.orientation.unlock(); } catch { /* unsupported */ }
+  try {
+    screen.orientation.unlock();
+  } catch {
+    /* unsupported */
+  }
   player.classList.remove("is-playing");
   player.innerHTML = player.dataset.poster;
   delete player.dataset.poster;
@@ -184,7 +224,11 @@ function play(player, video = player.dataset.video) {
     }, 1500);
     // Subscribe to the YouTube player's state so the poster comes back when the video ends.
     let tries = 0;
-    const hello = () => frame.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+    const hello = () =>
+      frame.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+        "*"
+      );
     hello();
     const timer = setInterval(() => {
       if (player.dataset.heard || ++tries > 40 || !frame.isConnected) return clearInterval(timer);
@@ -211,18 +255,28 @@ document.addEventListener("click", (event) => {
 
 for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
   document.addEventListener(name, () => {
-    if (!fullscreenElement()) document.querySelectorAll(".player.is-playing").forEach(restorePoster);
+    if (!fullscreenElement())
+      document.querySelectorAll(".player.is-playing").forEach(restorePoster);
   });
 }
 
 window.addEventListener("message", (event) => {
   let host;
-  try { host = new URL(event.origin).hostname; } catch { return; }
+  try {
+    host = new URL(event.origin).hostname;
+  } catch {
+    return;
+  }
   if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host)) return;
   let data;
-  try { data = typeof event.data === "string" ? JSON.parse(event.data) : event.data; } catch { return; }
-  const player = [...document.querySelectorAll(".player.is-playing")]
-    .find((p) => p.querySelector("iframe")?.contentWindow === event.source);
+  try {
+    data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+  } catch {
+    return;
+  }
+  const player = [...document.querySelectorAll(".player.is-playing")].find(
+    (p) => p.querySelector("iframe")?.contentWindow === event.source
+  );
   if (!player || !data) return;
   if (data.event) player.dataset.heard = "1";
   if (data.info?.playerState === 1 || data.info?.playerState === 3) player.dataset.started = "1";
@@ -249,12 +303,16 @@ if ("serviceWorker" in navigator) {
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
-  document.querySelectorAll(".install").forEach((el) => { el.hidden = false; });
+  document.querySelectorAll(".install").forEach((el) => {
+    el.hidden = false;
+  });
 });
 
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
-  document.querySelectorAll(".install").forEach((el) => { el.hidden = true; });
+  document.querySelectorAll(".install").forEach((el) => {
+    el.hidden = true;
+  });
 });
 
 document.addEventListener("click", async (event) => {
@@ -262,7 +320,9 @@ document.addEventListener("click", async (event) => {
   const prompt = installPrompt;
   installPrompt = null;
   await prompt.prompt();
-  document.querySelectorAll(".install").forEach((el) => { el.hidden = true; });
+  document.querySelectorAll(".install").forEach((el) => {
+    el.hidden = true;
+  });
 });
 
 // Offered only where the browser can install the app (Chrome, Edge, Android).
@@ -306,10 +366,16 @@ function renderHome() {
   const nextUrl = esc(selectionUrl(next.category, next.name, dan));
 
   const familyOptions = categories
-    .map((c) => `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)} (${esc(CATEGORY_DESCRIPTIONS[c] || "")})</option>`)
+    .map(
+      (c) =>
+        `<option value="${esc(c)}"${c === category ? " selected" : ""}>${esc(c)} (${esc(CATEGORY_DESCRIPTIONS[c] || "")})</option>`
+    )
     .join("");
   const techniqueOptions = list
-    .map((t, i) => `<option value="${esc(t.name)}"${i === index ? " selected" : ""}>${esc(formatName(t.name))}</option>`)
+    .map(
+      (t, i) =>
+        `<option value="${esc(t.name)}"${i === index ? " selected" : ""}>${esc(formatName(t.name))}</option>`
+    )
     .join("");
 
   app.innerHTML = `
@@ -360,7 +426,9 @@ function renderHome() {
     // Focus the title, not the first select: on phones a focused select opens its picker by itself.
     document.getElementById("menu-title").focus({ preventScroll: true });
   });
-  menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
+  menu.addEventListener("click", (e) => {
+    if (e.target === menu) menu.close();
+  });
   document.getElementById("pick-family").addEventListener("change", (e) => {
     menu.close();
     navigate(selectionUrl(e.target.value, techniquesOf(line, e.target.value)[0].name, dan));
@@ -372,11 +440,21 @@ function renderHome() {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (document.body.dataset.page !== "home" || event.target.closest("input, select, textarea, dialog")) return;
+  if (
+    document.body.dataset.page !== "home" ||
+    event.target.closest("input, select, textarea, dialog")
+  )
+    return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   const sc = scope();
   const { category, list, index } = currentSelection(sc);
-  const target = stepTechnique(sc.line, sc.categories, category, list[index].name, event.key === "ArrowLeft" ? -1 : 1);
+  const target = stepTechnique(
+    sc.line,
+    sc.categories,
+    category,
+    list[index].name,
+    event.key === "ArrowLeft" ? -1 : 1
+  );
   navigate(selectionUrl(target.category, target.name, sc.dan));
 });
 
@@ -411,12 +489,27 @@ function groupHtml(title, categories, techniques, expandAll, dan) {
 
 function referentielResultsHtml(query, { line, dan }) {
   const filtered = filterTechniques(line, query);
-  if (!filtered.length) return '<p class="empty">Aucune technique ne porte ce nom. Essaie une partie du nom, par exemple « gari » ou « jime ».</p>';
+  if (!filtered.length)
+    return '<p class="empty">Aucune technique ne porte ce nom. Essaie une partie du nom, par exemple « gari » ou « jime ».</p>';
   const cats = categoriesOf(filtered);
   const expand = Boolean(query.trim());
-  return `<p class="hint">${icon("zoom")}Touche un kanji pour lire la description.</p>`
-    + groupHtml("Debout", cats.filter((c) => !GROUND_CATEGORIES.has(c)), filtered, expand, dan)
-    + groupHtml("Au sol", cats.filter((c) => GROUND_CATEGORIES.has(c)), filtered, expand, dan);
+  return (
+    `<p class="hint">${icon("zoom")}Touche un kanji pour lire la description.</p>` +
+    groupHtml(
+      "Debout",
+      cats.filter((c) => !GROUND_CATEGORIES.has(c)),
+      filtered,
+      expand,
+      dan
+    ) +
+    groupHtml(
+      "Au sol",
+      cats.filter((c) => GROUND_CATEGORIES.has(c)),
+      filtered,
+      expand,
+      dan
+    )
+  );
 }
 
 function renderReferentiel() {
@@ -437,16 +530,25 @@ function renderReferentiel() {
       <section class="exam" aria-labelledby="exam-title">
         <h2 class="section-title" id="exam-title">Le jour de l’UV2</h2>
         <ul>${GRADES[sc.dan].exam.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
-        ${sc.dan === 1 ? "<blockquote class=\"note\"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>" : ""}
+        ${sc.dan === 1 ? '<blockquote class="note"><p>« Modalités : pour les techniques en nage-waza et ne-waza, le jury impose des techniques qui couvriront l’ensemble des familles. »</p></blockquote>' : ""}
         <a class="link-out" href="${esc(OFFICIAL_RULES_URL)}" target="_blank" rel="noopener noreferrer">Règlement des grades 2026-2027, page 98${icon("external")}</a>
       </section>
     </div>`;
 
   // "toggle" does not bubble: listen in the capture phase.
-  document.getElementById("results").addEventListener("toggle", () => {
-    if ((store.get("search") || "").trim()) return; // a search opens every family: not the user's choice
-    store.set("families", [...document.querySelectorAll("#results details.family[open]")].map((d) => d.dataset.category));
-  }, true);
+  document.getElementById("results").addEventListener(
+    "toggle",
+    () => {
+      if ((store.get("search") || "").trim()) return; // a search opens every family: not the user's choice
+      store.set(
+        "families",
+        [...document.querySelectorAll("#results details.family[open]")].map(
+          (d) => d.dataset.category
+        )
+      );
+    },
+    true
+  );
 
   document.getElementById("search").addEventListener("input", (e) => {
     store.set("search", e.target.value);
@@ -458,7 +560,15 @@ function renderReferentiel() {
 
 function renderLexicon() {
   const dan = currentDan();
-  const lexicons = new Map(GRADE_LIST.map((d) => [d, lexiconOf(ofGrade(TECHNIQUES, d), TECHNIQUES.filter((t) => t.dan < d))]));
+  const lexicons = new Map(
+    GRADE_LIST.map((d) => [
+      d,
+      lexiconOf(
+        ofGrade(TECHNIQUES, d),
+        TECHNIQUES.filter((t) => t.dan < d)
+      )
+    ])
+  );
   const query = store.get("lexicon-search") || "";
   app.innerHTML = `
     <div class="page">
@@ -475,7 +585,11 @@ function renderLexicon() {
 
   document.getElementById("lexicon-search").addEventListener("input", (e) => {
     store.set("lexicon-search", e.target.value);
-    document.getElementById("lexicon-results").innerHTML = lexiconHtml(lexicons, dan, e.target.value);
+    document.getElementById("lexicon-results").innerHTML = lexiconHtml(
+      lexicons,
+      dan,
+      e.target.value
+    );
   });
 }
 
@@ -491,11 +605,16 @@ function renderExamMode(container, sc) {
   const { standing, ground, drawNote } = GRADES[sc.dan];
   const draw = ofDan(store.get("exam-draw"), sc.dan);
   const sections = draw
-    ? [["Debout", "standing"], ["Au sol", "ground"]]
-      .map(([title, key]) => `<section class="draw" aria-label="${title}">
+    ? [
+        ["Debout", "standing"],
+        ["Au sol", "ground"]
+      ]
+        .map(
+          ([title, key]) => `<section class="draw" aria-label="${title}">
         <h2 class="section-title">${title}<span class="count">${plural(draw[key].length, "technique")}</span></h2>
-        <ol class="draw-list">${draw[key].map((name, i) => drawItemHtml(i + 1, BY_NAME.get(name))).join("")}</ol></section>`)
-      .join("")
+        <ol class="draw-list">${draw[key].map((name, i) => drawItemHtml(i + 1, BY_NAME.get(name))).join("")}</ol></section>`
+        )
+        .join("")
     : "";
   container.innerHTML = `
     <p class="note">${esc(drawNote)}</p>
@@ -504,8 +623,16 @@ function renderExamMode(container, sc) {
   container.querySelector("#new-draw").addEventListener("click", () => {
     store.set("exam-draw", {
       dan: sc.dan,
-      standing: drawByCategory(pool, poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)), standing).map((t) => t.name),
-      ground: drawByCategory(pool, poolCategories.filter((c) => GROUND_CATEGORIES.has(c)), ground).map((t) => t.name),
+      standing: drawByCategory(
+        pool,
+        poolCategories.filter((c) => !GROUND_CATEGORIES.has(c)),
+        standing
+      ).map((t) => t.name),
+      ground: drawByCategory(
+        pool,
+        poolCategories.filter((c) => GROUND_CATEGORIES.has(c)),
+        ground
+      ).map((t) => t.name)
     });
     renderExamMode(container, sc);
   });
@@ -580,8 +707,18 @@ function renderAbout() {
 
 function renderDesign() {
   const sample = BY_NAME.get("Harai-goshi") || TECHNIQUES[0];
-  const swatch = (token, label) => `<div class="swatch"><i style="background:var(${token})"></i><span><b>${label}</b><br><code>${token}</code></span></div>`;
-  const types = [["--step-5", "Score"], ["--step-4", "Nom de technique"], ["--step-title", "Titre de page"], ["--step-2", "Titre de section"], ["--step-1", "Famille"], ["--step-0", "Texte courant"], ["--step--1", "Légende et compteur"], ["--step-tab", "Onglet"]];
+  const swatch = (token, label) =>
+    `<div class="swatch"><i style="background:var(${token})"></i><span><b>${label}</b><br><code>${token}</code></span></div>`;
+  const types = [
+    ["--step-5", "Score"],
+    ["--step-4", "Nom de technique"],
+    ["--step-title", "Titre de page"],
+    ["--step-2", "Titre de section"],
+    ["--step-1", "Famille"],
+    ["--step-0", "Texte courant"],
+    ["--step--1", "Légende et compteur"],
+    ["--step-tab", "Onglet"]
+  ];
   app.innerHTML = `
     <div class="page">
       ${topbar()}

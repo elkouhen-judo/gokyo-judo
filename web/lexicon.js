@@ -5,7 +5,12 @@ import { normalizeSearchText } from "./logic.js";
 
 export const LEXICON = {
   arashi: { senses: [{ kanji: "嵐", fr: "tempête" }] },
-  ashi: { senses: [{ kanji: "足", fr: "pied, jambe" }, { kanji: "脚", fr: "jambe" }] },
+  ashi: {
+    senses: [
+      { kanji: "足", fr: "pied, jambe" },
+      { kanji: "脚", fr: "jambe" }
+    ]
+  },
   daki: { senses: [{ kanji: "抱", fr: "serrer dans ses bras" }] },
   de: { senses: [{ kanji: "出", fr: "qui avance" }] },
   eri: { senses: [{ kanji: "襟", fr: "col, revers de la veste" }] },
@@ -26,9 +31,17 @@ export const LEXICON = {
   kansetsu: { senses: [{ kanji: "関節", fr: "articulation" }] },
   karami: { forms: ["karami", "garami"], senses: [{ kanji: "緘", fr: "enrouler, emmêler" }] },
   kari: { forms: ["kari", "gari"], senses: [{ kanji: "刈", fr: "faucher" }] },
-  kata: { senses: [{ kanji: "肩", fr: "épaule" }, { kanji: "片", fr: "un seul, à moitié" }] },
+  kata: {
+    senses: [
+      { kanji: "肩", fr: "épaule" },
+      { kanji: "片", fr: "un seul, à moitié" }
+    ]
+  },
   katame: { forms: ["katame", "gatame"], senses: [{ kanji: "固", fr: "contrôle, tenir ferme" }] },
-  kesa: { forms: ["kesa", "gesa"], senses: [{ kanji: "袈裟", fr: "écharpe (en travers du buste)" }] },
+  kesa: {
+    forms: ["kesa", "gesa"],
+    senses: [{ kanji: "袈裟", fr: "écharpe (en travers du buste)" }]
+  },
   kibisu: { senses: [{ kanji: "踵", fr: "talon" }] },
   ko: { senses: [{ kanji: "小", fr: "petit" }] },
   koshi: { forms: ["koshi", "goshi"], senses: [{ kanji: "腰", fr: "hanche" }] },
@@ -39,7 +52,12 @@ export const LEXICON = {
   makikomi: { senses: [{ kanji: "巻込", fr: "enrouler, entraîner en s’enroulant" }] },
   makura: { senses: [{ kanji: "枕", fr: "oreiller" }] },
   mata: { senses: [{ kanji: "股", fr: "cuisse" }] },
-  morote: { senses: [{ kanji: "諸手", fr: "les deux mains" }, { kanji: "双手", fr: "les deux mains" }] },
+  morote: {
+    senses: [
+      { kanji: "諸手", fr: "les deux mains" },
+      { kanji: "双手", fr: "les deux mains" }
+    ]
+  },
   nage: { senses: [{ kanji: "投", fr: "projection, projeter" }] },
   nami: { senses: [{ kanji: "並", fr: "normal, ordinaire" }] },
   o: { senses: [{ kanji: "大", fr: "grand" }] },
@@ -79,7 +97,7 @@ export const LEXICON = {
   waki: { senses: [{ kanji: "腋", fr: "aisselle" }] },
   waza: { senses: [{ kanji: "技", fr: "technique" }] },
   yama: { senses: [{ kanji: "山", fr: "montagne" }] },
-  yoko: { senses: [{ kanji: "横", fr: "côté, sur le côté" }] },
+  yoko: { senses: [{ kanji: "横", fr: "côté, sur le côté" }] }
 };
 
 // Words the descriptions and the exam rules use, whatever the grade.
@@ -87,14 +105,20 @@ export const JUDO_TERMS = [
   { word: "tori", kanji: "取", fr: "celui qui fait la technique" },
   { word: "uke", kanji: "受", fr: "celui qui la reçoit (et se défend)" },
   { word: "nage-waza", kanji: "投技", fr: "techniques de projection" },
-  { word: "ne-waza", kanji: "寝技", fr: "techniques au sol" },
+  { word: "ne-waza", kanji: "寝技", fr: "techniques au sol" }
 ];
 
 const BY_FORM = new Map(
-  Object.entries(LEXICON).flatMap(([base, entry]) => (entry.forms || [base]).map((form) => [form, base])),
+  Object.entries(LEXICON).flatMap(([base, entry]) =>
+    (entry.forms || [base]).map((form) => [form, base])
+  )
 );
 
-const wordsOf = (text) => text.toLowerCase().split(/[\s-]+/).filter(Boolean);
+const wordsOf = (text) =>
+  text
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter(Boolean);
 
 // The base word of a form found in a name ("gari" -> "kari"), or null when the lexicon lacks it.
 export function baseOf(form) {
@@ -115,9 +139,12 @@ export function lexiconOf(techniques, known = []) {
     entry.forms.add(form);
     const senses = LEXICON[base].senses;
     // A family name has no kanji in the data: it takes the word's first sense.
-    for (const sense of kanji === null ? senses.slice(0, 1) : senses.filter((s) => kanji.includes(s.kanji))) {
+    for (const sense of kanji === null
+      ? senses.slice(0, 1)
+      : senses.filter((s) => kanji.includes(s.kanji))) {
       const current = entry.examples.get(sense.kanji);
-      if (!current || (current.family && example.technique)) entry.examples.set(sense.kanji, example);
+      if (!current || (current.family && example.technique))
+        entry.examples.set(sense.kanji, example);
     }
     found.set(base, entry);
   };
@@ -125,14 +152,16 @@ export function lexiconOf(techniques, known = []) {
     for (const form of wordsOf(t.name)) add(form, t.kanji || "", { technique: t });
     for (const form of wordsOf(t.category)) add(form, null, { family: t.category });
   }
-  const seen = new Set(known.length ? lexiconOf(known).flatMap((e) => e.senses.map((s) => `${e.word} ${s.kanji}`)) : []);
+  const seen = new Set(
+    known.length ? lexiconOf(known).flatMap((e) => e.senses.map((s) => `${e.word} ${s.kanji}`)) : []
+  );
   return [...found.entries()]
     .map(([base, { forms, examples }]) => ({
       word: base,
       forms: (LEXICON[base].forms || [base]).filter((f) => forms.has(f)),
       senses: LEXICON[base].senses
         .filter((s) => examples.has(s.kanji) && !seen.has(`${base} ${s.kanji}`))
-        .map((s) => ({ ...s, example: examples.get(s.kanji) })),
+        .map((s) => ({ ...s, example: examples.get(s.kanji) }))
     }))
     .filter((e) => e.senses.length)
     .sort((a, b) => a.forms[0].localeCompare(b.forms[0])); // in the order a reader looks them up
@@ -144,7 +173,11 @@ export function filterLexicon(entries, query) {
   if (!q) return entries;
   return entries.filter((e) => {
     const senses = e.senses || [e];
-    const texts = [e.word, ...(LEXICON[e.word]?.forms || []), ...senses.flatMap((s) => [s.kanji, s.fr])];
+    const texts = [
+      e.word,
+      ...(LEXICON[e.word]?.forms || []),
+      ...senses.flatMap((s) => [s.kanji, s.fr])
+    ];
     return texts.some((text) => normalizeSearchText(text).includes(q));
   });
 }

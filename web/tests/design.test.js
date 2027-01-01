@@ -10,7 +10,9 @@ const APP = read("../app.js");
 const VIEWS = read("../views.js");
 // Global tokens, plus variables a component scopes to itself in styles.css (--player-bar)
 // or receives from views.js through its style attribute (--belt).
-const defined = new Set([...(TOKENS + STYLES + VIEWS).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+const defined = new Set(
+  [...(TOKENS + STYLES + VIEWS).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])
+);
 
 test("components use no raw colours", () => {
   const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -20,7 +22,10 @@ test("components use no raw colours", () => {
 test("every token used by components and pages is defined", () => {
   const used = [...(STYLES + APP + VIEWS).matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
   // A name ending in "-" is a prefix completed at run time (var(--belt-${belt})), checked below.
-  assert.deepEqual([...new Set(used)].filter((t) => !t.endsWith("-") && !defined.has(t)), []);
+  assert.deepEqual(
+    [...new Set(used)].filter((t) => !t.endsWith("-") && !defined.has(t)),
+    []
+  );
 });
 
 test("every family belt has a colour token", async () => {
@@ -33,7 +38,10 @@ test("components never reach for primitives", () => {
 });
 
 test("there is one night theme, whatever the phone's preference", () => {
-  assert.doesNotMatch(TOKENS + STYLES + APP + read("../index.html"), /data-theme|dataset\.theme|prefers-color-scheme/);
+  assert.doesNotMatch(
+    TOKENS + STYLES + APP + read("../index.html"),
+    /data-theme|dataset\.theme|prefers-color-scheme/
+  );
   assert.match(TOKENS, /color-scheme: dark;/);
 });
 
@@ -42,10 +50,12 @@ const hex = (token) => {
   const value = TOKENS.match(new RegExp(`${token}:\\s*([^;]+);`))[1];
   return value.startsWith("var(") ? hex(value.slice(4, -1)) : value;
 };
-const luminance = (token) => hex(token).match(/[0-9a-f]{2}/gi)
-  .map((c) => parseInt(c, 16) / 255)
-  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const luminance = (token) =>
+  hex(token)
+    .match(/[0-9a-f]{2}/gi)
+    .map((c) => parseInt(c, 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
 const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
@@ -53,7 +63,8 @@ const contrast = (a, b) => {
 
 test("texts and belts stay readable on the night backgrounds", () => {
   for (const bg of ["--color-bg", "--color-surface", "--color-raised", "--color-control"]) {
-    for (const text of ["--color-text", "--color-text-muted"]) assert.ok(contrast(text, bg) >= 4.5, `${text} on ${bg}`);
+    for (const text of ["--color-text", "--color-text-muted"])
+      assert.ok(contrast(text, bg) >= 4.5, `${text} on ${bg}`);
   }
   assert.ok(contrast("--color-on-primary", "--color-primary") >= 4.5);
   for (const belt of ["yellow", "orange", "green", "blue", "brown", "black", "red"]) {

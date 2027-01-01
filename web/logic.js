@@ -7,9 +7,9 @@ export const CATEGORY_DESCRIPTIONS = {
   "Te waza": "Techniques de bras",
   "Ashi waza": "Techniques de jambe",
   "Sutemi waza": "Techniques de sacrifice",
-  "Osaekomi": "Immobilisations",
+  Osaekomi: "Immobilisations",
   "Shime waza": "Étranglements",
-  "Kansetsu waza": "Clés de coude",
+  "Kansetsu waza": "Clés de coude"
 };
 
 // Each family wears a belt colour, in the order of the French belts: standing yellow to blue, ground brown to red.
@@ -18,39 +18,48 @@ export const FAMILY_BELTS = {
   "Te waza": "orange",
   "Ashi waza": "green",
   "Sutemi waza": "blue",
-  "Osaekomi": "brown",
+  Osaekomi: "brown",
   "Shime waza": "black",
-  "Kansetsu waza": "red",
+  "Kansetsu waza": "red"
 };
 
 // The UV2 of each grade, from the 2026-2027 official texts (§ 3.3): what the jury draws, and how the exam goes.
 export const GRADES = {
   1: {
-    label: "1er dan", standing: 6, ground: 4,
+    label: "1er dan",
+    standing: 6,
+    ground: 4,
     exam: [
       "Le jury demande 6 techniques debout (nage-waza) et 4 au sol (ne-waza), une par une, en couvrant toutes les familles.",
       "Montre les projections en déplacement et les techniques au sol en situation d’étude (renversement ou position quadrupédique).",
-      "Une méconnaissance est admise dans chacun des deux domaines. L’épreuve dure 5 minutes au maximum.",
+      "Une méconnaissance est admise dans chacun des deux domaines. L’épreuve dure 5 minutes au maximum."
     ],
-    drawNote: "Comme le jour de l’examen : 6 techniques debout et 4 au sol, toutes les familles représentées. Réalise-les dans l’ordre, sans chrono.",
+    drawNote:
+      "Comme le jour de l’examen : 6 techniques debout et 4 au sol, toutes les familles représentées. Réalise-les dans l’ordre, sans chrono."
   },
   2: {
-    label: "2e dan", standing: 6, ground: 3,
+    label: "2e dan",
+    standing: 6,
+    ground: 3,
     exam: [
       "Tu commences par 1 technique debout et 1 au sol de ton choix, pendant 3 à 4 minutes.",
       "Le jury demande ensuite 6 techniques debout (nage-waza) et 3 au sol (ne-waza), différentes des tiennes.",
-      "Montre les projections dans un contexte dynamique (déplacements, enchaînements) et les techniques au sol en situation d’étude. L’épreuve du jury dure 5 minutes au maximum.",
+      "Montre les projections dans un contexte dynamique (déplacements, enchaînements) et les techniques au sol en situation d’étude. L’épreuve du jury dure 5 minutes au maximum."
     ],
-    drawNote: "Comme la partie du jury : 6 techniques debout et 3 au sol, tirées dans les programmes du 1er et du 2e dan. Réalise-les dans l’ordre, sans chrono.",
+    drawNote:
+      "Comme la partie du jury : 6 techniques debout et 3 au sol, tirées dans les programmes du 1er et du 2e dan. Réalise-les dans l’ordre, sans chrono."
   },
   3: {
-    label: "3e dan", standing: 3, ground: 2,
+    label: "3e dan",
+    standing: 3,
+    ground: 2,
     exam: [
       "Tu commences par 3 techniques debout de ton choix, dans des directions différentes, et 2 au sol à partir de situations de combat : 8 minutes au maximum.",
-      "Le jury demande ensuite 3 techniques debout et 2 au sol, en 5 minutes au maximum.",
+      "Le jury demande ensuite 3 techniques debout et 2 au sol, en 5 minutes au maximum."
     ],
-    drawNote: "Comme la partie du jury : 3 techniques debout et 2 au sol, de familles différentes, tirées dans les programmes du 1er au 3e dan. Réalise-les dans l’ordre, sans chrono.",
-  },
+    drawNote:
+      "Comme la partie du jury : 3 techniques debout et 2 au sol, de familles différentes, tirées dans les programmes du 1er au 3e dan. Réalise-les dans l’ordre, sans chrono."
+  }
 };
 
 // The grades that have techniques in the data, ascending.
@@ -118,7 +127,8 @@ export function extractYoutubeId(url) {
     return url;
   }
   if (parsed.hostname.endsWith("youtu.be")) return parsed.pathname.replace(/^\//, "").split("/")[0];
-  if (parsed.pathname.includes("/shorts/")) return parsed.pathname.split("/shorts/")[1].split("/")[0];
+  if (parsed.pathname.includes("/shorts/"))
+    return parsed.pathname.split("/shorts/")[1].split("/")[0];
   return parsed.searchParams.get("v") || url;
 }
 
@@ -136,7 +146,8 @@ function sample(items, count, random) {
 export function drawByCategory(techniques, categories, count, random = Math.random) {
   if (count < categories.length) categories = sample(categories, count, random);
   const byCategory = categories.map((c) => techniques.filter((t) => t.category === c));
-  if (byCategory.some((items) => items.length === 0)) throw new Error("Every requested category must contain techniques.");
+  if (byCategory.some((items) => items.length === 0))
+    throw new Error("Every requested category must contain techniques.");
   const total = byCategory.reduce((n, items) => n + items.length, 0);
   if (count > total) throw new Error("The draw count cannot exceed the available techniques.");
 
@@ -148,7 +159,9 @@ export function drawByCategory(techniques, categories, count, random = Math.rand
 // The technique `step` places away (-1 or +1) in one continuous sequence:
 // after the last technique of a family comes the first of the next family, and round.
 export function stepTechnique(techniques, categories, category, name, step) {
-  const sequence = categories.flatMap((c) => techniquesOf(techniques, c).map((t) => ({ category: c, name: t.name })));
+  const sequence = categories.flatMap((c) =>
+    techniquesOf(techniques, c).map((t) => ({ category: c, name: t.name }))
+  );
   const at = sequence.findIndex((t) => t.category === category && t.name === name);
   return sequence[(at + step + sequence.length) % sequence.length];
 }
