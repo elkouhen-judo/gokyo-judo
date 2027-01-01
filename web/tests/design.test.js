@@ -72,6 +72,25 @@ test("texts and belts stay readable on the night backgrounds", () => {
   }
 });
 
+test("the look shared with Ayumi and Tanren is respected", () => {
+  const theme = JSON.parse(read("../../socle/theme.json"));
+  const couleurs = {
+    fond: hex("--color-bg"),
+    carte: hex("--color-surface"),
+    menu: hex("--color-raised"),
+    bouton: hex("--color-control"),
+    texte: hex("--color-text"),
+    texteDoux: hex("--color-text-muted"),
+    contour: hex("--color-border-strong")
+  };
+  for (const [nom, valeur] of Object.entries(theme.couleurs))
+    assert.equal(couleurs[nom].toLowerCase(), valeur, nom);
+  const px = (token) => parseFloat(TOKENS.match(new RegExp(`${token}:\\s*([^;]+);`))[1]) * 16;
+  assert.equal(px("--step-title"), theme.taillesPx.titre);
+  assert.equal(px("--step-tab"), theme.taillesPx.onglet);
+  assert.ok(TOKENS.includes(`--font-ui: "${theme.police}"`));
+});
+
 test("labels avoid shouty caps", () => {
   assert.doesNotMatch(STYLES, /text-transform:\s*uppercase/);
 });

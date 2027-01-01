@@ -1,0 +1,6 @@
+#!/bin/sh
+# Analyse du code et format avant chaque commit. Urgence : git commit --no-verify
+npm run --silent check || {
+  echo "Commit bloqué : corrige les erreurs ci-dessus (ou npm run format)." >&2
+  exit 1
+}

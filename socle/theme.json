@@ -1,0 +1,13 @@
+{
+  "police": "Sofia Sans",
+  "couleurs": {
+    "fond": "#0a0c14",
+    "carte": "#141824",
+    "menu": "#1c2131",
+    "bouton": "#262c3c",
+    "texte": "#ffffff",
+    "texteDoux": "#b4bac9",
+    "contour": "#6d7488"
+  },
+  "taillesPx": { "titre": 32, "onglet": 13 }
+}

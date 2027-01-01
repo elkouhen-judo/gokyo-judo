@@ -9,6 +9,8 @@ Gokyo aide les judokas à réviser sur leur téléphone les techniques de l’UV
 - **Défi UV2** : un tirage comme le jour de l’examen, selon le grade (6 + 4 au 1er dan, 6 + 3 au 2e, 3 + 2 au 3e).
 - **À propos** (`/a-propos`, bouton ⓘ en haut de chaque page) : l’objectif de l’appli, l’origine des contenus, les données et le contact.
 
+Gokyo forme un ensemble avec Ayumi et Tanren : voir les [règles communes](socle/REGLES.md) et [AGENTS.md](AGENTS.md).
+
 Le [PRD](PRD.md) décrit les utilisateurs et les parcours. La [spécification technique](spec.md) décrit les données et l’architecture. Le [design system « Tatami »](docs/design-system.md) décrit les couleurs, la typographie et les composants.
 
 ## Appli installable (PWA)
@@ -22,13 +24,16 @@ Le service worker (`web/sw.js`) met en cache toute l’appli et les données à 
 
 ## Lancer en local
 
-Il faut Node 20 ou plus récent.
+Il faut Node 20 ou plus récent, puis `npm install` une fois pour les outils de contrôle. L’appli elle-même n’a aucune dépendance.
 
 ```bash
 npm run dev     # construit dist/ et le sert sur http://localhost:3000
 npm test        # tests unitaires (node --test)
                 # le service worker s’active aussi en local : en cas de doute, rechargement forcé
 npm run build   # construit seulement dist/
+npm run check   # analyse du code et format (lancé avant chaque commit)
+npm run format  # remet le code au format
+npm run socle   # compare les règles communes avec Ayumi et Tanren
 ```
 
 La page http://localhost:3000/design présente le design system en direct.
@@ -53,4 +58,4 @@ scripts/build.mjs copie web/, les données et les icônes dans dist/
 
 ## Déploiement
 
-Le site est en ligne sur https://gokyo-dojo.vercel.app (projet Vercel `gokyo`). Vercel exécute `npm run build` et publie `dist/` (voir `vercel.json`). Toutes les adresses hors `/assets/` renvoient vers `index.html`, et le routeur choisit la page.
+Le site est en ligne sur https://gokyo-dojo.vercel.app (projet Vercel `gokyo`). `npm run app:deploy:prod` contrôle, teste, publie et vérifie le site. Vercel exécute `npm run build` et publie `dist/` (voir `vercel.json`). Toutes les adresses hors `/assets/` renvoient vers `index.html`, et le routeur choisit la page.

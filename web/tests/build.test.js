@@ -4,7 +4,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 execFileSync("node", ["scripts/build.mjs"]);
-const TECHNIQUES = JSON.parse(readFileSync("techniques.json", "utf8"));
 const html = readFileSync("dist/index.html", "utf8");
 const sw = readFileSync("dist/sw.js", "utf8");
 const precache = JSON.parse(sw.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1]);

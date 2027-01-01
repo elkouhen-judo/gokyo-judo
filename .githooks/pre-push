@@ -1,0 +1,6 @@
+#!/bin/sh
+# Tous les tests avant chaque push. Urgence : git push --no-verify
+npm test || {
+  echo "Push bloqué : npm test échoue." >&2
+  exit 1
+}
