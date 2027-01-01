@@ -43,6 +43,19 @@ h1, h2, h3, p { margin: 0; }
 .tab-link.is-current { color: var(--color-text); font-weight: 800; }
 .tab-link.is-current .tab-icon { background: var(--color-text); color: var(--color-bg); }
 
+/*
+ * Phones and tablets: #app scrolls, not the page. Chrome on iPhone folds its toolbars when the page
+ * scrolls, then draws fixed elements too low: the tab bar lost its labels below the screen.
+ */
+@media (pointer: coarse) {
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  #app {
+    flex: 1 1 0; width: 100%; max-width: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-4) max(var(--space-4), calc((100% - var(--content-w)) / 2)) var(--space-6);
+  }
+  .tab-bar { position: static; flex: none; }
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
@@ -237,6 +250,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 640px) {
   body[data-page="home"] #app { padding: 0 0 calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px)); }
+  @media (pointer: coarse) { body[data-page="home"] #app { padding: 0; } }
   /* The stage is a card inset from the screen edges, not a full-bleed photo. */
   .home { display: flow-root; } /* keeps the stage's top margin from collapsing through the page */
   .stage {

@@ -98,9 +98,11 @@ function render() {
 function navigate(url, { replace = false } = {}) {
   const target = new URL(url, location.href);
   if (target.href === location.href && !replace) return;
+  if (!replace) history.replaceState({ top: app.scrollTop }, "");
   history[replace ? "replaceState" : "pushState"](null, "", target.pathname + target.search);
   render();
   window.scrollTo(0, 0);
+  app.scrollTop = 0; // on touch screens, #app scrolls
 }
 
 document.addEventListener("click", (event) => {
@@ -112,7 +114,10 @@ document.addEventListener("click", (event) => {
   navigate(url.href);
 });
 
-window.addEventListener("popstate", render);
+window.addEventListener("popstate", (event) => {
+  render();
+  app.scrollTop = event.state?.top ?? 0;
+});
 
 // Switching grade starts the pages afresh: a draw or a selection belongs to the grade it was made in.
 document.addEventListener("change", (event) => {
