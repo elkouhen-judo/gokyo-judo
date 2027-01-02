@@ -9,6 +9,20 @@ Ces applis forment un même ensemble. Ce dossier est **identique dans les quatre
 | Tanren | `musculation` | https://tanren-dojo.vercel.app | musculation et footing |
 | Meibo | `users-dojo` | https://meibo-dojo.vercel.app | personnes, clubs et accès à Ayumi et Tanren |
 
+## Périmètre
+
+| Appli | Elle fait | Elle ne fait pas |
+|---|---|---|
+| Ayumi | compétitions, combats, convocations, bilans, agenda FFJDA, profil sportif, demande d'une deuxième structure | créer ou modifier un compte, un club ou un droit |
+| Gokyo | techniques, lexique, épreuves de grade | comptes, suivi d'une personne |
+| Tanren | programmes, séances, footing, suivi par le coach | compétitions, gestion des personnes |
+| Meibo | personnes, familles, clubs, coachs, admins, accès aux applis, réponse aux demandes | résultats, séances |
+
+- Une fonction vit dans une seule appli ; les autres y renvoient par un lien.
+- Ayumi et Tanren s'ouvrent l'une sans l'autre : aucun texte ne suppose que la personne a les deux.
+- Ayumi sert aussi de serveur à Meibo. `perimetre.json` dit quelle appli appelle quelle fonction ; un test d'Ayumi et un de Meibo échouent si l'une sort de sa liste.
+- Nouvelle fonction du serveur : l'ajouter à `perimetre.json`, puis recopier le socle.
+
 ## Travailler
 
 1. Comprendre le besoin avant le code. Si la demande est ambiguë, poser la question avant de modifier.
