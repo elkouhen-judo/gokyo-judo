@@ -1,4 +1,4 @@
-# Socle commun : Ayumi, Gokyo, Tanren, Comptes
+# Socle commun : Ayumi, Gokyo, Tanren, Meibo
 
 Ces applis forment un même ensemble. Ce dossier est **identique dans les quatre dépôts**. Les règles propres à une appli sont dans son `AGENTS.md` ; en cas de conflit, c'est lui qui gagne.
 
@@ -7,7 +7,7 @@ Ces applis forment un même ensemble. Ce dossier est **identique dans les quatre
 | Ayumi | `competitions-judo` | https://ayumi-dojo.vercel.app | suivi des compétitions du club |
 | Gokyo | `gokyo-judo` | https://gokyo-dojo.vercel.app | révision des techniques de judo |
 | Tanren | `musculation` | https://tanren-dojo.vercel.app | musculation et footing |
-| Comptes | `users-dojo` | https://users-dojo.vercel.app | personnes, clubs et accès à Ayumi et Tanren |
+| Meibo | `users-dojo` | https://meibo-dojo.vercel.app | personnes, clubs et accès à Ayumi et Tanren |
 
 ## Travailler
 
@@ -36,7 +36,7 @@ Ces applis forment un même ensemble. Ce dossier est **identique dans les quatre
 
 - Commits en français, sur `main` : ce qui change et pourquoi.
 - Textes d'écran : mots simples, verbes d'action, casse de phrase.
-- Gokyo et Tanren tutoient. Ayumi vouvoie, car elle s'adresse aussi aux parents ; Comptes aussi.
+- Gokyo et Tanren tutoient. Ayumi vouvoie, car elle s'adresse aussi aux parents ; Meibo aussi.
 - Mêmes mots pour les mêmes gestes : « Se connecter avec Google », « Se déconnecter ».
 - Aucun secret ni donnée personnelle dans le code, les tests ou les commits.
 
@@ -46,4 +46,4 @@ Ces applis forment un même ensemble. Ce dossier est **identique dans les quatre
 
 ## Changer le socle
 
-Modifier `socle/` dans un dépôt, recopier le dossier dans les autres, puis lancer `npm run socle`. Le format du code (`.prettierrc.json`) et `scripts/publier.mjs` (Gokyo, Tanren et Comptes) suivent la même règle.
+Modifier `socle/` dans un dépôt, recopier le dossier dans les autres, puis lancer `npm run socle`. Le format du code (`.prettierrc.json`) et `scripts/publier.mjs` (Gokyo, Tanren et Meibo) suivent la même règle.
